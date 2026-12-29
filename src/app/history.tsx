@@ -14,11 +14,12 @@ import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/k
 import { APP } from '../brand';
 
 const DAY = 86_400_000;
-const UNDO_MS = 5000;
+// Eight seconds: long enough to notice and reach Undo, including with TalkBack or large text.
+const UNDO_MS = 8000;
 const dayLabel = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /**
- * Every reading, newest first. Tap a reading to delete it; the delete waits five seconds behind an Undo
+ * Every reading, newest first. Tap a reading to delete it; the delete waits eight seconds behind an Undo
  * before it's final. No swipe actions, so the list scrolls freely.
  */
 export default function History() {

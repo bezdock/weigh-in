@@ -381,26 +381,38 @@ before = readings_count()
 rows = [n for n in nodes() if re.match(r'\w{3},? \d+ \w{3}, .* (kg|lb)$', n.get('content-desc') or '')]
 if not rows:
     fail('no reading rows to tap in History')
-x0, y0, x1, y1 = bounds(rows[0])
-adb('shell', 'input', 'tap', str((x0 + x1) // 2), str((y0 + y1) // 2))
+def visible_row():
+    """The first reading row whose middle sits on screen, above the tab bar."""
+    for n in nodes():
+        if re.match(r'\w{3},? \d+ \w{3}, .* (kg|lb)$', n.get('content-desc') or ''):
+            x0, y0, x1, y1 = bounds(n)
+            if SH * 0.12 < (y0 + y1) // 2 < SH * 0.7:
+                return (x0 + x1) // 2, (y0 + y1) // 2
+    fail('no reading row on screen to tap in History')
+
+
+to_top()
+x, y = visible_row()
+adb('shell', 'input', 'tap', str(x), str(y))
 wait_for('Delete reading')
 shot('history-reading-sheet')
 tap('Delete reading')
 wait_for('Undo', 5)
 shot('history-undo')
-if readings_count() != before - 1:
-    issues.append(f'history: count after delete is {readings_count()}, expected {before - 1}')
-tap('Undo')
+after = readings_count()
+tap('Undo', 4)
+if after != before - 1:
+    issues.append(f'history: count after delete is {after}, expected {before - 1}')
 time.sleep(1)
 if readings_count() != before:
     issues.append(f'history: Undo did not bring the reading back ({readings_count()} vs {before})')
 shot('history-after-undo')
-x0, y0, x1, y1 = bounds([n for n in nodes() if re.match(r'\w{3},? \d+ \w{3}, .* (kg|lb)$', n.get('content-desc') or '')][0])
-adb('shell', 'input', 'tap', str((x0 + x1) // 2), str((y0 + y1) // 2))
+x, y = visible_row()
+adb('shell', 'input', 'tap', str(x), str(y))
 tap('Delete reading')
-time.sleep(6.5)
+time.sleep(9)
 if find('Undo'):
-    issues.append('history: Undo bar still showing after 6 seconds')
+    issues.append('history: Undo bar still showing after 9 seconds')
 if readings_count() != before - 1:
     issues.append(f'history: delete did not stick ({readings_count()} vs {before - 1})')
 tap('Add a reading')
