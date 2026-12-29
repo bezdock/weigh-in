@@ -26,6 +26,8 @@ jobs:
   apk:
     needs: checks
     runs-on: ubuntu-latest
+    outputs:
+      apk: ${{ steps.name.outputs.apk }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,11 +42,61 @@ jobs:
       - run: npm ci
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
-      - name: Build the APK
+      - name: Build the APK (arm64 phones, x86_64 for the emulator check)
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
-      - uses: actions/upload-artifact@v4
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+      - name: Name the APK
+        id: name
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "orbit-test-${GITHUB_SHA::7}.apk"
+          echo "apk=orbit-test-${GITHUB_SHA::7}.apk" >> "$GITHUB_OUTPUT"
+      - name: Verify signature, alignment and manifest
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=$(ls orbit-test-*.apk)
+          size=$(du -m "$APK" | cut -f1)
+          echo "::notice title=APK size::${size} MB"
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee signer.txt
+          echo "::notice title=Signature::$(grep -E 'Verified using v[0-9]' signer.txt | tr '\n' ' ')"
+          "$BT/zipalign" -c -P 16 -v 4 "$APK" > align.txt && echo "::notice title=Alignment::4-byte and 16 KB page alignment OK" || { echo "::error title=Alignment::zipalign check failed"; tail -20 align.txt; exit 1; }
+          "$BT/aapt2" dump badging "$APK" > badging.txt
+          echo "::notice title=Manifest::$(grep -E "^(package|sdkVersion|targetSdkVersion|native-code|testOnly)" badging.txt | tr '\n' ' ')"
+          if grep -q "testOnly" badging.txt; then echo "::error::APK is marked testOnly"; exit 1; fi
+          if grep -Eq "sdkVersion:'[A-Za-z]" badging.txt; then echo "::error::APK uses a preview SDK codename"; exit 1; fi
+      - name: Upload the APK as a plain file
+        uses: actions/upload-artifact@v7
         with:
-          name: orbit-${{ github.sha }}
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: ${{ steps.name.outputs.apk }}
+          archive: false
           retention-days: 30
+
+  install:
+    needs: apk
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        api-level: [31, 35]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.apk.outputs.apk }}
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install on an Android ${{ matrix.api-level }} emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            ls -la
+            adb install -r ${{ needs.apk.outputs.apk }}
+            adb shell pm list packages | grep com.akhiakl.orbit
+            adb shell monkey -p com.akhiakl.orbit -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb shell pidof com.akhiakl.orbit
