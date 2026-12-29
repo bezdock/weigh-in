@@ -81,6 +81,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         api-level: [31, 35]
     steps:
