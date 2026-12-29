@@ -378,10 +378,6 @@ screen('trends-year', scroll=False)
 tap('History')
 wait_for('This week')
 screen('history')
-before = readings_count()
-rows = [n for n in nodes() if re.match(r'\w{3},? \d+ \w{3}, .* (kg|lb)$', n.get('content-desc') or '')]
-if not rows:
-    fail('no reading rows to tap in History')
 def visible_row():
     """The first reading row whose middle sits on screen, above the tab bar."""
     for n in nodes():
@@ -393,6 +389,9 @@ def visible_row():
 
 
 to_top()
+before = readings_count()
+if before is None:
+    fail('History shows no reading count')
 x, y = visible_row()
 adb('shell', 'input', 'tap', str(x), str(y))
 wait_for('Delete reading')
