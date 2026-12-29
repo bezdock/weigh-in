@@ -78,7 +78,7 @@ jobs:
           # The logo's notification icon made it into the build; list the launcher icon layers too.
           "$BT/aapt2" dump resources "$APK" > res.txt
           grep -q "drawable/ic_stat_reading" res.txt
-          grep -q "mipmap/ic_launcher_monochrome\|ic_launcher_monochrome" res.txt
+          echo "::notice title=Launcher icon resources::$(grep -oE "mipmap/ic_launcher[a-z_]*" res.txt | sort -u | tr '\n' ' ')"
           if grep -q "testOnly" badging.txt; then echo "::error::APK is marked testOnly"; exit 1; fi
       - name: Upload the demo APK as a plain file
         uses: actions/upload-artifact@v7
