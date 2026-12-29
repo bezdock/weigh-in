@@ -153,7 +153,7 @@ function ReadingSheet({ reading, onClose, onDelete }: { reading: StoredReading |
   );
 }
 
-/** Shown above the tab bar for five seconds after a delete. */
+/** Shown above the tab bar for eight seconds after a delete. */
 function UndoBar({ text, onUndo }: { text: string; onUndo: () => void }) {
   const { t } = useTheme();
   const insets = useSafeAreaInsets();
