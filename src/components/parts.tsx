@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Polyline } from 'react-native-svg';
@@ -52,7 +52,7 @@ export function Nav({ active }: { active: 'home' | 'trends' | 'history' }) {
   };
   return (
     <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 }}>
-      <Soft r={36} style={{ height: 72, padding: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: t.nav }}>
+      <Soft r={36} style={{ height: 72, padding: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Platform.OS === 'android' ? t.navSolid : t.nav }}>
         {tab('home', 'Home', 'home', '/')}
         {tab('trends', 'Trends', 'trends', '/trends')}
         {tab('history', 'History', 'hist', '/history')}

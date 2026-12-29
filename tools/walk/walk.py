@@ -59,6 +59,16 @@ def tap(label, timeout=20, exact=True, last=False):
     time.sleep(1.2)
 
 
+def scroll_tap(label, exact=True):
+    """Scrolls down until the label shows, then taps it."""
+    for _ in range(6):
+        if find(label, exact):
+            return tap(label, 5, exact)
+        adb('shell', 'input', 'swipe', '540', '1700', '540', '900', '400')
+        time.sleep(0.8)
+    tap(label, 3, exact)
+
+
 def shot(name):
     path = f'{OUT}/{len(shots) + 1:02d}-{name}.png'
     with open(path, 'wb') as f:
@@ -132,16 +142,16 @@ wait_for('Reading saved', 20)
 shot('weigh-done')
 tap('Done', last=True)  # the button, not the screen title
 tap('Settings')
-tap('lb')
+scroll_tap('lb')
 back()
 time.sleep(1)
 shot('home-in-lb')
 tap('Settings')
-tap('kg')
+scroll_tap('kg')
 back()
 tap('Demo panel')
-tap('Bluetooth is off', exact=True)
-tap('Scale can’t be found', exact=True)
+scroll_tap('Bluetooth is off')
+scroll_tap('Scale can’t be found')
 back()
 tap('Weigh in manually')
 wait_for('Bluetooth is off', 10)
