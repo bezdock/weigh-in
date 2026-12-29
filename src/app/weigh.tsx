@@ -17,7 +17,7 @@ import { Button, Ground, Soft, Txt } from '../ui/kit';
 
 type Phase = 'btoff' | 'searching' | 'reading' | 'done' | 'error';
 
-function StepRow({ state, title, sub, first }: { state: 'done' | 'busy' | 'wait'; title: string; sub: string; first?: boolean }) {
+function StepRow({ state, title, sub, first, progress }: { state: 'done' | 'busy' | 'wait'; title: string; sub: string; first?: boolean; progress?: number }) {
   const { t } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
@@ -35,6 +35,11 @@ function StepRow({ state, title, sub, first }: { state: 'done' | 'busy' | 'wait'
       <View style={{ flex: 1 }}>
         <Txt style={{ fontFamily: font.bodySemi }}>{title}</Txt>
         <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>{sub}</Txt>
+        {progress !== undefined && (
+          <View style={{ height: 6, marginTop: 8, borderRadius: 3, backgroundColor: t.track }}>
+            <View style={{ width: `${Math.round(progress * 100)}%`, height: 6, borderRadius: 3, backgroundColor: t.accent }} />
+          </View>
+        )}
       </View>
     </View>
   );
@@ -154,22 +159,28 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
 
   if (phase === 'reading') {
     const live = s.live ?? { weightKg: 72.4, progress: 0.62 };
+    const locked = live.progress >= 0.5;
+    const pct = Math.round(live.progress * 100);
     return (
       <Shell title="Weigh in manually" status="Scale connected">
         <Dial fraction={live.progress} top={30}>
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 96, alignItems: 'center' }} accessibilityLiveRegion="polite">
-            <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }}>Reading you now</Txt>
-            <Txt v="display" style={{ marginTop: 4 }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }} accessibilityLiveRegion="polite">
+            <Txt v="display">
               {kg(live.weightKg)}
               <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> kg</Txt>
             </Txt>
+            <Txt c="ink2" style={{ marginTop: 12, fontSize: 14 }}>Stay barefoot and still</Txt>
+            <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>Reading {pct}%</Txt>
           </View>
         </Dial>
         <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
-          <StepRow first state="done" title="Scale found" sub="Smart scale" />
-          <StepRow state={live.progress >= 0.5 ? 'done' : 'busy'} title="Weight" sub={live.progress >= 0.5 ? 'Locked in' : 'Locks in when you stand still'} />
-          <StepRow state={live.progress >= 0.5 ? 'busy' : 'wait'} title="Body composition" sub="Stay barefoot and still" />
+          <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${kg(live.weightKg)} kg, locked in` : 'Locks in when you stand still'} />
+          <StepRow state={locked ? 'busy' : 'wait'} title="Body composition" sub="Reading through your feet" progress={locked ? live.progress : undefined} />
+          <StepRow state="wait" title="Save to Samsung Health" sub="Right after the reading finishes" />
         </Soft>
+        <BottomActions>
+          <Button kind="soft" label="Cancel" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        </BottomActions>
       </Shell>
     );
   }
@@ -209,7 +220,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
                 <Txt v="label" c="muted">{u}</Txt>
               </Txt>
               <View style={{ marginTop: 6 }}>
-                <RangeChip range={r ? status(v as number, r) : 'in'} />
+                <RangeChip range={r ? status(v as number, r) : 'none'} />
               </View>
             </Soft>
           ))}

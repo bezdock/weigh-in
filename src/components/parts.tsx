@@ -110,7 +110,7 @@ export function MetricCard({ label, value, unit, range, points, onPress }: { lab
           </Txt>
         </Txt>
         <RangeChip range={range} />
-        <Sparkline points={points} color={range === 'in' ? t.ok : t.flag} />
+        <Sparkline points={points} color={range === 'in' ? t.ok : range === 'none' ? t.actext : t.flag} />
       </Soft>
     </Pressable>
   );
@@ -207,7 +207,7 @@ export function Headline({ title, sub, top = 20 }: { title: string; sub?: string
   );
 }
 
-export function BottomActions({ children }: { children: ReactNode }) {
+export function BottomActions({ children, bottom = 32 }: { children: ReactNode; bottom?: number }) {
   const insets = useSafeAreaInsets();
-  return <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 32, gap: 8 }}>{children}</View>;
+  return <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + bottom, gap: 8 }}>{children}</View>;
 }

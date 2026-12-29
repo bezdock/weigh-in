@@ -40,8 +40,12 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.20.8",
     "@types/react": "~19.3.0",
+    "htmlparser2": "^12.0.0",
+    "pngjs": "^7.0.0",
+    "satori": "^0.67.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -50,7 +54,8 @@
     "prebuild": "expo prebuild --platform android",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'src/**/*.test.ts'",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "screens": "tools/screens/run.sh"
   },
   "private": true
 }

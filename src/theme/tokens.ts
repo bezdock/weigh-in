@@ -19,6 +19,8 @@ export const tokens = {
     ok: '#34D3A0',
     flag: '#A78BFA',
     nav: 'rgba(32,35,44,0.88)',
+    /** Opaque nav colour for things that sit over content without a blur, like the added toast. */
+    navSolid: '#20232B',
     grid: 'rgba(255,255,255,0.10)',
     tipbg: '#F4F5F7',
     tipink: '#15171D',
@@ -46,6 +48,7 @@ export const tokens = {
     ok: '#0F7A5A',
     flag: '#6D28D9',
     nav: 'rgba(255,255,255,0.80)',
+    navSolid: '#FFFDFA',
     grid: 'rgba(21,22,26,0.10)',
     tipbg: '#15161A',
     tipink: '#F4F1EC',

@@ -18,15 +18,15 @@ export default function Welcome() {
             <Circle key={r} cx={150} cy={150} r={r} fill="none" stroke={t.track} strokeWidth={1.5} />
           ))}
         </Svg>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: 108, alignItems: 'center' }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 100, alignItems: 'center' }}>
           <Txt v="display" c="actext" style={{ fontSize: 64, lineHeight: 64 }}>Orbit</Txt>
           <Txt c="muted" style={{ marginTop: 10, fontSize: 14 }}>for your smart scale</Txt>
         </View>
       </Dial>
       <Headline top={28} title="Step on. Orbit does the rest." sub="Readings add themselves and land in Samsung Health. Nothing to tap." />
-      <BottomActions>
+      <BottomActions bottom={48}>
         <Button label="Get started" onPress={() => router.push('/onboarding/profile')} />
-        <Txt v="label" c="muted" style={{ textAlign: 'center', marginTop: 8, fontFamily: font.body }}>Takes about a minute</Txt>
+        <Txt v="label" c="muted" style={{ textAlign: 'center', marginTop: 21, fontFamily: font.body }}>Takes about a minute</Txt>
       </BottomActions>
     </Ground>
   );

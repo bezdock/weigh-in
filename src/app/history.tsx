@@ -1,5 +1,6 @@
 import { Pressable, ScrollView, View } from 'react-native';
-import { useState } from 'react';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { Nav } from '../components/parts';
 import { useOrbit } from '../data/store';
 import { kg, time } from '../features/format';
@@ -14,7 +15,6 @@ export default function History() {
   const { t } = useTheme();
   const rs = useOrbit((s) => s.readings);
   const remove = useOrbit((s) => s.removeReading);
-  const [open, setOpen] = useState<string | null>(null);
   const newest = rs.at(-1)?.measuredAt ?? Date.now();
   const startOfWeek = (() => {
     const d = new Date(newest);
@@ -44,17 +44,13 @@ export default function History() {
                 const prev = rs[rs.indexOf(r) - 1];
                 const d = prev ? Math.round((r.weightKg - prev.weightKg) * 10) / 10 : 0;
                 const day = new Date(r.measuredAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+                const del = (progress: SharedValue<number>) => <DeleteAction progress={progress} label={day} onPress={() => remove(r.id)} />;
                 return (
-                  <Pressable key={r.id} onLongPress={() => setOpen(open === r.id ? null : r.id)} style={{ height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderTopColor: t.track }}>
-                    <Txt>
-                      {day}, {time(r.measuredAt)}
-                    </Txt>
-                    {open === r.id ? (
-                      <Pressable onPress={() => { remove(r.id); setOpen(null); }} style={{ height: 40, width: 84, borderRadius: 20, backgroundColor: t.danger, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-                        <Icon name="trash" color={t.dangerink} size={16} stroke={2.2} />
-                        <Txt v="label" c="dangerink" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Delete</Txt>
-                      </Pressable>
-                    ) : (
+                  <Swipeable key={r.id} friction={2} rightThreshold={40} overshootRight={false} renderRightActions={del}>
+                    <View style={{ height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderTopColor: t.track, backgroundColor: 'transparent' }}>
+                      <Txt>
+                        {day}, {time(r.measuredAt)}
+                      </Txt>
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 14 }}>
                         <Txt v="title" style={{ fontSize: 17 }}>
                           {kg(r.weightKg)}
@@ -64,18 +60,32 @@ export default function History() {
                           {d === 0 ? '0.0' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`}
                         </Txt>
                       </View>
-                    )}
-                  </Pressable>
+                    </View>
+                  </Swipeable>
                 );
               })}
             </Soft>
           </View>
         ))}
         <Txt v="label" c="muted" style={{ marginTop: 14, fontFamily: font.body }}>
-          Press and hold a reading to delete it. It’s removed from Samsung Health too.
+          Swipe a reading left to delete it. It’s removed from Samsung Health too.
         </Txt>
       </ScrollView>
       <Nav active="history" />
     </Ground>
+  );
+}
+
+/** The Delete pill behind a row. Hidden until the row moves, since the glass row can't cover it. */
+function DeleteAction({ progress, label, onPress }: { progress: SharedValue<number>; label: string; onPress: () => void }) {
+  const { t } = useTheme();
+  const style = useAnimatedStyle(() => ({ opacity: progress.value > 0.02 ? 1 : 0 }));
+  return (
+    <Animated.View style={[{ justifyContent: 'center', paddingLeft: 8 }, style]}>
+      <Pressable accessibilityLabel={`Delete ${label} reading`} onPress={onPress} style={{ height: 40, width: 96, borderRadius: 20, backgroundColor: t.danger, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        <Icon name="trash" color={t.dangerink} size={16} stroke={2.2} />
+        <Txt v="label" c="dangerink" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Delete</Txt>
+      </Pressable>
+    </Animated.View>
   );
 }

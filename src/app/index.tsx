@@ -5,7 +5,7 @@ import { BMI_RANGE, fatRange, status, waterRange } from '../body/composition';
 import { Dial } from '../components/Dial';
 import { MetricCard, Nav, RoundButton } from '../components/parts';
 import { useOrbit } from '../data/store';
-import { changeSince, kg, longDate, time } from '../features/format';
+import { changeSince, isToday, kg, longDate, time } from '../features/format';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
@@ -61,7 +61,7 @@ export default function Home() {
           <View style={{ flex: 1 }}>
             <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Added while Orbit was closed</Txt>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }} numberOfLines={1}>
-              {s.readings.filter((r) => s.unseenBackground.includes(r.id)).map((r) => time(r.measuredAt)).join(' and ')}, all synced
+              {awayLine(s.readings.filter((r) => s.unseenBackground.includes(r.id)))}
             </Txt>
           </View>
           <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>See</Txt>
@@ -147,7 +147,7 @@ export default function Home() {
             <MetricCard label="Body fat" value={kg(fat)} unit=" %" range={status(fat, fatRange(p))} points={series((r) => r.comp.fatPercent)} onPress={() => router.push('/metric/fat')} />
           )}
           {cur.comp.muscleKg !== undefined && (
-            <MetricCard label="Muscle" value={kg(cur.comp.muscleKg)} unit=" kg" range="in" points={series((r) => r.comp.muscleKg)} />
+            <MetricCard label="Muscle" value={kg(cur.comp.muscleKg)} unit=" kg" range="none" points={series((r) => r.comp.muscleKg)} />
           )}
           {water !== undefined && (
             <MetricCard label="Water" value={kg(water)} unit=" %" range={status(water, waterRange(p))} points={series((r) => r.comp.waterPercent)} />
@@ -179,6 +179,16 @@ export default function Home() {
   );
 }
 
+function awayLine(rs: { measuredAt: number; sync: string }[]) {
+  const now = Date.now();
+  const when = (ms: number) => (isToday(ms, now) ? `today ${time(ms)}` : `${new Date(ms).toLocaleDateString('en-GB', { weekday: 'short' })} ${time(ms)}`);
+  const list = rs.map((r) => when(r.measuredAt));
+  const text = list.length > 2 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list.join(' and ');
+  const synced = rs.every((r) => r.sync === 'synced');
+  const tail = synced ? (rs.length === 2 ? 'both synced' : rs.length === 1 ? 'synced' : 'all synced') : 'syncing';
+  return `${text[0].toUpperCase()}${text.slice(1)}, ${tail}`;
+}
+
 function greeting() {
   const h = new Date().getHours();
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
@@ -193,7 +203,7 @@ function AddedToast({ weight }: { weight: string }) {
   const s = useOrbit();
   return (
     <View style={{ position: 'absolute', left: 16, right: 16, top: 12, zIndex: 2 }} accessibilityRole="alert">
-      <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, backgroundColor: t.nav }}>
+      <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, backgroundColor: t.navSolid }}>
         <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check" color={t.acink} size={16} stroke={2.6} />
         </View>
@@ -211,6 +221,7 @@ function AddedToast({ weight }: { weight: string }) {
 
 function FirstRun() {
   const { t } = useTheme();
+  const goal = useOrbit((s) => s.settings.goalKg);
   return (
     <Ground>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
@@ -239,6 +250,14 @@ function FirstRun() {
           <Txt v="label" c="muted" style={{ marginTop: 4, fontFamily: font.body }}>Step on the scale and it shows up here by itself, with body fat and muscle.</Txt>
         </View>
       </Soft>
+      {!goal && (
+        <Pressable onPress={() => router.push('/settings')}>
+          <Soft r={22} style={{ marginTop: 12, height: 48, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Txt style={{ fontSize: 15 }}>Set a goal weight</Txt>
+            <Txt c="actext" style={{ fontFamily: font.bodySemi, fontSize: 15 }}>Add</Txt>
+          </Soft>
+        </Pressable>
+      )}
       <Nav active="home" />
     </Ground>
   );

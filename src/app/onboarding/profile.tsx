@@ -5,15 +5,15 @@ import { BottomActions, Headline, Segmented, Steps, TopBar } from '../../compone
 import { useOrbit } from '../../data/store';
 import { useTheme } from '../../theme/ThemeProvider';
 import { font } from '../../theme/tokens';
-import { Button, Ground, Soft, Txt } from '../../ui/kit';
+import { Button, Ground, Txt } from '../../ui/kit';
 
 function Field({ label, value, onChange, unit, placeholder, autoFocus }: { label: string; value: string; onChange: (s: string) => void; unit?: string; placeholder?: string; autoFocus?: boolean }) {
   const { t } = useTheme();
   const [focus, setFocus] = useState(!!autoFocus);
   return (
     <View style={{ marginTop: 14 }}>
-      <Txt v="label" c="ink2" style={{ marginBottom: 6 }}>{label}</Txt>
-      <Soft r={18} style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderWidth: focus ? 2 : 1, borderColor: focus ? t.accent : t.edge }}>
+      <Txt v="label" c="ink2" style={{ marginBottom: 6, fontFamily: font.bodyMedium }}>{label}</Txt>
+      <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: t.field, borderWidth: focus ? 2 : 1, borderColor: focus ? t.accent : t.edge }}>
         <TextInput
           value={value}
           onChangeText={(s) => onChange(s.replace(/[^0-9]/g, ''))}
@@ -24,10 +24,10 @@ function Field({ label, value, onChange, unit, placeholder, autoFocus }: { label
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           accessibilityLabel={label}
-          style={{ flex: 1, color: t.ink, fontFamily: font.headMedium, fontSize: 20, padding: 0 }}
+          style={{ flex: 1, color: t.ink, fontFamily: font.head, fontSize: 18, padding: 0 }}
         />
-        {unit ? <Txt c="muted">{unit}</Txt> : null}
-      </Soft>
+        {unit ? <Txt c="muted" style={{ fontSize: 14 }}>{unit}</Txt> : null}
+      </View>
     </View>
   );
 }

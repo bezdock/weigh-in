@@ -31,6 +31,8 @@ export default function Trends() {
   const vals = pts.map((p) => p.v);
   const lo = Math.floor(Math.min(...vals) - 0.3);
   const hi = Math.ceil(Math.max(...vals) + 0.3);
+  const step = Math.max(1, Math.ceil((hi - lo) / 3));
+  const ticks = Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => hi - i * step);
   const x = (i: number) => (pts.length < 2 ? W / 2 : (i * W) / (pts.length - 1));
   const y = (v: number) => 16 + ((hi - v) / (hi - lo || 1)) * 160;
   const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
@@ -88,8 +90,8 @@ export default function Trends() {
                 <Stop offset="1" stopColor={t.accent} stopOpacity={0} />
               </LinearGradient>
             </Defs>
-            {[16, 69.3, 122.7, 176].map((gy) => (
-              <Line key={gy} x1={0} y1={gy} x2={W} y2={gy} stroke={t.grid} strokeDasharray="3 5" />
+            {ticks.map((v) => (
+              <Line key={v} x1={0} y1={y(v)} x2={W} y2={y(v)} stroke={t.grid} strokeDasharray="3 5" />
             ))}
             {area ? <Path d={area} fill={`url(#fill-${mode})`} /> : null}
             <Polyline points={line} fill="none" stroke={t.accent} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
@@ -100,6 +102,11 @@ export default function Trends() {
               </>
             )}
           </Svg>
+          {ticks.slice(0, -1).map((v) => (
+            <Txt key={v} v="caption" c="muted" style={{ position: 'absolute', right: 0, top: y(v) - 18, fontSize: 11 }}>
+              {m.unit === 'kg' || m.unit === '%' ? Math.round(v) : v}
+            </Txt>
+          ))}
           {sel && (
             <View style={{ position: 'absolute', top: 0, left: Math.min(Math.max(x(pick) - 76, 0), W - 152), width: 152, paddingVertical: 6, borderRadius: 12, backgroundColor: t.tipbg, alignItems: 'center' }}>
               <Txt v="label" style={{ color: t.tipink, fontFamily: font.bodySemi }}>
@@ -112,7 +119,7 @@ export default function Trends() {
           {[
             ['Lowest', Number.isFinite(lowest) ? kg(lowest) : '–', ` ${m.unit}`],
             ['Average', kg(avg), ` ${m.unit}`],
-            ['Readings', String(pts.length), ''],
+            ['Weigh-ins', String(pts.length), ''],
           ].map(([l, v, u]) => (
             <Soft key={l} r={20} style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 14 }}>
               <Txt v="caption" c="muted">{l}</Txt>

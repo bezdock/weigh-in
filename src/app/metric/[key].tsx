@@ -85,7 +85,7 @@ export default function MetricDetail() {
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{fmt(m, first.v)}{m.unit === '%' ? '%' : unit} to {fmt(m, v)}{m.unit === '%' ? '%' : unit}</Txt>
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Today</Txt>
             </View>
-            <Svg width="100%" height={70} viewBox="0 0 342 70" preserveAspectRatio="none" style={{ marginTop: 10 }} accessibilityLabel={`${m.label} went from ${fmt(m, first.v)} to ${fmt(m, v)} over 30 days`}>
+            <Svg width={310} height={70} viewBox="0 0 342 70" preserveAspectRatio="none" style={{ marginTop: 10 }} accessibilityLabel={`${m.label} went from ${fmt(m, first.v)} to ${fmt(m, v)} over 30 days`}>
               <Polyline points={pts} fill="none" stroke={t.accent} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           </Soft>

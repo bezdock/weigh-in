@@ -32,9 +32,11 @@ interface State {
 /** Sample readings show only in the preview build (EXPO_PUBLIC_DEMO=1), never on a real install. */
 export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 
+const DEMO_SETTINGS: Settings = { profile: sampleProfile, goalKg: 70, unit: 'kg', autoAdd: true, onboarded: true, scaleId: 'demo' };
+
 export const useOrbit = create<State>((set, get) => ({
   settings: DEMO
-    ? { profile: sampleProfile, goalKg: 70, unit: 'kg', autoAdd: true, onboarded: true, scaleId: 'demo' }
+    ? DEMO_SETTINGS
     : { profile: { heightCm: 170, birthYear: 1995, sex: 'male' }, unit: 'kg', autoAdd: true, onboarded: false },
   readings: DEMO ? sampleReadings() : [],
   auto: 'listening',
@@ -104,14 +106,18 @@ export function applyDemoState(path: string) {
   if (!DEMO) return;
   const readings = sampleReadings();
   const last = readings.at(-1)!;
-  const base: Pick<State, 'readings' | 'live' | 'justAdded' | 'unseenBackground' | 'auto' | 'syncPaused'> = { readings, live: undefined, justAdded: undefined, unseenBackground: [], auto: 'listening', syncPaused: false };
+  const base: Pick<State, 'settings' | 'readings' | 'live' | 'justAdded' | 'unseenBackground' | 'auto' | 'syncPaused'> = { settings: DEMO_SETTINGS, readings, live: undefined, justAdded: undefined, unseenBackground: [], auto: 'listening', syncPaused: false };
   const variant: Record<string, Partial<typeof base>> = {
     '/preview/live': { live: { weightKg: 72.4, progress: 0.62 } },
     '/preview/added': { justAdded: last.id },
     '/preview/away': { unseenBackground: readings.slice(-2).map((r) => r.id) },
     '/preview/autooff': { auto: 'off' },
     '/preview/sync': { syncPaused: true },
-    '/preview/empty': { readings: [] },
+    '/preview/empty': { readings: [], settings: { ...DEMO_SETTINGS, goalKg: undefined } },
   };
-  useOrbit.setState({ ...base, ...(variant[path] ?? {}) });
+  const patch = { ...base, ...(variant[path] ?? {}) };
+  if (path.startsWith('/onboarding')) patch.settings = { ...DEMO_SETTINGS, onboarded: false };
+  // Zustand serves its initial state object during server rendering, so the preview patches that too.
+  Object.assign(useOrbit.getInitialState(), patch);
+  useOrbit.setState(patch);
 }
