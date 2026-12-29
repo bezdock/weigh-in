@@ -1,6 +1,6 @@
 # Orbit
 
-An Android app for a Bluetooth body scale. Readings add themselves and go to Samsung Health through Health Connect. Built with Expo SDK 58 and React Native 0.88.
+An Android app for a Bluetooth body scale. Readings add themselves and go to Health Connect, where other health apps can read them. Built with Expo SDK 58 and React Native 0.88.
 
 ## Layout
 
@@ -33,7 +33,7 @@ Every build on this branch also makes `orbit-demo-<commit>.apk` under Artifacts 
 
 - **Step on scale** on Home sends the same Bluetooth packets the real scale does through the real driver, so the weight counts up, settles, reads body composition and saves on its own.
 - **Demo** (button on Home, or the DEMO tag at the top) opens the demo panel: weight-only weigh-ins, readings added while closed, 30 days of sample history, start over, and the designed error screens.
-- Samsung Health is off in the demo until you turn it on in the panel. The panel can also remove everything the demo wrote, and Health Connect only lets it remove its own records.
+- Health Connect is off in the demo until you turn it on in the panel. The panel can also remove everything the demo wrote, and Health Connect only lets it remove its own records.
 - The demo can't show real Bluetooth or closed-app capture. Those need the scale test app and the real scale.
 
 CI installs the demo on an Android 15 emulator and walks the main flow with screenshots (`tools/walk/walk.py`).

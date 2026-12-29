@@ -121,9 +121,9 @@ export default function Pair() {
           <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: found?.recognised ? t.acsoft : t.seg, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="scale" color={found?.recognised ? t.actext : t.muted} stroke={2} />
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
             <Txt style={{ fontFamily: font.bodySemi }}>{found ? 'Smart scale' : 'Looking for your scale'}</Txt>
-            <View style={{ flexDirection: 'row', gap: 6, marginTop: 3 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, marginTop: 3 }}>
               {found && <Txt v="label" c={found.recognised ? 'ok' : 'flag'} style={{ fontFamily: font.bodySemi }}>{found.recognised ? 'Recognised' : 'Not recognised'}</Txt>}
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{found ? 'Found nearby' : 'Step on it now'}</Txt>
             </View>
@@ -132,7 +132,8 @@ export default function Pair() {
             <Pressable
               accessibilityRole="button"
               onPress={found.recognised ? pair : () => router.push('/onboarding/unsupported')}
-              style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: found.recognised ? t.accent : t.seg, justifyContent: 'center' }}
+              hitSlop={6}
+              style={{ minHeight: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: found.recognised ? t.accent : t.seg, justifyContent: 'center' }}
             >
               <Txt v="label" c={found.recognised ? 'acink' : 'ink'} style={{ fontFamily: font.headBold, fontSize: 14 }}>{found.recognised ? 'Pair' : 'Why'}</Txt>
             </Pressable>

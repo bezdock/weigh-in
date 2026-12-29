@@ -56,18 +56,18 @@ export default function Settings() {
           <Row label="Background listening" value={s.auto === 'listening' ? 'Ready' : s.auto === 'off' ? 'Needs a fix' : 'Not possible'} valueColor={s.auto === 'listening' ? 'ok' : 'flag'} onPress={() => router.push(s.auto === 'unsupported' ? '/auto-unsupported' : '/auto-setup')} />
         </Soft>
 
-        <SectionLabel>Samsung Health</SectionLabel>
+        <SectionLabel>Health Connect</SectionLabel>
         <Soft style={{ paddingHorizontal: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
             <Icon name="heart" color={t.ok} size={22} stroke={2} />
             <View style={{ flex: 1 }}>
-              <Txt>{health ? 'Connected through Health Connect' : 'Off in the demo'}</Txt>
+              <Txt>{health ? 'Connected' : 'Off in the demo'}</Txt>
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>
                 {last ? `Last sync ${new Date(last.measuredAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : 'Nothing synced yet'}
               </Txt>
             </View>
           </View>
-          <Row label="Data shared" value="5 types" chevron={false} />
+          <Row label="Data shared" value="6 types" chevron={false} />
           <Pressable onPress={() => syncNow()} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
             <Txt c="actext" style={{ fontFamily: font.bodySemi }}>Sync now</Txt>
           </Pressable>
@@ -78,7 +78,7 @@ export default function Settings() {
         <SectionLabel>Units</SectionLabel>
         <Segmented items={['kg', 'lb']} value={s.settings.unit === 'kg' ? 0 : 1} onChange={(i) => s.setUnit(i ? 'lb' : 'kg')} />
         <Txt v="caption" c="muted" style={{ marginTop: 20, textAlign: 'center' }}>
-          {DEMO_APP ? 'Orbit Demo. Pretend readings, kept apart from the real app.' : 'Orbit 1.0. Readings are saved on this phone and sent to Samsung Health.'}
+          {DEMO_APP ? 'Orbit Demo. Pretend readings, kept apart from the real app.' : 'Orbit 1.0. Readings are saved on this phone and shared with Health Connect.'}
         </Txt>
       </ScrollView>
     </Ground>

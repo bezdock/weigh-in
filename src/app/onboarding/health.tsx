@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { BottomActions, Headline, IconTile, Steps, Toggle, TopBar } from '../../components/parts';
+import { BottomActions, Headline, IconTile, Steps, TopBar } from '../../components/parts';
+import { font } from '../../theme/tokens';
 import { connectHealth } from '../../health/sync';
 import { DEMO_APP } from '../../demo/flag';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Button, Ground, Soft, Txt } from '../../ui/kit';
 
-const TYPES = ['Weight', 'Body fat', 'Basal metabolic rate', 'Lean body mass', 'Body water'];
+const TYPES = 'Weight, body fat, resting burn (BMR), lean mass, body water and height.';
 
 export default function Health() {
   const { t } = useTheme();
@@ -19,18 +20,15 @@ export default function Health() {
       <View style={{ marginTop: 20 }}>
         <IconTile icon="heart" />
       </View>
-      <Headline top={16} title="Send readings to Samsung Health" sub="Orbit writes each reading to Health Connect. Samsung Health picks it up from there." />
-      <Soft style={{ marginTop: 16, paddingHorizontal: 16 }}>
-        {TYPES.map((x, i) => (
-          <View key={x} style={{ height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderTopColor: t.track }}>
-            <Txt>{x}</Txt>
-            <Toggle on />
-          </View>
-        ))}
+      <Headline top={16} title="Share readings with Health Connect" sub="Android's health store. Other health apps you connect to it can see your readings there." />
+      <Soft style={{ marginTop: 16, padding: 16 }}>
+        <Txt style={{ fontFamily: font.bodySemi }}>What Orbit shares</Txt>
+        <Txt c="ink2" style={{ marginTop: 4, fontSize: 14, lineHeight: 21 }}>{TYPES}</Txt>
+        <Txt v="label" c="muted" style={{ marginTop: 8, lineHeight: 19 }}>Health Connect asks next. You can untick any of these there, now or later.</Txt>
       </Soft>
       {DEMO_APP && (
         <Txt v="label" c="actext" style={{ marginTop: 14, lineHeight: 19 }}>
-          Demo: allowing this only shows the Health Connect step. Pretend readings stay on this phone until you turn on Samsung Health in the demo panel.
+          Demo: allowing this only shows the Health Connect step. Pretend readings stay in Orbit until you turn on Health Connect in the demo panel.
         </Txt>
       )}
       <BottomActions>

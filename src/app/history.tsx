@@ -107,7 +107,7 @@ export default function History() {
           </View>
         ))}
         <Txt v="label" c="muted" style={{ marginTop: 14, fontFamily: font.body }}>
-          Tap a reading to delete it. It’s removed from Samsung Health too.
+          Tap a reading to delete it. It’s removed from Health Connect too.
         </Txt>
       </ScrollView>
       {pending && <UndoBar text={`Deleted ${dayLabel(pending.measuredAt)}, ${time(pending.measuredAt)}`} onUndo={undo} />}

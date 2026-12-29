@@ -48,7 +48,7 @@ export default function DemoPanel() {
         <Soft style={{ marginTop: 12, padding: 16, backgroundColor: t.acsoft }}>
           <Txt style={{ fontFamily: font.bodySemi }}>This is the demo app</Txt>
           <Txt v="label" c="ink2" style={{ marginTop: 4, lineHeight: 19, fontFamily: font.body }}>
-            There’s no real scale here. Weigh-ins come from a pretend scale that sends the same signals your scale does. They stay on this phone unless you turn on Samsung Health below.
+            There’s no real scale here. Weigh-ins come from a pretend scale that sends the same signals your scale does. They stay in Orbit unless you turn on Health Connect below.
           </Txt>
         </Soft>
 
@@ -71,7 +71,7 @@ export default function DemoPanel() {
         <Soft style={{ paddingHorizontal: 16 }}>
           {toggle('Bluetooth is off', 'Weigh in shows the Bluetooth off screen', d.bluetoothOff, (v) => d.set({ bluetoothOff: v }), true)}
           {toggle('Scale can’t be found', 'Weigh in gives up after a few seconds; pairing finds a scale it doesn’t know', d.scaleMissing, (v) => d.set({ scaleMissing: v }))}
-          {row('Samsung Health sync paused', 'Home shows the sync warning', () => { useOrbit.setState({ syncPaused: true }); home(); })}
+          {row('Health Connect sync paused', 'Home shows the sync warning', () => { useOrbit.setState({ syncPaused: true }); home(); })}
           {row('Auto-add is off', 'Home shows the auto-add warning', () => { s.setAuto('off'); home(); })}
           {row('Background listening not possible', 'For phones that stop apps in the background', () => { s.setAuto('unsupported'); go('/auto-unsupported'); })}
           {row('Scale not recognised', 'The pairing dead end', () => go('/onboarding/unsupported'))}
@@ -79,28 +79,28 @@ export default function DemoPanel() {
           {row('Put these screens back to normal', 'Turns the warnings and switches above off', () => { resetScreens(); setNote('Screens are back to normal.'); })}
         </Soft>
 
-        <SectionLabel>Samsung Health</SectionLabel>
+        <SectionLabel>Health Connect</SectionLabel>
         <Soft style={{ paddingHorizontal: 16 }}>
           {toggle(
-            'Send demo readings to Samsung Health',
+            'Send demo readings to Health Connect',
             'Off by default. Turning it on asks Health Connect, then sends the demo readings',
             !!s.settings.demoHealth,
             async (v) => {
               setBusy(true);
               const ok = await setDemoHealth(v);
               setBusy(false);
-              setNote(v ? (ok ? 'Demo readings are going to Samsung Health.' : 'Health Connect didn’t allow it, so nothing was sent.') : 'New demo readings stay on this phone.');
+              setNote(v ? (ok ? 'Demo readings are going to Health Connect.' : 'Health Connect didn’t allow it, so nothing was sent.') : 'New demo readings stay in Orbit.');
             },
             true,
           )}
           {row(
-            busy ? 'Working…' : 'Remove demo readings from Samsung Health',
+            busy ? 'Working…' : 'Remove demo readings from Health Connect',
             `Deletes only what this demo app wrote. ${sentCount ? `${sentCount} readings sent so far.` : 'Nothing sent yet.'}`,
             async () => {
               setBusy(true);
               const ok = await removeAllOwnRecords();
               setBusy(false);
-              setNote(ok ? 'Removed everything the demo wrote to Samsung Health.' : 'Couldn’t reach Health Connect, so nothing was removed.');
+              setNote(ok ? 'Removed everything the demo wrote to Health Connect.' : 'Couldn’t reach Health Connect, so nothing was removed.');
             },
             false,
             'danger',

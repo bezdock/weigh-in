@@ -57,7 +57,7 @@ export function resetScreens() {
   useDemo.getState().set({ bluetoothOff: false, scaleMissing: false });
 }
 
-/** Turning Samsung Health on asks Health Connect, then sends the demo readings that stayed on the phone. */
+/** Turning Health Connect on asks Health Connect, then sends the demo readings that stayed on the phone. */
 export async function setDemoHealth(on: boolean): Promise<boolean> {
   const st = useOrbit.getState();
   if (!on) {

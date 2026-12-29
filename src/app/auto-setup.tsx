@@ -27,6 +27,9 @@ async function readChecks(): Promise<Check> {
   };
 }
 
+/** Samsung phones have their own "Sleeping apps" list; other phones use Android's battery optimisation. */
+const SAMSUNG = Platform.OS === 'android' && /samsung/i.test(String((Platform.constants as { Manufacturer?: string }).Manufacturer ?? ''));
+
 /** What background listening needs, with a fix for the first thing missing. Sample state on the web preview. */
 export default function AutoSetup() {
   const { t } = useTheme();
@@ -69,7 +72,7 @@ export default function AutoSetup() {
         <View style={{ flex: 1 }}>
           <Txt style={{ fontFamily: font.bodySemi, fontSize: 16 }}>{allGood ? 'Auto-add is on' : 'Auto-add is paused'}</Txt>
           <Txt v="label" c="muted" style={{ marginTop: 4, fontFamily: font.body }}>
-            {allGood ? 'Step on the scale any time. Readings add themselves.' : 'Samsung put Orbit to sleep, so readings only come in while it\u2019s open.'}
+            {allGood ? 'Step on the scale any time. Readings add themselves.' : 'Your phone put Orbit to sleep, so readings only come in while it\u2019s open.'}
           </Txt>
         </View>
       </Soft>
@@ -77,7 +80,9 @@ export default function AutoSetup() {
       <Soft style={{ paddingHorizontal: 16 }}>
         {row('bt', 'Bluetooth', 'Turned on', c.bluetooth, 'On', undefined, true)}
         {row('auto', 'Nearby devices', 'Lets Orbit hear the scale', c.nearby, 'Allowed', () => PermissionsAndroid.requestMultiple([PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN, PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT]).then(refresh))}
-        {row('battery', 'Never sleeping apps', c.battery ? 'Orbit can run in the background' : 'Orbit is in Sleeping apps', c.battery, 'Done', () => ScaleCapture?.openNeverSleepingApps())}
+        {SAMSUNG
+          ? row('battery', 'Never sleeping apps', c.battery ? 'Orbit can run in the background' : 'Orbit is in Sleeping apps', c.battery, 'Done', () => ScaleCapture?.openNeverSleepingApps())
+          : row('battery', 'Battery', c.battery ? 'Orbit can run in the background' : 'Android may pause Orbit to save battery', c.battery, 'Done', () => ScaleCapture?.openNeverSleepingApps())}
         {row('scale', 'Your scale', 'Heard with the app closed', c.tested, 'Tested')}
       </Soft>
       <SectionLabel>Until it’s fixed</SectionLabel>

@@ -87,7 +87,7 @@ export default function Home() {
     status_ = (
       <Row>
         <Pill color="flag" lead={<Icon name="alert" color={t.flag} size={16} stroke={2.2} />} onPress={() => router.push('/settings')}>
-          Samsung Health sync paused, tap to fix
+          Health Connect sync paused, tap to fix
         </Pill>
       </Row>
     );
@@ -104,9 +104,9 @@ export default function Home() {
       <Row>
         <Pill lead={<Dot />} onPress={() => router.push('/auto-setup')}>Listening for your scale</Pill>
         {health ? (
-          <Pill lead={<Icon name="check" color={t.ok} size={14} stroke={2.6} />}>In Samsung Health</Pill>
+          <Pill lead={<Icon name="check" color={t.ok} size={14} stroke={2.6} />}>In Health Connect</Pill>
         ) : (
-          <Pill color="muted" onPress={() => router.push('/demo')}>Samsung Health off</Pill>
+          <Pill color="muted" onPress={() => router.push('/demo')}>Health Connect off</Pill>
         )}
       </Row>
     );
@@ -235,7 +235,7 @@ function AddedToast({ weight }: { weight: string }) {
         </View>
         <View style={{ flex: 1 }}>
           <Txt style={{ fontFamily: font.bodySemi }}>{weight} {unit} added</Txt>
-          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{health ? 'Saved to Samsung Health' : 'Saved on this phone'}</Txt>
+          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{health ? 'Saved to Health Connect' : 'Saved on this phone'}</Txt>
         </View>
         <Pressable onPress={() => { if (s.justAdded) s.removeReading(s.justAdded); s.clearJustAdded(); }} style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: t.seg, justifyContent: 'center' }}>
           <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Not me</Txt>

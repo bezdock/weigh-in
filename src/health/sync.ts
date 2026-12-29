@@ -21,7 +21,6 @@ async function lib(): Promise<HC | null> {
 
 export const PERMISSIONS = [
   ...RECORD_TYPES.map((recordType) => ({ accessType: 'write' as const, recordType })),
-  { accessType: 'write' as const, recordType: 'Height' as const },
   { accessType: 'read' as const, recordType: 'Weight' as const },
 ];
 
@@ -43,13 +42,14 @@ export async function connectHealth(): Promise<boolean> {
   return granted.some((g) => g.accessType === 'write' && g.recordType === 'Weight');
 }
 
-async function canWrite(h: HC) {
+/** The record types the person allowed Orbit to write. Health Connect lets them untick any one. */
+async function writable(h: HC) {
   const g = await h.getGrantedPermissions();
-  return g.some((p) => p.accessType === 'write' && 'recordType' in p && p.recordType === 'Weight');
+  return new Set(g.filter((p) => p.accessType === 'write' && 'recordType' in p).map((p) => (p as { recordType: string }).recordType));
 }
 
 /** Sends every pending reading. Safe to call often: clientRecordId turns repeats into updates. */
-/** Whether readings go to Samsung Health. Always in Orbit; in the demo app only after the demo switch. */
+/** Whether readings go to Health Connect. Always in Orbit; in the demo app only after the demo switch. */
 export const healthOn = () => !DEMO_APP || !!useOrbit.getState().settings.demoHealth;
 /** The same as a hook, for screens, so they re-render when the demo switch changes. */
 export function useHealthOn() {
@@ -60,7 +60,7 @@ export function useHealthOn() {
 export async function syncNow(): Promise<number> {
   const s = useOrbit.getState();
   if (!healthOn()) {
-    // Demo with Samsung Health off: pretend readings stay on this phone.
+    // Demo with Health Connect off: pretend readings stay in Orbit.
     if (s.readings.some((r) => r.sync === 'pending')) {
       const readings = s.readings.map((r) => (r.sync === 'pending' ? { ...r, sync: 'off' as const } : r));
       useOrbit.setState({ readings });
@@ -70,14 +70,17 @@ export async function syncNow(): Promise<number> {
   }
   const pending = s.readings.filter((r) => r.sync === 'pending');
   const h = await lib();
-  if (!h || !(await canWrite(h))) {
+  const allowed = h ? await writable(h) : new Set<string>();
+  if (!h || !allowed.has('Weight')) {
     if (pending.length) useOrbit.setState({ syncPaused: true });
     return 0;
   }
   let sent = 0;
   for (const r of pending) {
     try {
-      await h.insertRecords(toRecords(r) as Parameters<HC['insertRecords']>[0]);
+      // A batch with one type that isn't allowed fails whole, so send only the allowed ones.
+      const recs = toRecords(r, s.settings.profile.heightCm).filter((x) => allowed.has(x.recordType));
+      await h.insertRecords(recs as Parameters<HC['insertRecords']>[0]);
       const done = { ...r, sync: 'synced' as const };
       useOrbit.setState((st) => ({ readings: st.readings.map((x) => (x.id === r.id ? done : x)) }));
       await saveReading(done);

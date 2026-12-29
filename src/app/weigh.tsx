@@ -194,7 +194,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
         <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
           <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${w(live.weightKg)} ${unit}, locked in` : 'Locks in when you stand still'} />
           <StepRow state={locked ? 'busy' : 'wait'} title="Body composition" sub="Reading through your feet" progress={locked ? live.progress : undefined} />
-          <StepRow state="wait" title="Save to Samsung Health" sub="Right after the reading finishes" />
+          <StepRow state="wait" title="Save to Health Connect" sub="Right after the reading finishes" />
         </Soft>
         <BottomActions>
           <Button kind="soft" label="Cancel" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
@@ -245,7 +245,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 14 }}>
         <Icon name="check" color={t.ok} size={14} stroke={2.6} />
-        <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{cur.sync === 'synced' || DEMO ? 'Saved to Samsung Health' : 'Saved on this phone'}</Txt>
+        <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{cur.sync === 'synced' || DEMO ? 'Saved to Health Connect' : 'Saved on this phone'}</Txt>
       </View>
       <BottomActions>
         <Button label="Done" onPress={() => router.replace('/')} />

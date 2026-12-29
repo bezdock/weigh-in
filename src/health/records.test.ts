@@ -27,3 +27,10 @@ test('manual weight without impedance is marked manual entry', () => {
   const [w] = toRecords({ ...base, source: 'manual', comp: { bmi: 23.4 } });
   assert.equal(w.metadata.recordingMethod, 3);
 });
+
+test('height rides along when the profile has it, as a manual entry in metres', () => {
+  const rs = toRecords({ ...base, comp: { bmi: 23.4 } }, 175);
+  const h = rs.find((r) => r.recordType === 'Height');
+  assert.ok(h && 'height' in h && h.height.value === 1.75 && h.metadata.recordingMethod === 3);
+  assert.ok(rs.every((r) => r.time === rs[0].time));
+});

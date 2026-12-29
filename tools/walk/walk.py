@@ -132,6 +132,35 @@ def alive():
 
 # ---------- layout checks ----------
 
+NAV_LABELS = {'Home', 'Trends', 'History'}
+STEPON_LABELS = {'Step on scale', 'Reading you now', 'Demo', 'Demo panel'}
+
+
+def overlay_by_label(n):
+    """The floating bars, known by their labels and place, when their testID is not in the dump."""
+    label = ((n.get('text') or '').strip() or (n.get('content-desc') or '').strip())
+    if not label or n.get('bounds') is None:
+        return None
+    x0, y0, x1, y1 = bounds(n)
+    if label in NAV_LABELS and y0 > SH * 0.75:
+        return 'overlay-nav'
+    if label in STEPON_LABELS and y0 > SH * 0.6:
+        return 'overlay-stepon'
+    if label == 'DEMO' and y1 < SH * 0.12:
+        return 'overlay-demotag'
+    return None
+
+
+def scroll_find(label, exact=True, tries=8):
+    """Scrolls down until the label is on screen; fails like wait_for if it never is."""
+    for _ in range(tries):
+        p = find(label, exact)
+        if p:
+            return p
+        swipe_up(0.3)
+    return wait_for(label, 3, exact)
+
+
 def tree_info(root):
     """Each interesting node with its bounds, overlay membership and whether it sits in a horizontal carousel."""
     out = []
@@ -139,7 +168,7 @@ def tree_info(root):
     def walk(n, overlay, carousel, ancestors):
         rid = n.get('resource-id') or ''
         cls = n.get('class') or ''
-        overlay = overlay or (rid if rid.startswith('overlay') else None)
+        overlay = overlay or (rid if rid.startswith('overlay') else None) or overlay_by_label(n)
         carousel = carousel or ('HorizontalScrollView' in cls and bounds(n))
         text = (n.get('text') or '').strip()
         desc = (n.get('content-desc') or '').strip()
@@ -202,6 +231,10 @@ def check(screen, at_end):
                 problems.append(f'"{a["label"][:30]}" and "{b["label"][:30]}" overlap')
                 continue
             problems.append(f'"{a["label"][:30]}" and "{b["label"][:30]}" overlap')
+    # The app names Health Connect only; other health apps are the person's choice.
+    for i in pkg_nodes:
+        if 'Samsung Health' in i['label']:
+            problems.append(f'"{i["label"][:40]}" names Samsung Health')
     for p in sorted(set(problems)):
         issues.append(f'{screen}: {p}')
 
@@ -259,9 +292,15 @@ wait_for('Get started', 40)
 screen('welcome')
 tap('Get started')
 wait_for('Continue')
-tap('For example 1995')
-adb('shell', 'input', 'text', '1995')
-time.sleep(0.8)
+for _ in range(3):
+    if find('1995'):
+        break
+    p = find('For example 1995')
+    if p:
+        adb('shell', 'input', 'tap', str(p[0]), str(p[1]))
+        time.sleep(1.2)
+    adb('shell', 'input', 'text', '1995')
+    time.sleep(0.8)
 shot('profile-typing')  # keyboard open: Continue must still be reachable
 back()
 screen('profile')
@@ -287,8 +326,9 @@ shot('home-added')
 time.sleep(4.5)
 screen('home-one-reading')
 tap('Demo panel')
-wait_for('Fill 30 days of history')
+wait_for('Weigh-ins')
 screen('demo-panel')
+scroll_find('Fill 30 days of history')
 tap('Fill 30 days of history')
 wait_for('Your body today')
 screen('home-with-history')
@@ -305,7 +345,7 @@ tap('History')
 wait_for('This week')
 screen('history')
 before = readings_count()
-rows = [n for n in nodes() if re.match(r'\w{3} \d+ \w{3}, ', n.get('content-desc') or '')]
+rows = [n for n in nodes() if re.match(r'\w{3},? \d+ \w{3}, .* (kg|lb)$', n.get('content-desc') or '')]
 if not rows:
     fail('no reading rows to tap in History')
 x0, y0, x1, y1 = bounds(rows[0])

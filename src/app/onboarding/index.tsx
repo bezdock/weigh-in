@@ -23,7 +23,7 @@ export default function Welcome() {
           <Txt c="muted" style={{ marginTop: 10, fontSize: 14 }}>for your smart scale</Txt>
         </View>
       </Dial>
-      <Headline top={28} title="Step on. Orbit does the rest." sub="Readings add themselves and land in Samsung Health. Nothing to tap." />
+      <Headline top={28} title="Step on. Orbit does the rest." sub="Readings add themselves and go to Health Connect. Nothing to tap." />
       <BottomActions bottom={48}>
         <Button label="Get started" onPress={() => router.push('/onboarding/profile')} />
         <Txt v="label" c="muted" style={{ textAlign: 'center', marginTop: 21, fontFamily: font.body }}>Takes about a minute</Txt>
