@@ -1,0 +1,81 @@
+import { Pressable, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Nav } from '../components/parts';
+import { useOrbit } from '../data/store';
+import { kg, time } from '../features/format';
+import { useTheme } from '../theme/ThemeProvider';
+import { font } from '../theme/tokens';
+import { Icon } from '../ui/icons';
+import { Ground, SectionLabel, Soft, Txt } from '../ui/kit';
+
+const DAY = 86_400_000;
+
+export default function History() {
+  const { t } = useTheme();
+  const rs = useOrbit((s) => s.readings);
+  const remove = useOrbit((s) => s.removeReading);
+  const [open, setOpen] = useState<string | null>(null);
+  const newest = rs.at(-1)?.measuredAt ?? Date.now();
+  const startOfWeek = (() => {
+    const d = new Date(newest);
+    const back = (d.getDay() + 6) % 7;
+    d.setHours(0, 0, 0, 0);
+    return d.getTime() - back * DAY;
+  })();
+  const list = [...rs].reverse();
+  const groups: [string, typeof list][] = [
+    ['This week', list.filter((r) => r.measuredAt >= startOfWeek)],
+    ['Last week', list.filter((r) => r.measuredAt < startOfWeek && r.measuredAt >= startOfWeek - 7 * DAY)],
+    ['Earlier', list.filter((r) => r.measuredAt < startOfWeek - 7 * DAY)],
+  ];
+
+  return (
+    <Ground pad={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 140 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
+          <Txt v="headline" style={{ fontSize: 28 }}>History</Txt>
+          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{rs.length} readings</Txt>
+        </View>
+        {groups.filter(([, g]) => g.length).map(([label, g]) => (
+          <View key={label}>
+            <SectionLabel>{label}</SectionLabel>
+            <Soft style={{ paddingHorizontal: 16 }}>
+              {g.map((r, i) => {
+                const prev = rs[rs.indexOf(r) - 1];
+                const d = prev ? Math.round((r.weightKg - prev.weightKg) * 10) / 10 : 0;
+                const day = new Date(r.measuredAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+                return (
+                  <Pressable key={r.id} onLongPress={() => setOpen(open === r.id ? null : r.id)} style={{ height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: i ? 1 : 0, borderTopColor: t.track }}>
+                    <Txt>
+                      {day}, {time(r.measuredAt)}
+                    </Txt>
+                    {open === r.id ? (
+                      <Pressable onPress={() => { remove(r.id); setOpen(null); }} style={{ height: 40, width: 84, borderRadius: 20, backgroundColor: t.danger, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                        <Icon name="trash" color={t.dangerink} size={16} stroke={2.2} />
+                        <Txt v="label" c="dangerink" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Delete</Txt>
+                      </Pressable>
+                    ) : (
+                      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 14 }}>
+                        <Txt v="title" style={{ fontSize: 17 }}>
+                          {kg(r.weightKg)}
+                          <Txt v="caption" c="muted"> kg</Txt>
+                        </Txt>
+                        <Txt v="label" c="muted" style={{ width: 36, textAlign: 'right', fontFamily: font.body }}>
+                          {d === 0 ? '0.0' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`}
+                        </Txt>
+                      </View>
+                    )}
+                  </Pressable>
+                );
+              })}
+            </Soft>
+          </View>
+        ))}
+        <Txt v="label" c="muted" style={{ marginTop: 14, fontFamily: font.body }}>
+          Press and hold a reading to delete it. It&apos;s removed from Samsung Health too.
+        </Txt>
+      </ScrollView>
+      <Nav active="history" />
+    </Ground>
+  );
+}

@@ -1,0 +1,140 @@
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, View } from 'react-native';
+import { router } from 'expo-router';
+import Svg, { Circle, Path } from 'react-native-svg';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { Headline, Steps, TopBar } from '../../components/parts';
+import { DEMO, useOrbit } from '../../data/store';
+import { askBluetoothPermissions } from '../../lab/permissions';
+import { driverFor } from '../../scale/registry';
+import { pauseListener } from '../../scale/listener';
+import { useTheme } from '../../theme/ThemeProvider';
+import { font } from '../../theme/tokens';
+import { Icon } from '../../ui/icons';
+import { Ground, Soft, Txt } from '../../ui/kit';
+
+type Found = { id: string; recognised: boolean };
+
+export default function Pair() {
+  const { t } = useTheme();
+  const setScale = useOrbit((s) => s.setScale);
+  const onboarded = useOrbit((s) => s.settings.onboarded);
+  const [found, setFound] = useState<Found | null>(DEMO || Platform.OS === 'web' ? { id: 'demo', recognised: true } : null);
+  const [misses, setMisses] = useState(0);
+  const spin = useSharedValue(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    spin.value = withRepeat(withTiming(360, { duration: 2400, easing: Easing.linear }), -1);
+  }, [spin]);
+  const sweep = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || DEMO) return;
+    let alive = true;
+    let sub: { remove(): void } | undefined;
+    (async () => {
+      pauseListener(true);
+      if (!(await askBluetoothPermissions())) return;
+      const { default: BleManager } = await import('react-native-ble-manager');
+      const { toAdvertisement } = await import('../../lab/lab');
+      await BleManager.start({ showAlert: false }).catch(() => {});
+      let unknown: string | null = null;
+      sub = BleManager.onDiscoverPeripheral((p) => {
+        const a = toAdvertisement(p);
+        if (driverFor(a)) {
+          if (alive) setFound({ id: a.id, recognised: true });
+          BleManager.stopScan().catch(() => {});
+        } else if (a.serviceUUIDs.some((u) => /fff0|181b|181d/i.test(u))) unknown = a.id;
+      });
+      const round = async () => {
+        await BleManager.scan({ seconds: 12 }).catch(() => {});
+        timer.current = setTimeout(() => {
+          if (!alive) return;
+          setFound((f) => {
+            if (!f) {
+              setMisses((m) => m + 1);
+              if (unknown) return { id: unknown, recognised: false };
+              round();
+            }
+            return f;
+          });
+        }, 12_500);
+      };
+      round();
+    })();
+    return () => {
+      alive = false;
+      clearTimeout(timer.current);
+      sub?.remove();
+      pauseListener(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (misses >= 3 && !found) router.replace('/onboarding/unsupported');
+  }, [misses, found]);
+
+  const pair = () => {
+    if (!found) return;
+    setScale(found.id);
+    if (onboarded) router.replace('/settings');
+    else router.push('/onboarding/auto');
+  };
+
+  return (
+    <Ground>
+      <TopBar />
+      {!onboarded && <Steps n={3} />}
+      <View style={{ height: 240, marginTop: 8, alignItems: 'center' }}>
+        <Svg width={342} height={240} viewBox="-21 0 342 240" style={{ position: 'absolute' }}>
+          {[
+            [110, 0.15],
+            [80, 0.3],
+            [50, 0.55],
+          ].map(([r, o]) => (
+            <Circle key={r} cx={150} cy={120} r={r} fill="none" stroke={t.accent} strokeOpacity={o} strokeWidth={1.5} />
+          ))}
+        </Svg>
+        <Animated.View style={[{ position: 'absolute', top: 10, width: 220, height: 220 }, sweep]} pointerEvents="none">
+          <Svg width={220} height={220} viewBox="40 10 220 220">
+            <Path d="M150 120 L150 10" stroke={t.accent} strokeWidth={2} strokeLinecap="round" />
+          </Svg>
+        </Animated.View>
+        <View style={{ position: 'absolute', top: 92, width: 56, height: 56, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="scale" color={t.acink} size={28} stroke={2} />
+        </View>
+      </View>
+      <Headline top={0} title="Step on your scale" sub="That wakes it up so Orbit can find it." />
+      <Soft style={{ marginTop: 18, paddingHorizontal: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: found?.recognised ? t.acsoft : t.seg, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="scale" color={found?.recognised ? t.actext : t.muted} stroke={2} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontFamily: font.bodySemi }}>{found ? 'Smart scale' : 'Looking for your scale'}</Txt>
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 3 }}>
+              {found && <Txt v="label" c={found.recognised ? 'ok' : 'flag'} style={{ fontFamily: font.bodySemi }}>{found.recognised ? 'Recognised' : 'Not recognised'}</Txt>}
+              <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{found ? 'Found nearby' : 'Step on it now'}</Txt>
+            </View>
+          </View>
+          {found && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={found.recognised ? pair : () => router.push('/onboarding/unsupported')}
+              style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: found.recognised ? t.accent : t.seg, justifyContent: 'center' }}
+            >
+              <Txt v="label" c={found.recognised ? 'acink' : 'ink'} style={{ fontFamily: font.headBold, fontSize: 14 }}>{found.recognised ? 'Pair' : 'Why'}</Txt>
+            </Pressable>
+          )}
+        </View>
+      </Soft>
+      <Txt v="label" c="muted" style={{ marginTop: 14, lineHeight: 19, fontFamily: font.body }}>
+        Close the scale maker&apos;s own app while pairing, so the scale talks to Orbit.{' '}
+        <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }} onPress={() => router.push('/onboarding/unsupported')}>
+          Not finding it?
+        </Txt>
+      </Txt>
+    </Ground>
+  );
+}

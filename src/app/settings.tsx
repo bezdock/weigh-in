@@ -1,0 +1,81 @@
+import { Pressable, ScrollView, View } from 'react-native';
+import { router } from 'expo-router';
+import { Row, Segmented, Toggle, TopBar } from '../components/parts';
+import { useOrbit } from '../data/store';
+import { syncNow } from '../health/sync';
+import { disableBackground, enableBackground } from '../scale/background';
+import { useTheme } from '../theme/ThemeProvider';
+import { font } from '../theme/tokens';
+import { Icon } from '../ui/icons';
+import { Ground, SectionLabel, Soft, Txt } from '../ui/kit';
+
+const APPEARANCE = ['system', 'dark', 'light'] as const;
+
+export default function Settings() {
+  const { t, appearance, setAppearance } = useTheme();
+  const s = useOrbit();
+  const p = s.settings.profile;
+  const last = s.readings.findLast((r) => r.sync === 'synced');
+  return (
+    <Ground pad={false}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 48 }}>
+        <TopBar title="Settings" />
+        <SectionLabel>You</SectionLabel>
+        <Soft style={{ paddingHorizontal: 16 }}>
+          <Row first label="Height" value={`${p.heightCm} cm`} />
+          <Row label="Birth year" value={String(p.birthYear)} />
+          <Row label="Sex" value={p.sex === 'male' ? 'Male' : 'Female'} />
+          <Row label="Goal weight" value={s.settings.goalKg ? `${s.settings.goalKg.toFixed(1)} kg` : 'Add'} />
+        </Soft>
+
+        <SectionLabel>Scale</SectionLabel>
+        <Soft style={{ paddingHorizontal: 16 }}>
+          <Row first label="Smart scale" value={s.settings.scaleId ? 'Paired' : 'Not paired'} valueColor={s.settings.scaleId ? 'ok' : 'flag'} chevron={false} />
+          <Pressable onPress={() => router.push('/onboarding/pair')} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
+            <Txt c="actext" style={{ fontFamily: font.bodySemi }}>Change scale</Txt>
+          </Pressable>
+          <Pressable onPress={() => router.push('/lab')} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
+            <Txt c="ink2" style={{ fontFamily: font.bodySemi }}>Scale test</Txt>
+          </Pressable>
+          <Pressable onPress={() => { disableBackground(); s.setScale(undefined); }} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
+            <Txt c="danger" style={{ fontFamily: font.bodySemi }}>Forget this scale</Txt>
+          </Pressable>
+        </Soft>
+
+        <SectionLabel>Auto-add</SectionLabel>
+        <Soft style={{ paddingHorizontal: 16 }}>
+          <View style={{ height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Txt>Add readings automatically</Txt>
+            <Toggle on={s.settings.autoAdd} onChange={(on) => { s.setAutoAdd(on); if (on) enableBackground(); else disableBackground(); }} />
+          </View>
+          <Row label="Background listening" value={s.auto === 'listening' ? 'Ready' : s.auto === 'off' ? 'Needs a fix' : 'Not possible'} valueColor={s.auto === 'listening' ? 'ok' : 'flag'} onPress={() => router.push(s.auto === 'unsupported' ? '/auto-unsupported' : '/auto-setup')} />
+        </Soft>
+
+        <SectionLabel>Samsung Health</SectionLabel>
+        <Soft style={{ paddingHorizontal: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+            <Icon name="heart" color={t.ok} size={22} stroke={2} />
+            <View style={{ flex: 1 }}>
+              <Txt>Connected through Health Connect</Txt>
+              <Txt v="label" c="muted" style={{ fontFamily: font.body }}>
+                {last ? `Last sync ${new Date(last.measuredAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : 'Nothing synced yet'}
+              </Txt>
+            </View>
+          </View>
+          <Row label="Data shared" value="5 types" chevron={false} />
+          <Pressable onPress={() => syncNow()} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
+            <Txt c="actext" style={{ fontFamily: font.bodySemi }}>Sync now</Txt>
+          </Pressable>
+        </Soft>
+
+        <SectionLabel>Appearance</SectionLabel>
+        <Segmented items={['System', 'Dark', 'Light']} value={APPEARANCE.indexOf(appearance)} onChange={(i) => setAppearance(APPEARANCE[i])} />
+        <SectionLabel>Units</SectionLabel>
+        <Segmented items={['kg', 'lb']} value={s.settings.unit === 'kg' ? 0 : 1} onChange={(i) => s.setUnit(i ? 'lb' : 'kg')} />
+        <Txt v="caption" c="muted" style={{ marginTop: 20, textAlign: 'center' }}>
+          Orbit 1.0. Readings are saved on this phone and sent to Samsung Health.
+        </Txt>
+      </ScrollView>
+    </Ground>
+  );
+}

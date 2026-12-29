@@ -3,6 +3,7 @@ import { Platform, Pressable, View } from 'react-native';
 import BleManager from 'react-native-ble-manager';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
+import { pauseListener } from '../scale/listener';
 import ScaleCapture, { type CaptureRecord } from '../../modules/scale-capture';
 import { askBluetoothPermissions } from '../lab/permissions';
 import { connectAndListen, describe, toAdvertisement, type Connected, type LogLine } from '../lab/lab';
@@ -31,6 +32,7 @@ export default function Lab() {
   const log = (text: string) => setLines((l) => [...l.slice(-400), { t: Date.now(), text }]);
 
   useEffect(() => {
+    pauseListener(true);
     BleManager.start({ showAlert: false }).catch((e) => log(`start failed: ${String(e)}`));
     const subs = [
       BleManager.onDiscoverPeripheral((p) => {
@@ -53,7 +55,10 @@ export default function Lab() {
         for (const ev of evs) if (ev.kind === 'live' || ev.kind === 'stable') setLive(`${ev.weightKg.toFixed(2)} kg`);
       }),
     ];
-    return () => subs.forEach((s) => s.remove());
+    return () => {
+      subs.forEach((s) => s.remove());
+      pauseListener(false);
+    };
   }, []);
 
   const allow = async () => {

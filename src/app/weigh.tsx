@@ -1,0 +1,225 @@
+import { useEffect, useRef, useState } from 'react';
+import { Platform, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import Svg, { Path } from 'react-native-svg';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { BMI_RANGE, fatRange, status, waterRange } from '../body/composition';
+import { Dial } from '../components/Dial';
+import { MessageScreen } from '../components/MessageScreen';
+import { RangeChip } from '../components/parts';
+import { DEMO, useOrbit } from '../data/store';
+import { changeSince, kg } from '../features/format';
+import { useTheme } from '../theme/ThemeProvider';
+import { font } from '../theme/tokens';
+import { Icon } from '../ui/icons';
+import { BottomActions } from '../components/parts';
+import { Button, Ground, Soft, Txt } from '../ui/kit';
+
+type Phase = 'btoff' | 'searching' | 'reading' | 'done' | 'error';
+
+function StepRow({ state, title, sub, first }: { state: 'done' | 'busy' | 'wait'; title: string; sub: string; first?: boolean }) {
+  const { t } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
+      {state === 'done' ? (
+        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" color={t.acink} size={16} stroke={3} />
+        </View>
+      ) : state === 'busy' ? (
+        <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.accent }} />
+        </View>
+      ) : (
+        <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: t.track }} />
+      )}
+      <View style={{ flex: 1 }}>
+        <Txt style={{ fontFamily: font.bodySemi }}>{title}</Txt>
+        <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>{sub}</Txt>
+      </View>
+    </View>
+  );
+}
+
+function Shell({ title, status: st, okStatus, children }: { title: string; status: string; okStatus?: boolean; children: React.ReactNode }) {
+  const { t } = useTheme();
+  return (
+    <Ground>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
+        <Txt v="title">{title}</Txt>
+        <Soft r={999} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12 }}>
+          <Icon name={okStatus ? 'check' : 'bt'} color={okStatus ? t.ok : t.ink2} size={14} stroke={okStatus ? 2.6 : 2} />
+          <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{st}</Txt>
+        </Soft>
+      </View>
+      {children}
+    </Ground>
+  );
+}
+
+export default function Weigh() {
+  const { t } = useTheme();
+  const q = useLocalSearchParams<{ state?: Phase }>();
+  const s = useOrbit();
+  const startCount = useRef(s.readings.length);
+  const [phase, setPhase] = useState<Phase>(q.state ?? 'searching');
+  const spin = useSharedValue(0);
+  useEffect(() => {
+    spin.value = withRepeat(withTiming(360, { duration: 1400, easing: Easing.linear }), -1);
+  }, [spin]);
+  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
+
+  useEffect(() => {
+    if (q.state || DEMO || Platform.OS !== 'android') return;
+    let timer: ReturnType<typeof setTimeout>;
+    (async () => {
+      const { default: BleManager } = await import('react-native-ble-manager');
+      const st = await BleManager.checkState().catch(() => 'unknown');
+      if (st === 'off') return setPhase('btoff');
+      const { pauseListener } = await import('../scale/listener');
+      pauseListener(false);
+      timer = setTimeout(() => setPhase((p) => (p === 'searching' ? 'error' : p)), 30_000);
+    })();
+    return () => clearTimeout(timer);
+  }, [q.state]);
+
+  useEffect(() => {
+    if (q.state) return;
+    if (s.live && phase === 'searching') setPhase('reading');
+    if (s.readings.length > startCount.current) setPhase('done');
+  }, [s.live, s.readings.length, phase, q.state]);
+
+  const cur = s.readings.at(-1);
+  const prev = s.readings.at(-2);
+  const p = s.settings.profile;
+
+  if (phase === 'btoff')
+    return (
+      <MessageScreen
+        title="Weigh in"
+        icon="bt"
+        heading="Bluetooth is off"
+        sub="Orbit listens to your scale over Bluetooth. Turn it on to weigh in."
+        primary={{
+          label: 'Turn on Bluetooth',
+          onPress: async () => {
+            const { default: BleManager } = await import('react-native-ble-manager');
+            await BleManager.enableBluetooth().catch(() => {});
+            setPhase('searching');
+          },
+        }}
+        secondary={{ label: 'Not now', onPress: () => router.replace('/') }}
+      />
+    );
+  if (phase === 'error')
+    return (
+      <MessageScreen
+        title="Weigh in"
+        icon="alert"
+        heading="Couldn't find your scale"
+        sub="Orbit looked for 30 seconds and heard nothing."
+        tips={['Step on the scale to wake it, then tap Try again.', "Close the scale maker's own app, it can hold on to the scale.", "Check the scale's batteries if its screen stays dark."]}
+        primary={{ label: 'Try again', onPress: () => router.replace('/weigh') }}
+        secondary={{ label: 'Pair a different scale', onPress: () => router.push('/onboarding/pair') }}
+      />
+    );
+
+  if (phase === 'searching')
+    return (
+      <Shell title="Weigh in manually" status="Searching">
+        <Dial top={30}>
+          <Animated.View style={[{ position: 'absolute', width: 300, height: 300 }, spinStyle]}>
+            <Svg width={300} height={300} viewBox="0 0 300 300">
+              <Path d="M62.32 237.68 A124 124 0 0 1 62.32 62.32" fill="none" stroke={t.accent} strokeWidth={16} strokeLinecap="round" />
+            </Svg>
+          </Animated.View>
+          <View style={{ position: 'absolute', left: 20, right: 20, top: 86, alignItems: 'center' }}>
+            <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: t.acsoft, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="scale" color={t.actext} size={28} stroke={2} />
+            </View>
+            <Txt v="title" style={{ marginTop: 12, fontSize: 21 }}>Step on your scale</Txt>
+            <Txt c="ink2" style={{ marginTop: 6, fontSize: 14 }}>Bare feet, stand still</Txt>
+          </View>
+        </Dial>
+        <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
+          <StepRow first state="busy" title="Finding your scale" sub="Looking for your smart scale" />
+          <StepRow state="wait" title="Weight" sub="Locks in when you stand still" />
+          <StepRow state="wait" title="Body composition" sub="Read through your feet" />
+        </Soft>
+        <BottomActions>
+          <Button kind="text" label="Cancel" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        </BottomActions>
+      </Shell>
+    );
+
+  if (phase === 'reading') {
+    const live = s.live ?? { weightKg: 72.4, progress: 0.62 };
+    return (
+      <Shell title="Weigh in manually" status="Scale connected">
+        <Dial fraction={live.progress} top={30}>
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 96, alignItems: 'center' }} accessibilityLiveRegion="polite">
+            <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }}>Reading you now</Txt>
+            <Txt v="display" style={{ marginTop: 4 }}>
+              {kg(live.weightKg)}
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> kg</Txt>
+            </Txt>
+          </View>
+        </Dial>
+        <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
+          <StepRow first state="done" title="Scale found" sub="Smart scale" />
+          <StepRow state={live.progress >= 0.5 ? 'done' : 'busy'} title="Weight" sub={live.progress >= 0.5 ? 'Locked in' : 'Locks in when you stand still'} />
+          <StepRow state={live.progress >= 0.5 ? 'busy' : 'wait'} title="Body composition" sub="Stay barefoot and still" />
+        </Soft>
+      </Shell>
+    );
+  }
+
+  // done
+  if (!cur) return null;
+  const tiles: [string, number | undefined, string, [number, number] | null][] = [
+    ['Body fat', cur.comp.fatPercent, ' %', fatRange(p)],
+    ['Muscle', cur.comp.muscleKg, ' kg', null],
+    ['Water', cur.comp.waterPercent, ' %', waterRange(p)],
+    ['BMI', cur.comp.bmi, '', BMI_RANGE],
+  ];
+  const change = changeSince(cur, prev);
+  return (
+    <Shell title="Done" status="Reading saved" okStatus>
+      <Dial fraction={1} top={30}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }}>
+          <Txt v="display">
+            {kg(cur.weightKg)}
+            <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> kg</Txt>
+          </Txt>
+          {change && (
+            <View style={{ marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: t.acsoft }}>
+              <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>{change}</Txt>
+            </View>
+          )}
+        </View>
+      </Dial>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+        {tiles
+          .filter(([, v]) => v !== undefined)
+          .map(([l, v, u, r]) => (
+            <Soft key={l} r={20} style={{ width: '48.5%', paddingVertical: 12, paddingHorizontal: 14 }}>
+              <Txt v="caption" c="muted">{l}</Txt>
+              <Txt v="title" style={{ marginTop: 2, fontSize: 22 }}>
+                {kg(v as number)}
+                <Txt v="label" c="muted">{u}</Txt>
+              </Txt>
+              <View style={{ marginTop: 6 }}>
+                <RangeChip range={r ? status(v as number, r) : 'in'} />
+              </View>
+            </Soft>
+          ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 14 }}>
+        <Icon name="check" color={t.ok} size={14} stroke={2.6} />
+        <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{cur.sync === 'synced' || DEMO ? 'Saved to Samsung Health' : 'Saved on this phone'}</Txt>
+      </View>
+      <BottomActions>
+        <Button label="Done" onPress={() => router.replace('/')} />
+      </BottomActions>
+    </Shell>
+  );
+}

@@ -81,7 +81,9 @@ export function Txt({
   style,
   children,
   numberOfLines,
+  onPress,
 }: {
+  onPress?: () => void;
   v?: Variant;
   c?: 'ink' | 'ink2' | 'muted' | 'actext' | 'acink' | 'ok' | 'flag' | 'danger' | 'dangerink';
   style?: StyleProp<TextStyle>;
@@ -91,7 +93,7 @@ export function Txt({
   const { t } = useTheme();
   const tabular: TextStyle = v === 'display' || v === 'metric' ? { fontVariant: ['tabular-nums'] } : {};
   return (
-    <Text numberOfLines={numberOfLines} style={[SIZES[v], tabular, { color: t[c] }, style]}>
+    <Text numberOfLines={numberOfLines} onPress={onPress} suppressHighlighting style={[SIZES[v], tabular, { color: t[c] }, style]}>
       {children}
     </Text>
   );
