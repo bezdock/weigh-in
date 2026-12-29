@@ -112,8 +112,10 @@ def to_top():
 
 
 def scroll_tap(label, exact=True, last=False):
+    """Scrolls until the label is on screen and clear of the system buttons, then taps it."""
     for _ in range(8):
-        if find(label, exact, last):
+        p = find(label, exact, last)
+        if p and p[1] < SH * 0.86:
             return tap(label, 5, exact, last)
         swipe_up(0.3)
     tap(label, 3, exact, last)
@@ -436,6 +438,7 @@ to_top()
 tap_clear('kg', below=0.86)
 back()
 tap('Demo app. Open the demo panel')
+wait_for('Weigh-ins')
 scroll_tap('Bluetooth is off')
 scroll_tap('Scale can’t be found')
 back()
