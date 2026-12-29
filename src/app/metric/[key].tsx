@@ -9,10 +9,11 @@ import { fmt, inUnit, METRICS } from '../../features/metrics';
 import { useUnits } from '../../features/units';
 import { useTheme } from '../../theme/ThemeProvider';
 import { font } from '../../theme/tokens';
-import { Ground, Soft, Txt } from '../../ui/kit';
+import { Ground, Soft, Txt, useScreenSpace } from '../../ui/kit';
 
 export default function MetricDetail() {
   const { t } = useTheme();
+  const space = useScreenSpace();
   const { key } = useLocalSearchParams<{ key: string }>();
   const { unit: u, w } = useUnits();
   const m = inUnit(METRICS.find((x) => x.key === key) ?? METRICS[2], u);
@@ -35,7 +36,7 @@ export default function MetricDetail() {
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 40 }}>
         <TopBar title={m.label} right={<Txt v="label" c="muted" style={{ fontFamily: font.body }}>Today, {time(cur.measuredAt)}</Txt>} />
         <Soft r={28} style={{ marginTop: 16, padding: 18 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>

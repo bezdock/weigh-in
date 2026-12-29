@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Walks the Orbit Demo app on an emulator through the main flow, taking a screenshot at each stop.
+"""Walks the Orbit Demo app on an emulator like a person would, and checks every screen's layout.
 
-Finds buttons by their visible text (or accessibility label) in a uiautomator dump and taps them, so it
-drives the real app the way a person would. Fails if a step's text never shows up or the app dies.
-Usage: walk.py <package> <out-dir>
+For each screen it takes a screenshot at the top, while scrolling, and at the end of the scroll, and checks:
+  - text or buttons running off the screen edges (outside horizontal carousels)
+  - text or buttons overlapping each other
+  - text spilling out of its box
+  - at the end of a scroll, content still hidden under the floating tab bar or other overlays
+Taps go by visible text or accessibility label. Fails if a step never shows up, the app dies, or any check
+finds a problem. Usage: walk.py <package> <out-dir> <config-name>
 """
 import re
 import subprocess
@@ -11,8 +15,8 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-PKG, OUT = sys.argv[1], sys.argv[2]
-shots = []
+PKG, OUT, CONFIG = sys.argv[1], sys.argv[2], sys.argv[3]
+shots, issues = [], []
 
 
 def adb(*a, out=False):
@@ -20,29 +24,58 @@ def adb(*a, out=False):
     return r.stdout if out else r.returncode
 
 
-def nodes():
-    for _ in range(3):
+def screen_size():
+    w, h = re.findall(rb'(\d+)x(\d+)', adb('shell', 'wm', 'size', out=True))[-1]
+    return int(w), int(h)
+
+
+SW, SH = screen_size()
+
+
+def dump():
+    for _ in range(4):
         adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
         xml = adb('exec-out', 'cat', '/sdcard/ui.xml', out=True)
         try:
-            return list(ET.fromstring(xml).iter('node'))
+            return ET.fromstring(xml)
         except ET.ParseError:
             time.sleep(1)
-    return []
+    return ET.fromstring('<hierarchy/>')
 
 
-SCREEN_H = int(re.findall(rb'(\d+)x(\d+)', adb('shell', 'wm', 'size', out=True))[-1][1])
+def bounds(n):
+    b = list(map(int, re.findall(r'-?\d+', n.get('bounds', '[0,0][0,0]'))))
+    return b if len(b) == 4 else [0, 0, 0, 0]
+
+
+def nodes():
+    return list(dump().iter('node'))
+
+
+def dismiss_system_dialogs(ns):
+    for n in ns:
+        if re.search(r"isn.t responding", n.get('text') or ''):
+            for m in ns:
+                if (m.get('text') or '') == 'Wait':
+                    x0, y0, x1, y1 = bounds(m)
+                    adb('shell', 'input', 'tap', str((x0 + x1) // 2), str((y0 + y1) // 2))
+                    time.sleep(1)
+            return True
+    return False
 
 
 def find(label, exact=True, last=False):
-    """Centre of the first on-screen node with this text or label. Off-screen list rows are skipped."""
-    for n in (reversed(nodes()) if last else nodes()):
+    """Centre of an on-screen node with this text or label. Off-screen list rows are skipped."""
+    ns = nodes()
+    if dismiss_system_dialogs(ns):
+        ns = nodes()
+    for n in (reversed(ns) if last else ns):
         for k in ('text', 'content-desc'):
             v = n.get(k) or ''
             if (v == label) if exact else (label in v):
-                b = list(map(int, re.findall(r'\d+', n.get('bounds'))))
-                x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
-                if 0 < y < SCREEN_H - 120:
+                x0, y0, x1, y1 = bounds(n)
+                x, y = (x0 + x1) // 2, (y0 + y1) // 2
+                if 0 < y < SH - 60 and 0 < x < SW:
                     return x, y
     return None
 
@@ -50,14 +83,13 @@ def find(label, exact=True, last=False):
 def wait_for(label, timeout=20, exact=True, last=False):
     end = time.time() + timeout
     while time.time() < end:
-        dismiss_system_dialogs()
         p = find(label, exact, last)
         if p:
             return p
-        time.sleep(0.7)
-    shot('FAILED-' + re.sub(r'\W+', '-', label))
+        time.sleep(0.6)
+    shot('FAILED-' + re.sub(r'\W+', '-', label), verify=False)
     alive()
-    raise SystemExit(f'::error title=Walk::"{label}" never showed up')
+    fail(f'"{label}" never showed up')
 
 
 def tap(label, timeout=20, exact=True, last=False):
@@ -66,39 +98,146 @@ def tap(label, timeout=20, exact=True, last=False):
     time.sleep(1.2)
 
 
-def dismiss_system_dialogs():
-    """The emulator itself sometimes shows "Pixel Launcher isn't responding". That's not our app: wait it out."""
-    for n in nodes():
-        if "isn't responding" in (n.get('text') or '') or "isn’t responding" in (n.get('text') or ''):
-            p = find('Wait')
-            if p:
-                adb('shell', 'input', 'tap', str(p[0]), str(p[1]))
-                time.sleep(1)
-            return
+def swipe_up(fraction=0.45):
+    x = SW // 2
+    adb('shell', 'input', 'swipe', str(x), str(int(SH * 0.72)), str(x), str(int(SH * (0.72 - fraction))), '450')
+    time.sleep(1.0)
+
+
+def to_top():
+    x = SW // 2
+    for _ in range(4):
+        adb('shell', 'input', 'swipe', str(x), str(int(SH * 0.3)), str(x), str(int(SH * 0.85)), '200')
+    time.sleep(0.8)
 
 
 def scroll_tap(label, exact=True):
-    """Scrolls down until the label shows, then taps it."""
-    for _ in range(6):
+    for _ in range(8):
         if find(label, exact):
             return tap(label, 5, exact)
-        adb('shell', 'input', 'swipe', '540', '1700', '540', '900', '400')
-        time.sleep(0.8)
+        swipe_up(0.3)
     tap(label, 3, exact)
 
 
-def shot(name):
+def fail(msg):
+    print(f'::error title=Walk ({CONFIG})::{msg}', flush=True)
+    report()
+    raise SystemExit(1)
+
+
+def alive():
+    if not adb('shell', 'pidof', PKG, out=True).strip():
+        fail('the app is not running')
+
+
+# ---------- layout checks ----------
+
+def tree_info(root):
+    """Each interesting node with its bounds, overlay membership and whether it sits in a horizontal carousel."""
+    out = []
+
+    def walk(n, overlay, carousel, ancestors):
+        rid = n.get('resource-id') or ''
+        cls = n.get('class') or ''
+        overlay = overlay or (rid if rid.startswith('overlay') else None)
+        carousel = carousel or ('HorizontalScrollView' in cls and bounds(n))
+        text = (n.get('text') or '').strip()
+        desc = (n.get('content-desc') or '').strip()
+        clickable = n.get('clickable') == 'true'
+        if n.tag == 'node' and (text or (clickable and desc)):
+            out.append({'n': n, 'label': text or desc, 'b': bounds(n), 'overlay': overlay, 'carousel': carousel, 'anc': list(ancestors)})
+        for c in n:
+            walk(c, overlay, carousel, ancestors + [n])
+
+    walk(root, None, None, [])
+    return out
+
+
+def inter(a, b):
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    return max(0, w) * max(0, h)
+
+
+def visible(b):
+    return b[3] > 0 and b[1] < SH and b[2] > b[0] and b[3] > b[1]
+
+
+def check(screen, at_end):
+    root = dump()
+    items = [i for i in tree_info(root) if visible(i['b'])]
+    pkg_nodes = [i for i in items if i['n'].get('package') == PKG]
+    problems = []
+    for i in pkg_nodes:
+        b = i['b']
+        if not i['carousel'] and (b[0] < -2 or b[2] > SW + 2):
+            problems.append(f'"{i["label"][:40]}" runs off the screen edge')
+        # text spilling out of its parent box (stop at scroll views, whose content is meant to extend)
+        for p in reversed(i['anc'][-3:]):
+            cls = p.get('class') or ''
+            if 'ScrollView' in cls:
+                break
+            pb = bounds(p)
+            if pb[2] - pb[0] > 0 and (b[0] < pb[0] - 3 or b[2] > pb[2] + 3):
+                problems.append(f'"{i["label"][:40]}" spills out of its box')
+                break
+    for x, a in enumerate(pkg_nodes):
+        for b in pkg_nodes[x + 1:]:
+            if a['n'] in b['anc'] or b['n'] in a['anc']:
+                continue
+            ov = inter(a['b'], b['b'])
+            if not ov:
+                continue
+            small = min((a['b'][2] - a['b'][0]) * (a['b'][3] - a['b'][1]), (b['b'][2] - b['b'][0]) * (b['b'][3] - b['b'][1])) or 1
+            if ov / small < 0.15:
+                continue
+            if bool(a['overlay']) != bool(b['overlay']):
+                # Content passing under a floating bar is fine while scrolling, not once the scroll has ended.
+                over = a['overlay'] or b['overlay']
+                if at_end and over not in ('overlay-demotag', 'overlay-toast'):
+                    content = a if not a['overlay'] else b
+                    problems.append(f'"{content["label"][:40]}" is hidden under {over.replace("overlay-", "the ")}')
+                continue
+            if a['overlay'] and b['overlay'] and a['overlay'] != b['overlay']:
+                problems.append(f'"{a["label"][:30]}" and "{b["label"][:30]}" overlap')
+                continue
+            problems.append(f'"{a["label"][:30]}" and "{b["label"][:30]}" overlap')
+    for p in sorted(set(problems)):
+        issues.append(f'{screen}: {p}')
+
+
+def shot(name, verify=True, at_end=False):
     path = f'{OUT}/{len(shots) + 1:02d}-{name}.png'
     with open(path, 'wb') as f:
         f.write(adb('exec-out', 'screencap', '-p', out=True))
     shots.append(path)
     print(f'shot {path}', flush=True)
+    if verify:
+        check(name, at_end)
 
 
-def alive():
-    pid = adb('shell', 'pidof', PKG, out=True).strip()
-    if not pid:
-        raise SystemExit('::error title=Walk::the app is not running')
+def screen(name, scroll=True):
+    """Top, middle and end of a screen, with checks at each. Ends scrolled back to the top."""
+    shot(name)
+    if not scroll:
+        return
+    before = None
+    for k in range(10):
+        swipe_up()
+        now = ET.tostring(dump())
+        if now == before:
+            break
+        before = now
+        if k == 0:
+            shot(name + '-scrolled')
+    shot(name + '-end', at_end=True)
+    to_top()
+
+
+def report():
+    for i in issues:
+        print(f'::warning title=Layout ({CONFIG})::{i}', flush=True)
+    print(f'{len(issues)} layout problems, {len(shots)} screenshots', flush=True)
 
 
 def back():
@@ -106,67 +245,106 @@ def back():
     time.sleep(1.2)
 
 
+def readings_count():
+    for n in nodes():
+        m = re.fullmatch(r'(\d+) readings', n.get('text') or '')
+        if m:
+            return int(m.group(1))
+    return None
+
+
+# ---------- the walk ----------
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 wait_for('Get started', 40)
-shot('welcome')
+screen('welcome')
 tap('Get started')
 wait_for('Continue')
-time.sleep(1.5)
-shot('profile-keyboard')
-back()  # closes the keyboard opened by the height field
 tap('For example 1995')
 adb('shell', 'input', 'text', '1995')
-time.sleep(0.5)
+time.sleep(0.8)
+shot('profile-typing')  # keyboard open: Continue must still be reachable
 back()
-shot('profile')
+screen('profile')
 tap('Continue')
 wait_for('Not now')
-shot('health')
-tap('Not now')
+screen('health')
+scroll_tap('Not now')
 wait_for('Pair', 15)
-shot('pair-found')
+screen('pair-found')
 tap('Pair')
 wait_for('Done')
-shot('auto-add')
-tap('Done')
+screen('auto-add')
+scroll_tap('Done')
 wait_for('Step on scale')
-shot('first-run')
+screen('first-run')
 tap('Step on scale')
 time.sleep(2.6)
-shot('home-live-counting')
+shot('home-live-counting', verify=False)
 time.sleep(2.0)
 shot('home-live-measuring')
 wait_for('Not me', 15)
 shot('home-added')
 time.sleep(4.5)
-shot('home-saved')
-tap('Demo panel', exact=True)
+screen('home-one-reading')
+tap('Demo panel')
 wait_for('Fill 30 days of history')
-shot('demo-panel')
+screen('demo-panel')
 tap('Fill 30 days of history')
 wait_for('Your body today')
-shot('home-with-history')
+screen('home-with-history')
+tap('All 7')
+wait_for('All measurements')
+screen('all-measurements')
+back()
 tap('Trends')
 wait_for('Weigh-ins')
-shot('trends')
+screen('trends')
+tap('Y')
+screen('trends-year', scroll=False)
 tap('History')
-time.sleep(1.5)
-shot('history')
+wait_for('This week')
+screen('history')
+before = readings_count()
+rows = [n for n in nodes() if re.match(r'\w{3} \d+ \w{3}, ', n.get('content-desc') or '')]
+if not rows:
+    fail('no reading rows to tap in History')
+x0, y0, x1, y1 = bounds(rows[0])
+adb('shell', 'input', 'tap', str((x0 + x1) // 2), str((y0 + y1) // 2))
+wait_for('Delete reading')
+shot('history-reading-sheet')
+tap('Delete reading')
+wait_for('Undo', 5)
+shot('history-undo')
+if readings_count() != before - 1:
+    issues.append(f'history: count after delete is {readings_count()}, expected {before - 1}')
+tap('Undo')
+time.sleep(1)
+if readings_count() != before:
+    issues.append(f'history: Undo did not bring the reading back ({readings_count()} vs {before})')
+shot('history-after-undo')
+x0, y0, x1, y1 = bounds([n for n in nodes() if re.match(r'\w{3} \d+ \w{3}, ', n.get('content-desc') or '')][0])
+adb('shell', 'input', 'tap', str((x0 + x1) // 2), str((y0 + y1) // 2))
+tap('Delete reading')
+time.sleep(6.5)
+if find('Undo'):
+    issues.append('history: Undo bar still showing after 6 seconds')
+if readings_count() != before - 1:
+    issues.append(f'history: delete did not stick ({readings_count()} vs {before - 1})')
 tap('Home')
 tap('Weigh in manually')
 time.sleep(3.2)
 shot('weigh-reading')
 wait_for('Reading saved', 20)
-shot('weigh-done')
-tap('Done', last=True)  # the button, not the screen title
+screen('weigh-done')
+scroll_tap('Done')
 tap('Settings')
+screen('settings')
 scroll_tap('lb')
-shot('settings-lb')
 back()
 time.sleep(1)
-shot('home-in-lb')
+screen('home-in-lb')
 if find(' kg', exact=False):
-    raise SystemExit('::error title=Walk::Home still shows kg after switching to lb')
+    issues.append('home: still shows kg after switching to lb')
 tap('Settings')
 scroll_tap('kg')
 back()
@@ -176,12 +354,16 @@ scroll_tap('Scale can’t be found')
 back()
 tap('Weigh in manually')
 wait_for('Bluetooth is off', 10)
-shot('weigh-bluetooth-off')
-tap('Turn on Bluetooth')
+screen('weigh-bluetooth-off')
+scroll_tap('Turn on Bluetooth')
 wait_for('Couldn’t find your scale', 15)
-shot('weigh-not-found')
-tap('Pair a different scale')
+screen('weigh-not-found')
+scroll_tap('Pair a different scale')
 wait_for('Not recognised', 10)
-shot('pair-not-recognised')
+screen('pair-not-recognised')
 alive()
-print(f'::notice title=Walk::{len(shots)} screens, app still running')
+report()
+if issues:
+    print(f'::error title=Walk ({CONFIG})::{len(issues)} layout problems, listed above')
+    raise SystemExit(1)
+print(f'::notice title=Walk ({CONFIG})::{len(shots)} screenshots, no layout problems, app still running')

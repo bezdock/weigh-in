@@ -21,7 +21,7 @@ export function RoundButton({ icon, label, href, onPress }: { icon: IconName; la
 
 export function TopBar({ title, left, right }: { title?: string; left?: ReactNode; right?: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
       {left ?? <RoundButton icon="back" label="Back" />}
       <Txt v="title" style={{ flex: 1 }}>
         {title ?? ''}
@@ -51,7 +51,7 @@ export function Nav({ active }: { active: 'home' | 'trends' | 'history' }) {
     );
   };
   return (
-    <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 }}>
+    <View testID="overlay-nav" style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 }}>
       <Soft r={36} style={{ height: 72, padding: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: Platform.OS === 'android' ? t.navSolid : t.nav }}>
         {tab('home', 'Home', 'home', '/')}
         {tab('trends', 'Trends', 'trends', '/trends')}
@@ -207,7 +207,9 @@ export function Headline({ title, sub, top = 20 }: { title: string; sub?: string
   );
 }
 
+/** A screen's buttons. Ground lays it out as a footer under the scrolling content, so it never covers it. */
 export function BottomActions({ children, bottom = 32 }: { children: ReactNode; bottom?: number }) {
   const insets = useSafeAreaInsets();
-  return <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + bottom, gap: 8 }}>{children}</View>;
+  return <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: insets.bottom + bottom, gap: 8 }}>{children}</View>;
 }
+BottomActions.isFooter = true;

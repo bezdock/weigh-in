@@ -10,7 +10,7 @@ import { useDemo } from '../demo/state';
 import { removeAllOwnRecords } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
-import { Ground, SectionLabel, Soft, Txt } from '../ui/kit';
+import { Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 /** The demo panel: pretend weigh-ins, sample data and the designed scenario screens. Demo app only. */
 export default function DemoPanel() {
@@ -19,6 +19,7 @@ export default function DemoPanel() {
   const d = useDemo();
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const space = useScreenSpace();
   if (!DEMO_APP) return <Redirect href="/" />;
 
   const home = () => router.dismissTo('/');
@@ -42,7 +43,7 @@ export default function DemoPanel() {
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 48 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 48 }}>
         <TopBar title="Demo" />
         <Soft style={{ marginTop: 12, padding: 16, backgroundColor: t.acsoft }}>
           <Txt style={{ fontFamily: font.bodySemi }}>This is the demo app</Txt>

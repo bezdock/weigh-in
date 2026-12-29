@@ -14,7 +14,7 @@ import { useHealthOn } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
-import { Ground, Pill, Soft, Txt } from '../ui/kit';
+import { Ground, Pill, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 function Dot() {
   const { t } = useTheme();
@@ -26,6 +26,7 @@ export default function Home() {
   const s = useOrbit();
   const { unit, w } = useUnits();
   const health = useHealthOn();
+  const space = useScreenSpace();
   const rs = s.readings;
   const cur = rs.at(-1);
   const prev = rs.at(-2);
@@ -45,7 +46,14 @@ export default function Home() {
   const fraction = goal && start !== goal ? Math.max(0.02, Math.min(1, (start - cur.weightKg) / (start - goal))) : 0.5;
   const live = s.live;
   const change = changeSince(cur, prev, unit);
-  const last7 = rs.slice(-7);
+  // One bar per calendar day, the day's last reading; days without one show an empty slot.
+  const today0 = new Date();
+  today0.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const from = today0.getTime() - (6 - i) * 86_400_000;
+    return { from, r: rs.findLast((x) => x.measuredAt >= from && x.measuredAt < from + 86_400_000) };
+  });
+  const last7 = days.flatMap((d) => (d.r ? [d.r] : []));
   const lo = Math.min(...last7.map((r) => r.weightKg));
   const hi = Math.max(...last7.map((r) => r.weightKg));
   const away = s.unseenBackground.length;
@@ -111,8 +119,8 @@ export default function Home() {
   return (
     <Ground pad={false}>
       {s.justAdded && <AddedToast weight={w(cur.weightKg)} />}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: DEMO_APP ? 210 : 140 }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.tabs + (DEMO_APP ? 64 : 0) }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <View style={{ flex: 1 }}>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{longDate(Date.now())}</Txt>
             <Txt v="title" style={{ marginTop: 2 }}>{greeting()}</Txt>
@@ -153,7 +161,7 @@ export default function Home() {
             <Txt v="label" c="ink2" style={{ fontSize: 14, fontFamily: font.body }}>All 7</Txt>
           </Pressable>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -24, marginTop: 12, opacity: live ? 0.45 : 1 }} contentContainerStyle={{ paddingHorizontal: 24, gap: 12 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -24, marginTop: -2, opacity: live ? 0.45 : 1 }} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: 18, gap: 12 }}>
           {fat !== undefined && (
             <MetricCard label="Body fat" value={kg(fat)} unit=" %" range={status(fat, fatRange(p))} points={series((r) => r.comp.fatPercent)} onPress={() => router.push('/metric/fat')} />
           )}
@@ -166,20 +174,23 @@ export default function Home() {
           {fat === undefined && <MetricCard label="BMI" value={kg(cur.comp.bmi)} unit="" range={status(cur.comp.bmi, BMI_RANGE)} points={series((r) => r.comp.bmi)} />}
         </ScrollView>
 
-        <Soft style={{ marginTop: 16, paddingVertical: 14, paddingHorizontal: 16 }}>
+        <Soft style={{ marginTop: 2, paddingVertical: 14, paddingHorizontal: 16 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Last 7 days</Txt>
-            <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{last7.length} of 7 readings</Txt>
+            <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{last7.length} of 7 days</Txt>
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end', height: 52, marginTop: 10 }}>
-            {last7.map((r, i) => (
-              <View key={r.id} style={{ flex: 1, height: 20 + ((r.weightKg - lo) / (hi - lo || 1)) * 26, borderRadius: 8, backgroundColor: i === last7.length - 1 ? t.accent : t.seg }} />
+            {days.map((d, i) => (
+              <View
+                key={d.from}
+                style={{ flex: 1, height: d.r ? 20 + ((d.r.weightKg - lo) / (hi - lo || 1)) * 26 : 6, borderRadius: d.r ? 8 : 3, backgroundColor: d.r ? (i === 6 ? t.accent : t.seg) : t.track }}
+              />
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
-            {last7.map((r, i) => (
-              <Txt key={r.id} v="caption" c={i === last7.length - 1 ? 'ink' : 'muted'} style={{ flex: 1, textAlign: 'center', fontFamily: i === last7.length - 1 ? font.bodySemi : font.body }}>
-                {new Date(r.measuredAt).toLocaleDateString('en-GB', { weekday: 'narrow' })}
+            {days.map((d, i) => (
+              <Txt key={d.from} v="caption" c={i === 6 ? 'ink' : 'muted'} style={{ flex: 1, textAlign: 'center', fontFamily: i === 6 ? font.bodySemi : font.body }}>
+                {new Date(d.from).toLocaleDateString('en-GB', { weekday: 'narrow' })}
               </Txt>
             ))}
           </View>
@@ -207,7 +218,7 @@ function greeting() {
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  return <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 6 }}>{children}</View>;
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 6 }}>{children}</View>;
 }
 
 function AddedToast({ weight }: { weight: string }) {
@@ -217,7 +228,7 @@ function AddedToast({ weight }: { weight: string }) {
   const health = useHealthOn();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + (DEMO_APP ? 20 : 12), zIndex: 2 }} accessibilityRole="alert">
+    <View testID="overlay-toast" style={{ position: 'absolute', left: 16, right: 16, top: insets.top + (DEMO_APP ? 20 : 12), zIndex: 2 }} accessibilityRole="alert">
       <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, backgroundColor: t.navSolid }}>
         <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check" color={t.acink} size={16} stroke={2.6} />
@@ -239,9 +250,11 @@ function FirstRun() {
   const goal = useOrbit((s) => s.settings.goalKg);
   const live = useOrbit((s) => s.live);
   const { unit, w } = useUnits();
+  const space = useScreenSpace();
   return (
-    <Ground>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
+    <Ground pad={false}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.tabs + (DEMO_APP ? 64 : 0) }} showsVerticalScrollIndicator={false}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
         <View style={{ flex: 1 }}>
           <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{longDate(Date.now())}</Txt>
           <Txt v="title" style={{ marginTop: 2 }}>Welcome to Orbit</Txt>
@@ -282,6 +295,7 @@ function FirstRun() {
           </Soft>
         </Pressable>
       )}
+      </ScrollView>
       <StepOnBar />
       <Nav active="home" />
     </Ground>

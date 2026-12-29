@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Polyline, Stop } from 'react-native-svg';
 import { Nav, Segmented } from '../components/parts';
 import { useOrbit } from '../data/store';
@@ -8,7 +8,7 @@ import { kg, shortDate } from '../features/format';
 import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
-import { Ground, Soft, Txt } from '../ui/kit';
+import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 const RANGES = [7, 30, 90, 365];
 const MEASURES = [
@@ -30,7 +30,11 @@ export default function Trends() {
   const since = (rs.at(-1)?.measuredAt ?? Date.now()) - (RANGES[range] - 1) * 86_400_000;
   const pts = rs.filter((r) => r.measuredAt >= since - 3_600_000).map((r) => ({ r, v: m.get(r) })).filter((x): x is { r: StoredReading; v: number } => x.v !== undefined);
 
-  const W = 342;
+  const space = useScreenSpace();
+  const { width: screenW } = useWindowDimensions();
+  // The chart fills the content width, minus a gutter on the right for the axis labels.
+  const GUTTER = 30;
+  const W = Math.max(200, screenW - 48 - GUTTER);
   const H = 190;
   const vals = pts.map((p) => p.v);
   const lo = Math.floor(Math.min(...vals) - 0.3);
@@ -56,8 +60,8 @@ export default function Trends() {
 
   return (
     <Ground pad={false}>
-      <View style={{ paddingHorizontal: 24 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.tabs }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
           <Txt v="headline" style={{ fontSize: 28 }}>Trends</Txt>
           {first && last && <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{shortDate(first.r.measuredAt)} to {shortDate(last.r.measuredAt)}</Txt>}
         </View>
@@ -69,18 +73,18 @@ export default function Trends() {
           <Txt v="title" c="actext"> {m.unit}</Txt>
         </Txt>
         <Txt c="muted" style={{ marginTop: 6, fontSize: 14 }}>
-          {m.label} over the last {RANGES[range]} days
+          {rs.length && rs[0].measuredAt > since ? `${m.label} since ${shortDate(rs[0].measuredAt)}, your first reading` : `${m.label} over the last ${RANGES[range]} days`}
         </Txt>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
           {MEASURES.map((mm, i) => (
-            <Pressable key={mm.label} accessibilityRole="button" accessibilityState={{ selected: i === measure }} onPress={() => setMeasure(i)}>
+            <Pressable key={mm.label} accessibilityRole="button" accessibilityState={{ selected: i === measure }} onPress={() => setMeasure(i)} style={{ flexGrow: 1 }}>
               {i === measure ? (
-                <View style={{ height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: t.ink, justifyContent: 'center' }}>
-                  <Txt v="label" style={{ color: t.bg, fontSize: 14 }}>{mm.label}</Txt>
+                <View style={{ minHeight: 36, paddingHorizontal: 10, borderRadius: 18, backgroundColor: t.ink, alignItems: 'center', justifyContent: 'center' }}>
+                  <Txt v="label" numberOfLines={1} style={{ color: t.bg, fontSize: 14 }}>{mm.label}</Txt>
                 </View>
               ) : (
-                <Soft r={18} style={{ height: 36, paddingHorizontal: 14, justifyContent: 'center' }}>
-                  <Txt v="label" c="ink2" style={{ fontSize: 14 }}>{mm.label}</Txt>
+                <Soft r={18} style={{ minHeight: 36, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' }}>
+                  <Txt v="label" c="ink2" numberOfLines={1} style={{ fontSize: 14 }}>{mm.label}</Txt>
                 </Soft>
               )}
             </Pressable>
@@ -107,13 +111,13 @@ export default function Trends() {
             )}
           </Svg>
           {ticks.slice(0, -1).map((v) => (
-            <Txt key={v} v="caption" c="muted" style={{ position: 'absolute', right: 0, top: y(v) - 18, fontSize: 11 }}>
+            <Txt key={v} v="caption" c="muted" style={{ position: 'absolute', left: W + 6, top: y(v) - 8, fontSize: 11 }}>
               {m.unit !== '' ? Math.round(v) : v}
             </Txt>
           ))}
           {sel && (
-            <View style={{ position: 'absolute', top: 0, left: Math.min(Math.max(x(pick) - 76, 0), W - 152), width: 152, paddingVertical: 6, borderRadius: 12, backgroundColor: t.tipbg, alignItems: 'center' }}>
-              <Txt v="label" style={{ color: t.tipink, fontFamily: font.bodySemi }}>
+            <View style={{ position: 'absolute', top: 0, left: Math.min(Math.max(x(pick) - 80, 0), W - 160), width: 160, paddingVertical: 6, borderRadius: 12, backgroundColor: t.tipbg, alignItems: 'center' }}>
+              <Txt v="label" numberOfLines={1} style={{ color: t.tipink, fontFamily: font.bodySemi }}>
                 {kg(sel.v)} {m.unit} on {shortDate(sel.r.measuredAt)}
               </Txt>
             </View>
@@ -142,16 +146,16 @@ export default function Trends() {
               ['Muscle and lean', leanDelta, t.flag],
             ].map(([l, v, c]) => (
               <View key={l as string} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 36 }}>
-                <Txt c="ink2" style={{ width: 110, fontSize: 14 }}>{l as string}</Txt>
+                <Txt c="ink2" style={{ flexShrink: 0, fontSize: 14 }}>{l as string}</Txt>
                 <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: t.track }}>
                   <View style={{ width: `${(Math.abs(v as number) / total) * 100}%`, height: 8, borderRadius: 4, backgroundColor: c as string }} />
                 </View>
-                <Txt v="title" style={{ width: 70, textAlign: 'right', fontSize: 15 }}>{signed(v as number)} {m.unit}</Txt>
+                <Txt v="title" numberOfLines={1} style={{ minWidth: 70, textAlign: 'right', fontSize: 15 }}>{signed(v as number)} {m.unit}</Txt>
               </View>
             ))}
           </Soft>
         )}
-      </View>
+      </ScrollView>
       <Nav active="trends" />
     </Ground>
   );

@@ -53,8 +53,8 @@ function Shell({ title, status: st, okStatus, children }: { title: string; statu
   const { t } = useTheme();
   return (
     <Ground>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', height: 44 }}>
-        <Txt v="title">{title}</Txt>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 12 }}>
+        <Txt v="title" numberOfLines={1} style={{ flexShrink: 1 }}>{title}</Txt>
         <Soft r={999} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12 }}>
           <Icon name={okStatus ? 'check' : 'bt'} color={okStatus ? t.ok : t.ink2} size={14} stroke={okStatus ? 2.6 : 2} />
           <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{st}</Txt>
@@ -231,7 +231,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
         {tiles
           .filter(([, v]) => v !== undefined)
           .map(([l, v, u, r]) => (
-            <Soft key={l} r={20} style={{ width: '48.5%', paddingVertical: 12, paddingHorizontal: 14 }}>
+            <Soft key={l} r={20} style={{ flexGrow: 1, flexBasis: '40%', paddingVertical: 12, paddingHorizontal: 14 }}>
               <Txt v="caption" c="muted">{l}</Txt>
               <Txt v="title" style={{ marginTop: 2, fontSize: 22 }}>
                 {kg(v as number)}

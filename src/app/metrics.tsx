@@ -7,10 +7,11 @@ import { time } from '../features/format';
 import { fmt, inUnit, METRICS } from '../features/metrics';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
-import { Ground, Soft, Txt } from '../ui/kit';
+import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 export default function AllMetrics() {
   const { t } = useTheme();
+  const space = useScreenSpace();
   const cur = useOrbit((s) => s.readings.at(-1));
   const p = useOrbit((s) => s.settings.profile);
   const unit = useOrbit((s) => s.settings.unit);
@@ -18,7 +19,7 @@ export default function AllMetrics() {
   const rows = METRICS.map((x) => inUnit(x, unit)).map((m) => ({ m, v: m.get(cur) })).filter((x) => x.v !== undefined) as { m: (typeof METRICS)[number]; v: number }[];
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 40 }}>
         <TopBar title="All measurements" right={<Txt v="label" c="muted" style={{ fontFamily: font.body }}>Today, {time(cur.measuredAt)}</Txt>} />
         <Soft style={{ marginTop: 16, paddingHorizontal: 16 }}>
           {rows.map(({ m, v }, i) => {

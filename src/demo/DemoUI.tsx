@@ -19,6 +19,7 @@ export function DemoTag() {
       accessibilityRole="button"
       accessibilityLabel="Demo app. Open the demo panel"
       onPress={() => router.push('/demo')}
+      testID="overlay-demotag"
       hitSlop={10}
       style={{ position: 'absolute', top: insets.top + 1, right: 24, height: 16, paddingHorizontal: 8, borderRadius: 8, backgroundColor: t.acsoft, justifyContent: 'center', zIndex: 10 }}
     >
@@ -36,7 +37,7 @@ export function StepOnBar() {
   const live = useOrbit((s) => !!s.live);
   if (!DEMO_APP) return null;
   return (
-    <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 + 72 + 12, flexDirection: 'row', gap: 8 }}>
+    <View testID="overlay-stepon" style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 + 72 + 12, flexDirection: 'row', gap: 8 }}>
       <Pressable
         accessibilityRole="button"
         disabled={live}

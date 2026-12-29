@@ -9,20 +9,21 @@ import { disableBackground, enableBackground } from '../scale/background';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
-import { Ground, SectionLabel, Soft, Txt } from '../ui/kit';
+import { Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 const APPEARANCE = ['system', 'dark', 'light'] as const;
 
 export default function Settings() {
   const { t, appearance, setAppearance } = useTheme();
   const s = useOrbit();
+  const space = useScreenSpace();
   const { unit, w } = useUnits();
   const health = useHealthOn();
   const p = s.settings.profile;
   const last = s.readings.findLast((r) => r.sync === 'synced');
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 48 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 48 }}>
         <TopBar title="Settings" />
         <SectionLabel>You</SectionLabel>
         <Soft style={{ paddingHorizontal: 16 }}>
