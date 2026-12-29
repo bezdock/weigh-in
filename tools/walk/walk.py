@@ -146,6 +146,8 @@ scroll_tap('lb')
 back()
 time.sleep(1)
 shot('home-in-lb')
+if find(' kg', exact=False):
+    raise SystemExit('::error title=Walk::Home still shows kg after switching to lb')
 tap('Settings')
 scroll_tap('kg')
 back()

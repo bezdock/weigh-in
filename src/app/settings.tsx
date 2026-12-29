@@ -2,8 +2,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Row, Segmented, Toggle, TopBar } from '../components/parts';
 import { useOrbit } from '../data/store';
-import { massUnit, w } from '../features/units';
-import { healthOn, syncNow } from '../health/sync';
+import { useUnits } from '../features/units';
+import { syncNow, useHealthOn } from '../health/sync';
 import { DEMO_APP } from '../demo/flag';
 import { disableBackground, enableBackground } from '../scale/background';
 import { useTheme } from '../theme/ThemeProvider';
@@ -16,6 +16,8 @@ const APPEARANCE = ['system', 'dark', 'light'] as const;
 export default function Settings() {
   const { t, appearance, setAppearance } = useTheme();
   const s = useOrbit();
+  const { unit, w } = useUnits();
+  const health = useHealthOn();
   const p = s.settings.profile;
   const last = s.readings.findLast((r) => r.sync === 'synced');
   return (
@@ -27,7 +29,7 @@ export default function Settings() {
           <Row first label="Height" value={`${p.heightCm} cm`} />
           <Row label="Birth year" value={String(p.birthYear)} />
           <Row label="Sex" value={p.sex === 'male' ? 'Male' : 'Female'} />
-          <Row label="Goal weight" value={s.settings.goalKg ? `${w(s.settings.goalKg)} ${massUnit()}` : 'Add'} />
+          <Row label="Goal weight" value={s.settings.goalKg ? `${w(s.settings.goalKg)} ${unit}` : 'Add'} />
         </Soft>
 
         <SectionLabel>Scale</SectionLabel>
@@ -58,7 +60,7 @@ export default function Settings() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
             <Icon name="heart" color={t.ok} size={22} stroke={2} />
             <View style={{ flex: 1 }}>
-              <Txt>{healthOn() ? 'Connected through Health Connect' : 'Off in the demo'}</Txt>
+              <Txt>{health ? 'Connected through Health Connect' : 'Off in the demo'}</Txt>
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>
                 {last ? `Last sync ${new Date(last.measuredAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : 'Nothing synced yet'}
               </Txt>

@@ -9,7 +9,7 @@ import { MessageScreen } from '../components/MessageScreen';
 import { RangeChip } from '../components/parts';
 import { DEMO, useOrbit } from '../data/store';
 import { changeSince, kg } from '../features/format';
-import { mass, massUnit, w } from '../features/units';
+import { useUnits } from '../features/units';
 import { DEMO_APP } from '../demo/flag';
 import { stepOn } from '../demo/simScale';
 import { useDemo } from '../demo/state';
@@ -70,6 +70,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   const params = useLocalSearchParams<{ state?: Phase }>();
   const q = { state: state ?? params.state };
   const s = useOrbit();
+  const { unit, mass, w } = useUnits();
   const startCount = useRef(s.readings.length);
   const [phase, setPhase] = useState<Phase>(q.state ?? 'searching');
   const spin = useSharedValue(0);
@@ -184,14 +185,14 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
           <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }} accessibilityLiveRegion="polite">
             <Txt v="display">
               {w(live.weightKg)}
-              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {massUnit()}</Txt>
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {unit}</Txt>
             </Txt>
             <Txt c="ink2" style={{ marginTop: 12, fontSize: 14 }}>Stay barefoot and still</Txt>
             <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>Reading {pct}%</Txt>
           </View>
         </Dial>
         <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
-          <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${w(live.weightKg)} ${massUnit()}, locked in` : 'Locks in when you stand still'} />
+          <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${w(live.weightKg)} ${unit}, locked in` : 'Locks in when you stand still'} />
           <StepRow state={locked ? 'busy' : 'wait'} title="Body composition" sub="Reading through your feet" progress={locked ? live.progress : undefined} />
           <StepRow state="wait" title="Save to Samsung Health" sub="Right after the reading finishes" />
         </Soft>
@@ -206,18 +207,18 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   if (!cur) return null;
   const tiles: [string, number | undefined, string, [number, number] | null][] = [
     ['Body fat', cur.comp.fatPercent, ' %', fatRange(p)],
-    ['Muscle', cur.comp.muscleKg === undefined ? undefined : mass(cur.comp.muscleKg), ` ${massUnit()}`, null],
+    ['Muscle', cur.comp.muscleKg === undefined ? undefined : mass(cur.comp.muscleKg), ` ${unit}`, null],
     ['Water', cur.comp.waterPercent, ' %', waterRange(p)],
     ['BMI', cur.comp.bmi, '', BMI_RANGE],
   ];
-  const change = changeSince(cur, prev);
+  const change = changeSince(cur, prev, unit);
   return (
     <Shell title="Done" status="Reading saved" okStatus>
       <Dial fraction={1} top={30}>
         <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }}>
           <Txt v="display">
             {w(cur.weightKg)}
-            <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {massUnit()}</Txt>
+            <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {unit}</Txt>
           </Txt>
           {change && (
             <View style={{ marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: t.acsoft }}>

@@ -7,10 +7,10 @@ import { Dial } from '../components/Dial';
 import { MetricCard, Nav, RoundButton } from '../components/parts';
 import { useOrbit } from '../data/store';
 import { changeSince, isToday, kg, longDate, time } from '../features/format';
-import { massUnit, w } from '../features/units';
+import { useUnits } from '../features/units';
 import { DEMO_APP } from '../demo/flag';
 import { StepOnBar } from '../demo/DemoUI';
-import { healthOn } from '../health/sync';
+import { useHealthOn } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
@@ -24,6 +24,8 @@ function Dot() {
 export default function Home() {
   const { t } = useTheme();
   const s = useOrbit();
+  const { unit, w } = useUnits();
+  const health = useHealthOn();
   const rs = s.readings;
   const cur = rs.at(-1);
   const prev = rs.at(-2);
@@ -42,7 +44,7 @@ export default function Home() {
   const start = rs[0].weightKg;
   const fraction = goal && start !== goal ? Math.max(0.02, Math.min(1, (start - cur.weightKg) / (start - goal))) : 0.5;
   const live = s.live;
-  const change = changeSince(cur, prev);
+  const change = changeSince(cur, prev, unit);
   const last7 = rs.slice(-7);
   const lo = Math.min(...last7.map((r) => r.weightKg));
   const hi = Math.max(...last7.map((r) => r.weightKg));
@@ -93,7 +95,7 @@ export default function Home() {
     status_ = (
       <Row>
         <Pill lead={<Dot />} onPress={() => router.push('/auto-setup')}>Listening for your scale</Pill>
-        {healthOn() ? (
+        {health ? (
           <Pill lead={<Icon name="check" color={t.ok} size={14} stroke={2.6} />}>In Samsung Health</Pill>
         ) : (
           <Pill color="muted" onPress={() => router.push('/demo')}>Samsung Health off</Pill>
@@ -128,7 +130,7 @@ export default function Home() {
             </Txt>
             <Txt v="display" style={{ marginTop: 4 }}>
               {w(live ? live.weightKg : cur.weightKg)}
-              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> {massUnit()}</Txt>
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> {unit}</Txt>
             </Txt>
             {live ? (
               <Txt c="ink2" style={{ marginTop: 12, fontSize: 14 }}>Stay barefoot and still</Txt>
@@ -139,7 +141,7 @@ export default function Home() {
             ) : null}
           </View>
           <Txt v="label" c="muted" style={{ position: 'absolute', bottom: 18, left: 0, right: 0, textAlign: 'center', fontFamily: font.body }}>
-            {live ? `Body composition ${Math.round(live.progress * 100)}%` : goal ? `${w(Math.abs(cur.weightKg - goal))} ${massUnit()} to your ${w(goal)} ${massUnit()} goal` : 'Set a goal in Settings'}
+            {live ? `Body composition ${Math.round(live.progress * 100)}%` : goal ? `${w(Math.abs(cur.weightKg - goal))} ${unit} to your ${w(goal)} ${unit} goal` : 'Set a goal in Settings'}
           </Txt>
         </Dial>
 
@@ -156,7 +158,7 @@ export default function Home() {
             <MetricCard label="Body fat" value={kg(fat)} unit=" %" range={status(fat, fatRange(p))} points={series((r) => r.comp.fatPercent)} onPress={() => router.push('/metric/fat')} />
           )}
           {cur.comp.muscleKg !== undefined && (
-            <MetricCard label="Muscle" value={w(cur.comp.muscleKg)} unit={` ${massUnit()}`} range="none" points={series((r) => r.comp.muscleKg)} />
+            <MetricCard label="Muscle" value={w(cur.comp.muscleKg)} unit={` ${unit}`} range="none" points={series((r) => r.comp.muscleKg)} />
           )}
           {water !== undefined && (
             <MetricCard label="Water" value={kg(water)} unit=" %" range={status(water, waterRange(p))} points={series((r) => r.comp.waterPercent)} />
@@ -211,6 +213,8 @@ function Row({ children }: { children: React.ReactNode }) {
 function AddedToast({ weight }: { weight: string }) {
   const { t } = useTheme();
   const s = useOrbit();
+  const { unit } = useUnits();
+  const health = useHealthOn();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + (DEMO_APP ? 20 : 12), zIndex: 2 }} accessibilityRole="alert">
@@ -219,8 +223,8 @@ function AddedToast({ weight }: { weight: string }) {
           <Icon name="check" color={t.acink} size={16} stroke={2.6} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt style={{ fontFamily: font.bodySemi }}>{weight} {massUnit()} added</Txt>
-          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{healthOn() ? 'Saved to Samsung Health' : 'Saved on this phone'}</Txt>
+          <Txt style={{ fontFamily: font.bodySemi }}>{weight} {unit} added</Txt>
+          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{health ? 'Saved to Samsung Health' : 'Saved on this phone'}</Txt>
         </View>
         <Pressable onPress={() => { if (s.justAdded) s.removeReading(s.justAdded); s.clearJustAdded(); }} style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: t.seg, justifyContent: 'center' }}>
           <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Not me</Txt>
@@ -234,6 +238,7 @@ function FirstRun() {
   const { t } = useTheme();
   const goal = useOrbit((s) => s.settings.goalKg);
   const live = useOrbit((s) => s.live);
+  const { unit, w } = useUnits();
   return (
     <Ground>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
@@ -252,7 +257,7 @@ function FirstRun() {
           {live ? (
             <Txt v="display" style={{ marginTop: 6 }}>
               {w(live.weightKg)}
-              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> {massUnit()}</Txt>
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> {unit}</Txt>
             </Txt>
           ) : (
             <Txt v="display" c="muted" style={{ marginTop: 6 }}>––</Txt>

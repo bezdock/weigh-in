@@ -5,16 +5,16 @@ import { Nav, Segmented } from '../components/parts';
 import { useOrbit } from '../data/store';
 import type { StoredReading } from '../data/types';
 import { kg, shortDate } from '../features/format';
-import { mass, massUnit } from '../features/units';
+import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Ground, Soft, Txt } from '../ui/kit';
 
 const RANGES = [7, 30, 90, 365];
 const MEASURES = [
-  { label: 'Weight', unit: 'kg', get: (r: StoredReading) => mass(r.weightKg) },
+  { label: 'Weight', unit: 'kg', get: (r: StoredReading) => r.weightKg },
   { label: 'Body fat', unit: '%', get: (r: StoredReading) => r.comp.fatPercent },
-  { label: 'Muscle', unit: 'kg', get: (r: StoredReading) => (r.comp.muscleKg === undefined ? undefined : mass(r.comp.muscleKg)) },
+  { label: 'Muscle', unit: 'kg', get: (r: StoredReading) => r.comp.muscleKg },
   { label: 'Water', unit: '%', get: (r: StoredReading) => r.comp.waterPercent },
 ];
 
@@ -23,9 +23,10 @@ export default function Trends() {
   const rs = useOrbit((s) => s.readings);
   const [range, setRange] = useState(1);
   const [measure, setMeasure] = useState(0);
-  useOrbit((s) => s.settings.unit);
+  const { unit, mass } = useUnits();
   const m0 = MEASURES[measure];
-  const m = { ...m0, unit: m0.unit === 'kg' ? massUnit() : m0.unit };
+  const isMass = m0.unit === 'kg';
+  const m = { ...m0, unit: isMass ? unit : m0.unit, get: (r: StoredReading) => { const v = m0.get(r); return v !== undefined && isMass ? mass(v) : v; } };
   const since = (rs.at(-1)?.measuredAt ?? Date.now()) - (RANGES[range] - 1) * 86_400_000;
   const pts = rs.filter((r) => r.measuredAt >= since - 3_600_000).map((r) => ({ r, v: m.get(r) })).filter((x): x is { r: StoredReading; v: number } => x.v !== undefined);
 

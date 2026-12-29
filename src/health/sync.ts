@@ -51,6 +51,11 @@ async function canWrite(h: HC) {
 /** Sends every pending reading. Safe to call often: clientRecordId turns repeats into updates. */
 /** Whether readings go to Samsung Health. Always in Orbit; in the demo app only after the demo switch. */
 export const healthOn = () => !DEMO_APP || !!useOrbit.getState().settings.demoHealth;
+/** The same as a hook, for screens, so they re-render when the demo switch changes. */
+export function useHealthOn() {
+  const on = useOrbit((s) => s.settings.demoHealth);
+  return !DEMO_APP || !!on;
+}
 
 export async function syncNow(): Promise<number> {
   const s = useOrbit.getState();

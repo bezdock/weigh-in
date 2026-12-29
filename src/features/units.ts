@@ -1,8 +1,15 @@
 import { useOrbit } from '../data/store';
+import type { Settings } from '../data/types';
 
-/** Weights are stored in kg; these show them in the unit picked in Settings. */
+/** Weights are stored in kg and shown in the unit picked in Settings. */
 export const LB_PER_KG = 2.2046226218;
-export const massUnit = () => useOrbit.getState().settings.unit;
-export const mass = (kg: number) => (massUnit() === 'lb' ? kg * LB_PER_KG : kg);
-/** A weight as text with one decimal, in the chosen unit. */
-export const w = (kg: number) => mass(kg).toFixed(1);
+export const toUnit = (kg: number, unit: Settings['unit']) => (unit === 'lb' ? kg * LB_PER_KG : kg);
+
+/**
+ * The unit as a hook, so screens re-render when it changes. (A plain getter is invisible to the React
+ * Compiler, which kept showing "kg" next to a converted number.)
+ */
+export function useUnits() {
+  const unit = useOrbit((s) => s.settings.unit);
+  return { unit, mass: (kg: number) => toUnit(kg, unit), w: (kg: number) => toUnit(kg, unit).toFixed(1) };
+}
