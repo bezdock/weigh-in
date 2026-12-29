@@ -31,8 +31,8 @@ def nodes():
     return []
 
 
-def find(label, exact=True):
-    for n in nodes():
+def find(label, exact=True, last=False):
+    for n in (reversed(nodes()) if last else nodes()):
         for k in ('text', 'content-desc'):
             v = n.get(k) or ''
             if (v == label) if exact else (label in v):
@@ -41,10 +41,10 @@ def find(label, exact=True):
     return None
 
 
-def wait_for(label, timeout=20, exact=True):
+def wait_for(label, timeout=20, exact=True, last=False):
     end = time.time() + timeout
     while time.time() < end:
-        p = find(label, exact)
+        p = find(label, exact, last)
         if p:
             return p
         time.sleep(0.7)
@@ -53,8 +53,8 @@ def wait_for(label, timeout=20, exact=True):
     raise SystemExit(f'::error title=Walk::"{label}" never showed up')
 
 
-def tap(label, timeout=20, exact=True):
-    x, y = wait_for(label, timeout, exact)
+def tap(label, timeout=20, exact=True, last=False):
+    x, y = wait_for(label, timeout, exact, last)
     adb('shell', 'input', 'tap', str(x), str(y))
     time.sleep(1.2)
 
@@ -130,7 +130,7 @@ time.sleep(3.2)
 shot('weigh-reading')
 wait_for('Reading saved', 20)
 shot('weigh-done')
-tap('Done')
+tap('Done', last=True)  # the button, not the screen title
 tap('Settings')
 tap('lb')
 back()

@@ -62,11 +62,9 @@ export function Soft({ children, style, r = radius.card }: { children: ReactNode
           borderWidth: 1,
           borderTopColor: t.hi,
           borderRadius: r,
-          shadowColor: '#000',
-          shadowOpacity: 0.18,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 10 },
-          elevation: 2,
+          // A CSS box shadow, drawn only outside the card. Android's elevation shadow assumes an opaque card
+          // and showed through these translucent ones as a pale inner rectangle.
+          boxShadow: '0px 10px 14px rgba(0,0,0,0.18)',
         },
         style,
       ]}

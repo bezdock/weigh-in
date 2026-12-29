@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BMI_RANGE, fatRange, status, waterRange } from '../body/composition';
 import { Dial } from '../components/Dial';
 import { MetricCard, Nav, RoundButton } from '../components/parts';
@@ -210,8 +211,9 @@ function Row({ children }: { children: React.ReactNode }) {
 function AddedToast({ weight }: { weight: string }) {
   const { t } = useTheme();
   const s = useOrbit();
+  const insets = useSafeAreaInsets();
   return (
-    <View style={{ position: 'absolute', left: 16, right: 16, top: 12, zIndex: 2 }} accessibilityRole="alert">
+    <View style={{ position: 'absolute', left: 16, right: 16, top: insets.top + (DEMO_APP ? 20 : 12), zIndex: 2 }} accessibilityRole="alert">
       <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingLeft: 16, backgroundColor: t.navSolid }}>
         <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check" color={t.acink} size={16} stroke={2.6} />
