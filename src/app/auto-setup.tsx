@@ -80,7 +80,7 @@ export default function AutoSetup() {
         {row('battery', 'Never sleeping apps', c.battery ? 'Orbit can run in the background' : 'Orbit is in Sleeping apps', c.battery, 'Done', () => ScaleCapture?.openNeverSleepingApps())}
         {row('scale', 'Your scale', 'Heard with the app closed', c.tested, 'Tested')}
       </Soft>
-      <SectionLabel>Until it&apos;s fixed</SectionLabel>
+      <SectionLabel>Until it’s fixed</SectionLabel>
       <Soft style={{ padding: 16 }}>
         <Txt c="ink2" style={{ fontSize: 14, lineHeight: 21 }}>
           Open Orbit, then step on. It starts reading by itself. The scale button at the top of Home weighs you in by hand.

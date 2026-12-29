@@ -58,7 +58,7 @@ export default function OnbAuto() {
         {row(
           'battery',
           'Never sleeping apps',
-          "So battery saving can't pause Orbit",
+          "So battery saving can’t pause Orbit",
           battery ? (
             ok
           ) : (
@@ -69,7 +69,7 @@ export default function OnbAuto() {
         )}
       </Soft>
       <Txt v="label" c="muted" style={{ marginTop: 14, lineHeight: 19, fontFamily: font.body }}>
-        Your first reading checks this works with your scale. If it can&apos;t, Orbit tells you and you open the app before stepping on.
+        Your first reading checks this works with your scale. If it can’t, Orbit tells you and you open the app before stepping on.
       </Txt>
       <BottomActions>
         <Button label="Done" onPress={done} />

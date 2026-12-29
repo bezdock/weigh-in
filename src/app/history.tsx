@@ -72,7 +72,7 @@ export default function History() {
           </View>
         ))}
         <Txt v="label" c="muted" style={{ marginTop: 14, fontFamily: font.body }}>
-          Press and hold a reading to delete it. It&apos;s removed from Samsung Health too.
+          Press and hold a reading to delete it. It’s removed from Samsung Health too.
         </Txt>
       </ScrollView>
       <Nav active="history" />

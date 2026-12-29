@@ -98,3 +98,20 @@ export const useOrbit = create<State>((set, get) => ({
 
 export const latest = (rs: StoredReading[]) => rs.at(-1);
 export const previous = (rs: StoredReading[]) => rs.at(-2);
+
+/** Preview build only: puts the store in one of the designed states, keyed by URL, for the screenshot checks. */
+export function applyDemoState(path: string) {
+  if (!DEMO) return;
+  const readings = sampleReadings();
+  const last = readings.at(-1)!;
+  const base: Pick<State, 'readings' | 'live' | 'justAdded' | 'unseenBackground' | 'auto' | 'syncPaused'> = { readings, live: undefined, justAdded: undefined, unseenBackground: [], auto: 'listening', syncPaused: false };
+  const variant: Record<string, Partial<typeof base>> = {
+    '/preview/live': { live: { weightKg: 72.4, progress: 0.62 } },
+    '/preview/added': { justAdded: last.id },
+    '/preview/away': { unseenBackground: readings.slice(-2).map((r) => r.id) },
+    '/preview/autooff': { auto: 'off' },
+    '/preview/sync': { syncPaused: true },
+    '/preview/empty': { readings: [] },
+  };
+  useOrbit.setState({ ...base, ...(variant[path] ?? {}) });
+}

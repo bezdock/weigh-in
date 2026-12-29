@@ -130,7 +130,7 @@ export default function Pair() {
         </View>
       </Soft>
       <Txt v="label" c="muted" style={{ marginTop: 14, lineHeight: 19, fontFamily: font.body }}>
-        Close the scale maker&apos;s own app while pairing, so the scale talks to Orbit.{' '}
+        Close the scale maker’s own app while pairing, so the scale talks to Orbit.{' '}
         <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }} onPress={() => router.push('/onboarding/unsupported')}>
           Not finding it?
         </Txt>

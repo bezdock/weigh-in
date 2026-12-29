@@ -56,9 +56,10 @@ function Shell({ title, status: st, okStatus, children }: { title: string; statu
   );
 }
 
-export default function Weigh() {
+export default function Weigh({ state }: { state?: Phase } = {}) {
   const { t } = useTheme();
-  const q = useLocalSearchParams<{ state?: Phase }>();
+  const params = useLocalSearchParams<{ state?: Phase }>();
+  const q = { state: state ?? params.state };
   const s = useOrbit();
   const startCount = useRef(s.readings.length);
   const [phase, setPhase] = useState<Phase>(q.state ?? 'searching');
@@ -115,9 +116,9 @@ export default function Weigh() {
       <MessageScreen
         title="Weigh in"
         icon="alert"
-        heading="Couldn't find your scale"
+        heading="Couldn’t find your scale"
         sub="Orbit looked for 30 seconds and heard nothing."
-        tips={['Step on the scale to wake it, then tap Try again.', "Close the scale maker's own app, it can hold on to the scale.", "Check the scale's batteries if its screen stays dark."]}
+        tips={['Step on the scale to wake it, then tap Try again.', "Close the scale maker’s own app, it can hold on to the scale.", "Check the scale’s batteries if its screen stays dark."]}
         primary={{ label: 'Try again', onPress: () => router.replace('/weigh') }}
         secondary={{ label: 'Pair a different scale', onPress: () => router.push('/onboarding/pair') }}
       />

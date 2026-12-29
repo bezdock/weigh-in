@@ -9,7 +9,7 @@ export interface MetricDef {
   unit: string;
   get(r: StoredReading): number | undefined;
   range?(p: Profile): [number, number];
-  /** Where the bar's scale starts and ends, for the zone strip. */
+  /** Where the bar’s scale starts and ends, for the zone strip. */
   scale?: [number, number];
   /** Lower is better for the trend colour. */
   lowerBetter?: boolean;
