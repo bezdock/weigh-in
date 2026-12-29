@@ -161,6 +161,18 @@ def scroll_find(label, exact=True, tries=8):
     return wait_for(label, 3, exact)
 
 
+def tap_clear(label, exact=True, tries=8):
+    """Scrolls until the label sits above the tab bar, then taps it, so the tap can't land on the bar."""
+    for _ in range(tries):
+        p = find(label, exact)
+        if p and p[1] < SH * 0.72:
+            adb('shell', 'input', 'tap', str(p[0]), str(p[1]))
+            time.sleep(1.2)
+            return
+        swipe_up(0.3)
+    fail(f'"{label}" never came above the tab bar')
+
+
 def tree_info(root):
     """Each interesting node with its bounds, overlay membership and whether it sits in a horizontal carousel."""
     out = []
@@ -344,14 +356,16 @@ scroll_find('Fill 30 days of history')
 tap('Fill 30 days of history')
 wait_for('Last 30 days')
 screen('home-with-history')
-tap('Change goal', exact=False)
+# The walk's setup leaves the goal blank, so Home offers to set one.
+tap('Set a goal', exact=False)
 wait_for('Goal weight')
 shot('goal-sheet')
 tap('Raise by 0.5 kg')
 tap('Save goal')
 wait_for('to go', 8, exact=False)
 shot('home-goal-saved')
-tap('All 7')
+to_top()
+tap_clear('All 7')
 wait_for('Body composition')
 screen('all-measurements')
 back()
