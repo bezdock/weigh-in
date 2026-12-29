@@ -97,6 +97,7 @@ jobs:
             ls -la
             adb install -r ${{ needs.apk.outputs.apk }}
             adb shell pm list packages | grep com.akhiakl.orbit
+            adb logcat -c
             adb shell monkey -p com.akhiakl.orbit -c android.intent.category.LAUNCHER 1
-            sleep 8
-            adb shell pidof com.akhiakl.orbit
+            sleep 15
+            adb shell pidof com.akhiakl.orbit || (adb logcat -d -b crash; adb logcat -d -s AndroidRuntime:E ReactNativeJS:V ReactNative:V Expo:V | tail -150; exit 1)
