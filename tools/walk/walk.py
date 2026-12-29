@@ -161,11 +161,11 @@ def scroll_find(label, exact=True, tries=8):
     return wait_for(label, 3, exact)
 
 
-def tap_clear(label, exact=True, tries=8):
-    """Scrolls until the label sits above the tab bar, then taps it, so the tap can't land on the bar."""
+def tap_clear(label, exact=True, tries=8, below=0.72):
+    """Scrolls until the label sits above the tab bar (or, with below, the system buttons), then taps it."""
     for _ in range(tries):
         p = find(label, exact)
-        if p and p[1] < SH * 0.72:
+        if p and p[1] < SH * below:
             adb('shell', 'input', 'tap', str(p[0]), str(p[1]))
             time.sleep(1.2)
             return
@@ -424,14 +424,16 @@ scroll_tap('Done', last=True)
 tap('Home')
 tap('Settings')
 screen('settings')
-scroll_tap('lb')
+to_top()
+tap_clear('lb', below=0.86)
 back()
 time.sleep(1)
 screen('home-in-lb')
 if find(' kg', exact=False):
     issues.append('home: still shows kg after switching to lb')
 tap('Settings')
-scroll_tap('kg')
+to_top()
+tap_clear('kg', below=0.86)
 back()
 tap('Demo app. Open the demo panel')
 scroll_tap('Bluetooth is off')
