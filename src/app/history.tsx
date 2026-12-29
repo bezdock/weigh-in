@@ -3,7 +3,8 @@ import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { Nav } from '../components/parts';
 import { useOrbit } from '../data/store';
-import { kg, time } from '../features/format';
+import { time } from '../features/format';
+import { mass, massUnit, w } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
@@ -15,6 +16,7 @@ export default function History() {
   const { t } = useTheme();
   const rs = useOrbit((s) => s.readings);
   const remove = useOrbit((s) => s.removeReading);
+  useOrbit((s) => s.settings.unit);
   const newest = rs.at(-1)?.measuredAt ?? Date.now();
   const startOfWeek = (() => {
     const d = new Date(newest);
@@ -42,7 +44,7 @@ export default function History() {
             <Soft style={{ paddingHorizontal: 16 }}>
               {g.map((r, i) => {
                 const prev = rs[rs.indexOf(r) - 1];
-                const d = prev ? Math.round((r.weightKg - prev.weightKg) * 10) / 10 : 0;
+                const d = prev ? Math.round((mass(r.weightKg) - mass(prev.weightKg)) * 10) / 10 : 0;
                 const day = new Date(r.measuredAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
                 const del = (progress: SharedValue<number>) => <DeleteAction progress={progress} label={day} onPress={() => remove(r.id)} />;
                 return (
@@ -53,8 +55,8 @@ export default function History() {
                       </Txt>
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 14 }}>
                         <Txt v="title" style={{ fontSize: 17 }}>
-                          {kg(r.weightKg)}
-                          <Txt v="caption" c="muted"> kg</Txt>
+                          {w(r.weightKg)}
+                          <Txt v="caption" c="muted"> {massUnit()}</Txt>
                         </Txt>
                         <Txt v="label" c="muted" style={{ width: 36, textAlign: 'right', fontFamily: font.body }}>
                           {d === 0 ? '0.0' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`}

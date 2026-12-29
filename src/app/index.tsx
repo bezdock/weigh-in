@@ -6,6 +6,10 @@ import { Dial } from '../components/Dial';
 import { MetricCard, Nav, RoundButton } from '../components/parts';
 import { useOrbit } from '../data/store';
 import { changeSince, isToday, kg, longDate, time } from '../features/format';
+import { massUnit, w } from '../features/units';
+import { DEMO_APP } from '../demo/flag';
+import { StepOnBar } from '../demo/DemoUI';
+import { healthOn } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
@@ -88,7 +92,11 @@ export default function Home() {
     status_ = (
       <Row>
         <Pill lead={<Dot />} onPress={() => router.push('/auto-setup')}>Listening for your scale</Pill>
-        <Pill lead={<Icon name="check" color={t.ok} size={14} stroke={2.6} />}>In Samsung Health</Pill>
+        {healthOn() ? (
+          <Pill lead={<Icon name="check" color={t.ok} size={14} stroke={2.6} />}>In Samsung Health</Pill>
+        ) : (
+          <Pill color="muted" onPress={() => router.push('/demo')}>Samsung Health off</Pill>
+        )}
       </Row>
     );
   }
@@ -99,8 +107,8 @@ export default function Home() {
 
   return (
     <Ground pad={false}>
-      {s.justAdded && <AddedToast weight={kg(cur.weightKg)} />}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
+      {s.justAdded && <AddedToast weight={w(cur.weightKg)} />}
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: DEMO_APP ? 210 : 140 }} showsVerticalScrollIndicator={false}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
           <View style={{ flex: 1 }}>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{longDate(Date.now())}</Txt>
@@ -118,8 +126,8 @@ export default function Home() {
               {live ? 'Reading you now' : s.justAdded ? `Just now, ${time(cur.measuredAt)}` : `Today, ${time(cur.measuredAt)}`}
             </Txt>
             <Txt v="display" style={{ marginTop: 4 }}>
-              {kg(live ? live.weightKg : cur.weightKg)}
-              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> kg</Txt>
+              {w(live ? live.weightKg : cur.weightKg)}
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> {massUnit()}</Txt>
             </Txt>
             {live ? (
               <Txt c="ink2" style={{ marginTop: 12, fontSize: 14 }}>Stay barefoot and still</Txt>
@@ -130,7 +138,7 @@ export default function Home() {
             ) : null}
           </View>
           <Txt v="label" c="muted" style={{ position: 'absolute', bottom: 18, left: 0, right: 0, textAlign: 'center', fontFamily: font.body }}>
-            {live ? `Body composition ${Math.round(live.progress * 100)}%` : goal ? `${kg(Math.abs(cur.weightKg - goal))} kg to your ${kg(goal)} kg goal` : 'Set a goal in Settings'}
+            {live ? `Body composition ${Math.round(live.progress * 100)}%` : goal ? `${w(Math.abs(cur.weightKg - goal))} ${massUnit()} to your ${w(goal)} ${massUnit()} goal` : 'Set a goal in Settings'}
           </Txt>
         </Dial>
 
@@ -147,7 +155,7 @@ export default function Home() {
             <MetricCard label="Body fat" value={kg(fat)} unit=" %" range={status(fat, fatRange(p))} points={series((r) => r.comp.fatPercent)} onPress={() => router.push('/metric/fat')} />
           )}
           {cur.comp.muscleKg !== undefined && (
-            <MetricCard label="Muscle" value={kg(cur.comp.muscleKg)} unit=" kg" range="none" points={series((r) => r.comp.muscleKg)} />
+            <MetricCard label="Muscle" value={w(cur.comp.muscleKg)} unit={` ${massUnit()}`} range="none" points={series((r) => r.comp.muscleKg)} />
           )}
           {water !== undefined && (
             <MetricCard label="Water" value={kg(water)} unit=" %" range={status(water, waterRange(p))} points={series((r) => r.comp.waterPercent)} />
@@ -174,6 +182,7 @@ export default function Home() {
           </View>
         </Soft>
       </ScrollView>
+      <StepOnBar />
       <Nav active="home" />
     </Ground>
   );
@@ -208,8 +217,8 @@ function AddedToast({ weight }: { weight: string }) {
           <Icon name="check" color={t.acink} size={16} stroke={2.6} />
         </View>
         <View style={{ flex: 1 }}>
-          <Txt style={{ fontFamily: font.bodySemi }}>{weight} kg added</Txt>
-          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Saved to Samsung Health</Txt>
+          <Txt style={{ fontFamily: font.bodySemi }}>{weight} {massUnit()} added</Txt>
+          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{healthOn() ? 'Saved to Samsung Health' : 'Saved on this phone'}</Txt>
         </View>
         <Pressable onPress={() => { if (s.justAdded) s.removeReading(s.justAdded); s.clearJustAdded(); }} style={{ height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: t.seg, justifyContent: 'center' }}>
           <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Not me</Txt>
@@ -222,6 +231,7 @@ function AddedToast({ weight }: { weight: string }) {
 function FirstRun() {
   const { t } = useTheme();
   const goal = useOrbit((s) => s.settings.goalKg);
+  const live = useOrbit((s) => s.live);
   return (
     <Ground>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44 }}>
@@ -234,11 +244,18 @@ function FirstRun() {
           <RoundButton icon="settings" label="Settings" href="/settings" />
         </View>
       </View>
-      <Dial>
-        <View style={{ position: 'absolute', left: 20, right: 20, top: 84, alignItems: 'center' }}>
-          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>No readings yet</Txt>
-          <Txt v="display" c="muted" style={{ marginTop: 6 }}>––</Txt>
-          <Txt c="ink2" style={{ marginTop: 14, fontSize: 14 }}>Step on your scale to start</Txt>
+      <Dial fraction={live?.progress}>
+        <View style={{ position: 'absolute', left: 20, right: 20, top: 84, alignItems: 'center' }} accessibilityLiveRegion="polite">
+          <Txt v="label" c={live ? 'actext' : 'muted'} style={{ fontFamily: live ? font.bodySemi : font.body }}>{live ? 'Reading you now' : 'No readings yet'}</Txt>
+          {live ? (
+            <Txt v="display" style={{ marginTop: 6 }}>
+              {w(live.weightKg)}
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium, letterSpacing: 0 }}> {massUnit()}</Txt>
+            </Txt>
+          ) : (
+            <Txt v="display" c="muted" style={{ marginTop: 6 }}>––</Txt>
+          )}
+          <Txt c="ink2" style={{ marginTop: 14, fontSize: 14 }}>{live ? 'Stay barefoot and still' : 'Step on your scale to start'}</Txt>
         </View>
       </Dial>
       <Soft style={{ marginTop: 22, padding: 16, flexDirection: 'row', gap: 14, alignItems: 'center' }}>
@@ -258,6 +275,7 @@ function FirstRun() {
           </Soft>
         </Pressable>
       )}
+      <StepOnBar />
       <Nav active="home" />
     </Ground>
   );

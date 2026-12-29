@@ -4,7 +4,7 @@ import { status } from '../body/composition';
 import { TopBar } from '../components/parts';
 import { useOrbit } from '../data/store';
 import { time } from '../features/format';
-import { fmt, METRICS } from '../features/metrics';
+import { fmt, inUnit, METRICS } from '../features/metrics';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Ground, Soft, Txt } from '../ui/kit';
@@ -13,8 +13,9 @@ export default function AllMetrics() {
   const { t } = useTheme();
   const cur = useOrbit((s) => s.readings.at(-1));
   const p = useOrbit((s) => s.settings.profile);
+  const unit = useOrbit((s) => s.settings.unit);
   if (!cur) return null;
-  const rows = METRICS.map((m) => ({ m, v: m.get(cur) })).filter((x) => x.v !== undefined) as { m: (typeof METRICS)[number]; v: number }[];
+  const rows = METRICS.map((x) => inUnit(x, unit)).map((m) => ({ m, v: m.get(cur) })).filter((x) => x.v !== undefined) as { m: (typeof METRICS)[number]; v: number }[];
   return (
     <Ground pad={false}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 40 }}>

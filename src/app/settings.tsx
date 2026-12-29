@@ -2,7 +2,9 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Row, Segmented, Toggle, TopBar } from '../components/parts';
 import { useOrbit } from '../data/store';
-import { syncNow } from '../health/sync';
+import { massUnit, w } from '../features/units';
+import { healthOn, syncNow } from '../health/sync';
+import { DEMO_APP } from '../demo/flag';
 import { disableBackground, enableBackground } from '../scale/background';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
@@ -25,7 +27,7 @@ export default function Settings() {
           <Row first label="Height" value={`${p.heightCm} cm`} />
           <Row label="Birth year" value={String(p.birthYear)} />
           <Row label="Sex" value={p.sex === 'male' ? 'Male' : 'Female'} />
-          <Row label="Goal weight" value={s.settings.goalKg ? `${s.settings.goalKg.toFixed(1)} kg` : 'Add'} />
+          <Row label="Goal weight" value={s.settings.goalKg ? `${w(s.settings.goalKg)} ${massUnit()}` : 'Add'} />
         </Soft>
 
         <SectionLabel>Scale</SectionLabel>
@@ -34,8 +36,8 @@ export default function Settings() {
           <Pressable onPress={() => router.push('/onboarding/pair')} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
             <Txt c="actext" style={{ fontFamily: font.bodySemi }}>Change scale</Txt>
           </Pressable>
-          <Pressable onPress={() => router.push('/lab')} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
-            <Txt c="ink2" style={{ fontFamily: font.bodySemi }}>Scale test</Txt>
+          <Pressable onPress={() => router.push(DEMO_APP ? '/demo' : '/lab')} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
+            <Txt c="ink2" style={{ fontFamily: font.bodySemi }}>{DEMO_APP ? 'Demo panel' : 'Scale test'}</Txt>
           </Pressable>
           <Pressable onPress={() => { disableBackground(); s.setScale(undefined); }} style={{ height: 50, justifyContent: 'center', borderTopWidth: 1, borderTopColor: t.track }}>
             <Txt c="danger" style={{ fontFamily: font.bodySemi }}>Forget this scale</Txt>
@@ -56,7 +58,7 @@ export default function Settings() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
             <Icon name="heart" color={t.ok} size={22} stroke={2} />
             <View style={{ flex: 1 }}>
-              <Txt>Connected through Health Connect</Txt>
+              <Txt>{healthOn() ? 'Connected through Health Connect' : 'Off in the demo'}</Txt>
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>
                 {last ? `Last sync ${new Date(last.measuredAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}` : 'Nothing synced yet'}
               </Txt>
@@ -73,7 +75,7 @@ export default function Settings() {
         <SectionLabel>Units</SectionLabel>
         <Segmented items={['kg', 'lb']} value={s.settings.unit === 'kg' ? 0 : 1} onChange={(i) => s.setUnit(i ? 'lb' : 'kg')} />
         <Txt v="caption" c="muted" style={{ marginTop: 20, textAlign: 'center' }}>
-          Orbit 1.0. Readings are saved on this phone and sent to Samsung Health.
+          {DEMO_APP ? 'Orbit Demo. Pretend readings, kept apart from the real app.' : 'Orbit 1.0. Readings are saved on this phone and sent to Samsung Health.'}
         </Txt>
       </ScrollView>
     </Ground>

@@ -3,6 +3,8 @@ import BleManager from 'react-native-ble-manager';
 import ScaleCapture from '../../modules/scale-capture';
 import { useOrbit } from '../data/store';
 import { syncNow } from '../health/sync';
+import { DEMO_APP } from '../demo/flag';
+import { applyEvents, clearLive, onConnected, saveFromScale } from './feed';
 import { toAdvertisement } from '../lab/lab';
 import { readingsFromCaptures } from './captures';
 import { fullUuid } from './hex';
@@ -21,6 +23,7 @@ let driver: ScaleDriver | null = null;
 let lastImport = 0;
 
 export function pauseListener(p: boolean) {
+  if (DEMO_APP) return;
   paused = p;
   if (p) BleManager.stopScan().catch(() => {});
   else scanLoop();
@@ -29,6 +32,8 @@ export function pauseListener(p: boolean) {
 export function startListener() {
   if (started || Platform.OS !== 'android') return;
   started = true;
+  // The demo app has no Bluetooth: its pretend scale feeds the same events from src/demo/simScale.
+  if (DEMO_APP) return;
   BleManager.start({ showAlert: false }).catch(() => {});
   BleManager.onDiscoverPeripheral(async (p) => {
     const { scaleId } = useOrbit.getState().settings;
@@ -40,7 +45,7 @@ export function startListener() {
       await BleManager.connect(p.id);
       await BleManager.retrieveServices(p.id);
       session = driver.session();
-      useOrbit.getState().setLive({ weightKg: 0, progress: 0.05 });
+      onConnected();
       await BleManager.startNotification(p.id, driver.service, driver.notify);
     } catch {
       end();
@@ -48,15 +53,10 @@ export function startListener() {
   });
   BleManager.onDidUpdateValueForCharacteristic((e) => {
     if (!session || !driver || fullUuid(e.characteristic) !== driver.notify) return;
-    const st = useOrbit.getState();
-    for (const ev of session.push(new Uint8Array(e.value), Date.now())) {
-      if (ev.kind === 'live') st.setLive({ weightKg: ev.weightKg, progress: 0.2 });
-      if (ev.kind === 'stable') st.setLive({ weightKg: ev.weightKg, progress: 0.5 });
-      if (ev.kind === 'impedance') st.setLive({ weightKg: st.live?.weightKg ?? 0, progress: 0.8 });
-      if (ev.kind === 'done') {
-        save(ev.reading);
-        BleManager.disconnect(e.peripheral).catch(() => {});
-      }
+    const done = applyEvents(session.push(new Uint8Array(e.value), Date.now()));
+    if (done) {
+      save(done);
+      BleManager.disconnect(e.peripheral).catch(() => {});
     }
   });
   BleManager.onDisconnectPeripheral(() => {
@@ -74,18 +74,15 @@ export function startListener() {
   scanLoop();
 }
 
-function save(r: Parameters<ReturnType<typeof useOrbit.getState>['addReading']>[0]) {
+function save(r: Parameters<typeof saveFromScale>[0]) {
   session = null;
-  const st = useOrbit.getState();
-  st.setLive(undefined);
-  st.addReading(r, 'open');
-  syncNow();
+  saveFromScale(r);
 }
 
 function end() {
   session = null;
   busy = false;
-  useOrbit.getState().setLive(undefined);
+  clearLive();
   setTimeout(scanLoop, 1500);
 }
 

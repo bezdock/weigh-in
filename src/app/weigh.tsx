@@ -9,6 +9,10 @@ import { MessageScreen } from '../components/MessageScreen';
 import { RangeChip } from '../components/parts';
 import { DEMO, useOrbit } from '../data/store';
 import { changeSince, kg } from '../features/format';
+import { mass, massUnit, w } from '../features/units';
+import { DEMO_APP } from '../demo/flag';
+import { stepOn } from '../demo/simScale';
+import { useDemo } from '../demo/state';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
@@ -75,7 +79,16 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
 
   useEffect(() => {
-    if (q.state || DEMO || Platform.OS !== 'android') return;
+    // Demo app: the pretend scale answers, or a forced scenario from the demo panel shows instead.
+    if (q.state || !DEMO_APP) return;
+    const d = useDemo.getState();
+    if (d.bluetoothOff) return setPhase('btoff');
+    const timer = setTimeout(() => (d.scaleMissing ? setPhase('error') : stepOn()), d.scaleMissing ? 5000 : 1800);
+    return () => clearTimeout(timer);
+  }, [q.state]);
+
+  useEffect(() => {
+    if (q.state || DEMO || DEMO_APP || Platform.OS !== 'android') return;
     let timer: ReturnType<typeof setTimeout>;
     (async () => {
       const { default: BleManager } = await import('react-native-ble-manager');
@@ -108,6 +121,10 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
         primary={{
           label: 'Turn on Bluetooth',
           onPress: async () => {
+            if (DEMO_APP) {
+              useDemo.getState().set({ bluetoothOff: false });
+              return router.replace('/weigh');
+            }
             const { default: BleManager } = await import('react-native-ble-manager');
             await BleManager.enableBluetooth().catch(() => {});
             setPhase('searching');
@@ -166,15 +183,15 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
         <Dial fraction={live.progress} top={30}>
           <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }} accessibilityLiveRegion="polite">
             <Txt v="display">
-              {kg(live.weightKg)}
-              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> kg</Txt>
+              {w(live.weightKg)}
+              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {massUnit()}</Txt>
             </Txt>
             <Txt c="ink2" style={{ marginTop: 12, fontSize: 14 }}>Stay barefoot and still</Txt>
             <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>Reading {pct}%</Txt>
           </View>
         </Dial>
         <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
-          <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${kg(live.weightKg)} kg, locked in` : 'Locks in when you stand still'} />
+          <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${w(live.weightKg)} ${massUnit()}, locked in` : 'Locks in when you stand still'} />
           <StepRow state={locked ? 'busy' : 'wait'} title="Body composition" sub="Reading through your feet" progress={locked ? live.progress : undefined} />
           <StepRow state="wait" title="Save to Samsung Health" sub="Right after the reading finishes" />
         </Soft>
@@ -189,7 +206,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   if (!cur) return null;
   const tiles: [string, number | undefined, string, [number, number] | null][] = [
     ['Body fat', cur.comp.fatPercent, ' %', fatRange(p)],
-    ['Muscle', cur.comp.muscleKg, ' kg', null],
+    ['Muscle', cur.comp.muscleKg === undefined ? undefined : mass(cur.comp.muscleKg), ` ${massUnit()}`, null],
     ['Water', cur.comp.waterPercent, ' %', waterRange(p)],
     ['BMI', cur.comp.bmi, '', BMI_RANGE],
   ];
@@ -199,8 +216,8 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
       <Dial fraction={1} top={30}>
         <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }}>
           <Txt v="display">
-            {kg(cur.weightKg)}
-            <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> kg</Txt>
+            {w(cur.weightKg)}
+            <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {massUnit()}</Txt>
           </Txt>
           {change && (
             <View style={{ marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: t.acsoft }}>

@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { useOrbit } from '../data/store';
 import { saveReading } from '../data/db';
+import { DEMO_APP } from '../demo/flag';
 import { clientIdsFor, RECORD_TYPES, toRecords } from './records';
 
 type HC = typeof import('react-native-health-connect');
@@ -48,8 +49,20 @@ async function canWrite(h: HC) {
 }
 
 /** Sends every pending reading. Safe to call often: clientRecordId turns repeats into updates. */
+/** Whether readings go to Samsung Health. Always in Orbit; in the demo app only after the demo switch. */
+export const healthOn = () => !DEMO_APP || !!useOrbit.getState().settings.demoHealth;
+
 export async function syncNow(): Promise<number> {
   const s = useOrbit.getState();
+  if (!healthOn()) {
+    // Demo with Samsung Health off: pretend readings stay on this phone.
+    if (s.readings.some((r) => r.sync === 'pending')) {
+      const readings = s.readings.map((r) => (r.sync === 'pending' ? { ...r, sync: 'off' as const } : r));
+      useOrbit.setState({ readings });
+      for (const r of readings) if (r.sync === 'off') saveReading(r);
+    }
+    return 0;
+  }
   const pending = s.readings.filter((r) => r.sync === 'pending');
   const h = await lib();
   if (!h || !(await canWrite(h))) {
@@ -71,6 +84,26 @@ export async function syncNow(): Promise<number> {
   }
   useOrbit.setState({ syncPaused: false });
   return sent;
+}
+
+/**
+ * Demo app only: deletes every record this app wrote to Health Connect. Health Connect limits a time-range
+ * delete to the calling app's own records, so nothing from Orbit or any other app is touched.
+ */
+export async function removeAllOwnRecords(): Promise<boolean> {
+  if (!DEMO_APP) return false;
+  const h = await lib();
+  if (!h) return false;
+  const range = { operator: 'between' as const, startTime: '2000-01-01T00:00:00.000Z', endTime: new Date(Date.now() + 86_400_000).toISOString() };
+  try {
+    for (const t of RECORD_TYPES) await h.deleteRecordsByTimeRange(t, range);
+  } catch {
+    return false;
+  }
+  const readings = useOrbit.getState().readings.map((r) => (r.sync === 'synced' ? { ...r, sync: 'off' as const } : r));
+  useOrbit.setState({ readings });
+  for (const r of readings) saveReading(r);
+  return true;
 }
 
 /** Removes a deleted reading's records from Health Connect. */

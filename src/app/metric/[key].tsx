@@ -5,7 +5,8 @@ import { status } from '../../body/composition';
 import { RangeChip, TopBar } from '../../components/parts';
 import { useOrbit } from '../../data/store';
 import { shortDate, time } from '../../features/format';
-import { fmt, METRICS } from '../../features/metrics';
+import { fmt, inUnit, METRICS } from '../../features/metrics';
+import { massUnit, w } from '../../features/units';
 import { useTheme } from '../../theme/ThemeProvider';
 import { font } from '../../theme/tokens';
 import { Ground, Soft, Txt } from '../../ui/kit';
@@ -13,7 +14,8 @@ import { Ground, Soft, Txt } from '../../ui/kit';
 export default function MetricDetail() {
   const { t } = useTheme();
   const { key } = useLocalSearchParams<{ key: string }>();
-  const m = METRICS.find((x) => x.key === key) ?? METRICS[2];
+  const u = useOrbit((s) => s.settings.unit);
+  const m = inUnit(METRICS.find((x) => x.key === key) ?? METRICS[2], u);
   const rs = useOrbit((s) => s.readings);
   const p = useOrbit((s) => s.settings.profile);
   const cur = rs.at(-1);
@@ -29,7 +31,7 @@ export default function MetricDetail() {
   const hi = Math.max(...month.map((x) => x.v));
   const pts = month.map((x, i) => `${((i * 342) / Math.max(1, month.length - 1)).toFixed(1)},${(8 + ((hi - x.v) / (hi - lo || 1)) * 54).toFixed(1)}`).join(' ');
   const unit = m.unit ? ` ${m.unit}` : '';
-  const second = m.key === 'fat' && cur.comp.fatMassKg !== undefined ? ['Fat mass', cur.comp.fatMassKg.toFixed(1), ' kg'] : m.key === 'weight' ? ['BMI', cur.comp.bmi.toFixed(1), ''] : null;
+  const second = m.key === 'fat' && cur.comp.fatMassKg !== undefined ? ['Fat mass', w(cur.comp.fatMassKg), ` ${massUnit()}`] : m.key === 'weight' ? ['BMI', cur.comp.bmi.toFixed(1), ''] : null;
 
   return (
     <Ground pad={false}>

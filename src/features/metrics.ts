@@ -16,6 +16,13 @@ export interface MetricDef {
   about: string;
 }
 
+/** In lb mode, the kg metrics are converted for display. */
+export function inUnit(m: MetricDef, unit: 'kg' | 'lb'): MetricDef {
+  if (m.unit !== 'kg' || unit === 'kg') return m;
+  const k = 2.2046226218;
+  return { ...m, unit: 'lb', get: (r) => { const v = m.get(r); return v === undefined ? undefined : v * k; } };
+}
+
 export const METRICS: MetricDef[] = [
   { key: 'weight', label: 'Weight', unit: 'kg', get: (r) => r.weightKg, about: 'Weight swings up to a kilo in a day with food and water. The weekly trend is what counts.' },
   { key: 'bmi', label: 'BMI', unit: '', get: (r) => r.comp.bmi, range: () => BMI_RANGE, scale: [15, 35], lowerBetter: true, about: 'BMI only uses height and weight, so it reads high for muscular people. Body fat tells you more.' },

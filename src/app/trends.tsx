@@ -1,19 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Polyline, Stop } from 'react-native-svg';
 import { Nav, Segmented } from '../components/parts';
 import { useOrbit } from '../data/store';
 import type { StoredReading } from '../data/types';
 import { kg, shortDate } from '../features/format';
+import { mass, massUnit } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Ground, Soft, Txt } from '../ui/kit';
 
 const RANGES = [7, 30, 90, 365];
 const MEASURES = [
-  { label: 'Weight', unit: 'kg', get: (r: StoredReading) => r.weightKg },
+  { label: 'Weight', unit: 'kg', get: (r: StoredReading) => mass(r.weightKg) },
   { label: 'Body fat', unit: '%', get: (r: StoredReading) => r.comp.fatPercent },
-  { label: 'Muscle', unit: 'kg', get: (r: StoredReading) => r.comp.muscleKg },
+  { label: 'Muscle', unit: 'kg', get: (r: StoredReading) => (r.comp.muscleKg === undefined ? undefined : mass(r.comp.muscleKg)) },
   { label: 'Water', unit: '%', get: (r: StoredReading) => r.comp.waterPercent },
 ];
 
@@ -22,9 +23,11 @@ export default function Trends() {
   const rs = useOrbit((s) => s.readings);
   const [range, setRange] = useState(1);
   const [measure, setMeasure] = useState(0);
-  const m = MEASURES[measure];
+  useOrbit((s) => s.settings.unit);
+  const m0 = MEASURES[measure];
+  const m = { ...m0, unit: m0.unit === 'kg' ? massUnit() : m0.unit };
   const since = (rs.at(-1)?.measuredAt ?? Date.now()) - (RANGES[range] - 1) * 86_400_000;
-  const pts = useMemo(() => rs.filter((r) => r.measuredAt >= since - 3_600_000).map((r) => ({ r, v: m.get(r) })).filter((x): x is { r: StoredReading; v: number } => x.v !== undefined), [rs, since, m]);
+  const pts = rs.filter((r) => r.measuredAt >= since - 3_600_000).map((r) => ({ r, v: m.get(r) })).filter((x): x is { r: StoredReading; v: number } => x.v !== undefined);
 
   const W = 342;
   const H = 190;
@@ -45,8 +48,8 @@ export default function Trends() {
   const pick = Math.max(0, pts.length - 8);
   const sel = pts[pick];
 
-  const fatDelta = first && last && first.r.comp.fatMassKg !== undefined && last.r.comp.fatMassKg !== undefined ? last.r.comp.fatMassKg - first.r.comp.fatMassKg : undefined;
-  const leanDelta = first && last && first.r.comp.fatFreeMassKg !== undefined && last.r.comp.fatFreeMassKg !== undefined ? last.r.comp.fatFreeMassKg - first.r.comp.fatFreeMassKg : undefined;
+  const fatDelta = first && last && first.r.comp.fatMassKg !== undefined && last.r.comp.fatMassKg !== undefined ? mass(last.r.comp.fatMassKg) - mass(first.r.comp.fatMassKg) : undefined;
+  const leanDelta = first && last && first.r.comp.fatFreeMassKg !== undefined && last.r.comp.fatFreeMassKg !== undefined ? mass(last.r.comp.fatFreeMassKg) - mass(first.r.comp.fatFreeMassKg) : undefined;
   const total = Math.abs(fatDelta ?? 0) + Math.abs(leanDelta ?? 0) || 1;
   const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)}`;
 
@@ -104,7 +107,7 @@ export default function Trends() {
           </Svg>
           {ticks.slice(0, -1).map((v) => (
             <Txt key={v} v="caption" c="muted" style={{ position: 'absolute', right: 0, top: y(v) - 18, fontSize: 11 }}>
-              {m.unit === 'kg' || m.unit === '%' ? Math.round(v) : v}
+              {m.unit !== '' ? Math.round(v) : v}
             </Txt>
           ))}
           {sel && (
@@ -132,7 +135,7 @@ export default function Trends() {
         </View>
         {measure === 0 && fatDelta !== undefined && leanDelta !== undefined && (
           <Soft style={{ marginTop: 14, paddingVertical: 12, paddingHorizontal: 16 }}>
-            <Txt v="label" c="muted" style={{ marginBottom: 4, fontFamily: font.body }}>Where the {kg(Math.abs(delta))} kg came from</Txt>
+            <Txt v="label" c="muted" style={{ marginBottom: 4, fontFamily: font.body }}>Where the {kg(Math.abs(delta))} {m.unit} came from</Txt>
             {[
               ['Fat', fatDelta, t.accent],
               ['Muscle and lean', leanDelta, t.flag],
@@ -142,7 +145,7 @@ export default function Trends() {
                 <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: t.track }}>
                   <View style={{ width: `${(Math.abs(v as number) / total) * 100}%`, height: 8, borderRadius: 4, backgroundColor: c as string }} />
                 </View>
-                <Txt v="title" style={{ width: 70, textAlign: 'right', fontSize: 15 }}>{signed(v as number)} kg</Txt>
+                <Txt v="title" style={{ width: 70, textAlign: 'right', fontSize: 15 }}>{signed(v as number)} {m.unit}</Txt>
               </View>
             ))}
           </Soft>

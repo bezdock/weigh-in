@@ -20,4 +20,6 @@ export interface Settings {
   autoAdd: boolean;
   scaleId?: string;
   onboarded: boolean;
+  /** Demo app only: send pretend readings to Samsung Health. Off unless turned on in the demo panel. */
+  demoHealth?: boolean;
 }

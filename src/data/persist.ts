@@ -16,7 +16,7 @@ export async function startPersistence() {
     for (const id of before.keys())
       if (!now.has(id)) {
         deleteReading(id);
-        unsyncReading(id);
+        if (before.get(id)?.sync === 'synced') unsyncReading(id);
       }
   });
 }

@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { BottomActions, Headline, IconTile, Steps, Toggle, TopBar } from '../../components/parts';
 import { connectHealth } from '../../health/sync';
+import { DEMO_APP } from '../../demo/flag';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Button, Ground, Soft, Txt } from '../../ui/kit';
 
@@ -27,6 +28,11 @@ export default function Health() {
           </View>
         ))}
       </Soft>
+      {DEMO_APP && (
+        <Txt v="label" c="actext" style={{ marginTop: 14, lineHeight: 19 }}>
+          Demo: allowing this only shows the Health Connect step. Pretend readings stay on this phone until you turn on Samsung Health in the demo panel.
+        </Txt>
+      )}
       <BottomActions>
         <Button
           label={busy ? 'Opening Health Connect' : 'Allow in Health Connect'}

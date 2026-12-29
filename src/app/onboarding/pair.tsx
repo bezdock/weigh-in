@@ -5,6 +5,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Headline, Steps, TopBar } from '../../components/parts';
 import { DEMO, useOrbit } from '../../data/store';
+import { DEMO_APP } from '../../demo/flag';
+import { useDemo } from '../../demo/state';
 import { askBluetoothPermissions } from '../../lab/permissions';
 import { driverFor } from '../../scale/registry';
 import { pauseListener } from '../../scale/listener';
@@ -30,7 +32,15 @@ export default function Pair() {
   const sweep = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
 
   useEffect(() => {
-    if (Platform.OS !== 'android' || DEMO) return;
+    // Demo app: the pretend scale shows up a moment after the screen opens, or an unknown one if the demo says so.
+    if (!DEMO_APP) return;
+    const missing = useDemo.getState().scaleMissing;
+    const id = setTimeout(() => setFound(missing ? { id: 'other-scale', recognised: false } : { id: 'demo-scale', recognised: true }), 2500);
+    return () => clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || DEMO || DEMO_APP) return;
     let alive = true;
     let sub: { remove(): void } | undefined;
     (async () => {

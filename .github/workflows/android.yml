@@ -13,8 +13,12 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    outputs:
+      demo: ${{ steps.has.outputs.demo }}
     steps:
       - uses: actions/checkout@v4
+      - id: has
+        run: echo "demo=$([ -f src/demo/flag.ts ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,6 +32,96 @@ jobs:
         with:
           name: screens-${{ github.sha }}
           path: screens/
+
+  # Orbit Demo: the same app with a pretend scale, its own app ID and name. Only on branches that have it.
+  demo-apk:
+    needs: checks
+    if: needs.checks.outputs.demo == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      apk: ${{ steps.verify.outputs.apk }}
+    env:
+      APP_VARIANT: demo
+      EXPO_PUBLIC_VARIANT: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the demo APK (arm64 phones, x86_64 for the emulator check)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+      - name: Name, then verify signature, alignment and manifest
+        id: verify
+        run: |
+          set -euo pipefail
+          APK="orbit-demo-${GITHUB_SHA::7}.apk"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "::notice title=Demo APK::$APK, $(du -m "$APK" | cut -f1) MB"
+          "$BT/apksigner" verify "$APK"
+          "$BT/zipalign" -c -P 16 4 "$APK"
+          "$BT/aapt2" dump badging "$APK" > badging.txt
+          echo "::notice title=Demo manifest::$(grep -E "^(package|application-label:|minSdkVersion|targetSdkVersion|native-code)" badging.txt | tr '\n' ' ')"
+          grep -q "package: name='com.akhiakl.orbit.demo'" badging.txt
+          if grep -q "testOnly" badging.txt; then echo "::error::APK is marked testOnly"; exit 1; fi
+      - name: Upload the demo APK as a plain file
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.verify.outputs.apk }}
+          archive: false
+          retention-days: 30
+
+  demo-walk:
+    needs: demo-apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.demo-apk.outputs.apk }}
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and walk through the main flow on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            ls -la
+            adb install -r ${{ needs.demo-apk.outputs.apk }}
+            mkdir -p walk
+            adb logcat -c
+            python3 tools/walk/walk.py com.akhiakl.orbit.demo walk || (adb logcat -d -b crash; adb logcat -d -s AndroidRuntime:E ReactNativeJS:V | tail -100; exit 1)
+      - name: Print the screenshots into the log (small JPEGs) for review
+        if: always()
+        run: |
+          for f in walk/*.png; do
+            [ -e "$f" ] || continue
+            convert "$f" -resize 40% -quality 70 "${f%.png}.jpg"
+            echo "@@SHOT $(basename "${f%.png}")"; base64 -w 0 "${f%.png}.jpg"; echo; echo "@@END"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: demo-walk-screens
+          path: walk/*.png
 
   apk:
     needs: checks
@@ -67,7 +161,7 @@ jobs:
           echo "::notice title=Signature::$(grep -E 'Verified using v[0-9]' signer.txt | tr '\n' ' ')"
           "$BT/zipalign" -c -P 16 -v 4 "$APK" > align.txt && echo "::notice title=Alignment::4-byte and 16 KB page alignment OK" || { echo "::error title=Alignment::zipalign check failed"; tail -20 align.txt; exit 1; }
           "$BT/aapt2" dump badging "$APK" > badging.txt
-          echo "::notice title=Manifest::$(grep -E "^(package|sdkVersion|targetSdkVersion|native-code|testOnly)" badging.txt | tr '\n' ' ')"
+          echo "::notice title=Manifest::$(grep -E "^(package|minSdkVersion|sdkVersion|targetSdkVersion|native-code|testOnly)" badging.txt | tr '\n' ' ')"
           if grep -q "testOnly" badging.txt; then echo "::error::APK is marked testOnly"; exit 1; fi
           if grep -Eq "sdkVersion:'[A-Za-z]" badging.txt; then echo "::error::APK uses a preview SDK codename"; exit 1; fi
       - name: Upload the APK as a plain file

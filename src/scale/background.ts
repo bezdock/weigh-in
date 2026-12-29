@@ -1,5 +1,6 @@
 import ScaleCapture from '../../modules/scale-capture';
 import { useOrbit } from '../data/store';
+import { DEMO_APP } from '../demo/flag';
 import { drivers } from './registry';
 
 /**
@@ -9,6 +10,11 @@ import { drivers } from './registry';
  */
 export function enableBackground(): boolean {
   const { settings, setAuto } = useOrbit.getState();
+  // The demo's pretend scale needs no background scan.
+  if (DEMO_APP) {
+    setAuto('listening');
+    return true;
+  }
   if (!ScaleCapture || !settings.scaleId) return false;
   const d = drivers[0];
   ScaleCapture.setConfig(settings.scaleId, d.service, d.notify, d.listenSeconds);
@@ -18,6 +24,6 @@ export function enableBackground(): boolean {
 }
 
 export function disableBackground() {
-  ScaleCapture?.stopScanWake();
+  if (!DEMO_APP) ScaleCapture?.stopScanWake();
   useOrbit.getState().setAuto('off');
 }

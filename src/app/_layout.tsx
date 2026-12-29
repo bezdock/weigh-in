@@ -13,6 +13,7 @@ import { startPersistence } from '../data/persist';
 import { applyDemoState } from '../data/store';
 import { syncNow } from '../health/sync';
 import { startListener } from '../scale/listener';
+import { DemoTag } from '../demo/DemoUI';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -56,6 +57,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <Shell />
+          <DemoTag />
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
