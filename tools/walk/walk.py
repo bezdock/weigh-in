@@ -312,6 +312,13 @@ time.sleep(1)
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 time.sleep(0.4)
 shot('splash', verify=False)
+# Right after boot the launcher can swallow the first launch; start the app again if nothing came up.
+for _ in range(30):
+    if find('Get started'):
+        break
+    time.sleep(1)
+else:
+    adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
 wait_for('Get started', 40)
 screen('welcome')
 tap('Get started')
