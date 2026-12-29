@@ -23,14 +23,21 @@ export default function Settings() {
   const last = s.readings.findLast((r) => r.sync === 'synced');
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 48 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.insets.bottom + 48 }}>
         <TopBar title="Settings" />
         <SectionLabel>You</SectionLabel>
         <Soft style={{ paddingHorizontal: 16 }}>
           <Row first label="Height" value={`${p.heightCm} cm`} />
           <Row label="Birth year" value={String(p.birthYear)} />
           <Row label="Sex" value={p.sex === 'male' ? 'Male' : 'Female'} />
-          <Row label="Goal weight" value={s.settings.goalKg ? `${w(s.settings.goalKg)} ${unit}` : 'Add'} />
+          <Row label="Goal weight" value={s.settings.goalKg ? `${w(s.settings.goalKg)} ${unit}` : 'Add'} onPress={() => router.push('/goal')} />
+          <View style={{ paddingVertical: 12, gap: 8, borderTopWidth: 1, borderTopColor: t.track }}>
+            <Txt>BMI ranges</Txt>
+            <Segmented items={['Asian', 'General']} value={(s.settings.bmiScale ?? 'asian') === 'asian' ? 0 : 1} onChange={(i) => s.setBmiScale(i === 0 ? 'asian' : 'who')} />
+            <Txt v="caption" c="muted" style={{ lineHeight: 17 }}>
+              {(s.settings.bmiScale ?? 'asian') === 'asian' ? 'Healthy BMI 18.5 to 22.9. WHO suggests this lower range for Asian adults, whose health risk starts at a lower BMI.' : 'Healthy BMI 18.5 to 24.9, the general WHO range.'}
+            </Txt>
+          </View>
         </Soft>
 
         <SectionLabel>Scale</SectionLabel>

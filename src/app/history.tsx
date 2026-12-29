@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { Nav } from '../components/parts';
 import { useOrbit } from '../data/store';
 import type { StoredReading } from '../data/types';
@@ -69,18 +70,22 @@ export default function History() {
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.tabs + (pending ? 64 : 0) }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}>
-          <Txt v="headline" style={{ fontSize: 28 }}>History</Txt>
-          <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{shown.length} readings</Txt>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.tabs + (pending ? 64 : 0) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: 8, gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Txt v="headline" style={{ fontSize: 24, lineHeight: 30 }}>History</Txt>
+            <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{shown.length} readings</Txt>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add a reading" onPress={() => router.push('/weigh')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 14, borderRadius: 24, backgroundColor: t.seg, opacity: pressed ? 0.7 : 1 })}>
+            <Icon name="plus" color={t.ink} size={18} stroke={2.2} />
+            <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Add</Txt>
+          </Pressable>
         </View>
         {groups.filter(([, g]) => g.length).map(([label, g]) => (
           <View key={label}>
             <SectionLabel>{label}</SectionLabel>
             <Soft style={{ paddingHorizontal: 16 }}>
               {g.map((r, i) => {
-                const prev = shown[shown.indexOf(r) - 1];
-                const d = prev ? Math.round((mass(r.weightKg) - mass(prev.weightKg)) * 10) / 10 : 0;
                 return (
                   <Pressable
                     key={r.id}
@@ -97,9 +102,6 @@ export default function History() {
                       {w(r.weightKg)}
                       <Txt v="caption" c="muted"> {unit}</Txt>
                     </Txt>
-                    <Txt v="label" c="muted" numberOfLines={1} style={{ width: 40, textAlign: 'right', fontFamily: font.body }}>
-                      {d === 0 ? '0.0' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`}
-                    </Txt>
                   </Pressable>
                 );
               })}
@@ -107,7 +109,7 @@ export default function History() {
           </View>
         ))}
         <Txt v="label" c="muted" style={{ marginTop: 14, fontFamily: font.body }}>
-          Tap a reading to delete it. It’s removed from Health Connect too.
+          Tap a reading to delete it. Add is for a reading the scale missed.
         </Txt>
       </ScrollView>
       {pending && <UndoBar text={`Deleted ${dayLabel(pending.measuredAt)}, ${time(pending.measuredAt)}`} onUndo={undo} />}

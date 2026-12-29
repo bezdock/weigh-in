@@ -1,4 +1,4 @@
-import type { Composition, Profile } from '../body/composition.ts';
+import type { BmiScale, Composition, Profile } from '../body/composition.ts';
 
 export interface StoredReading {
   id: string;
@@ -16,6 +16,11 @@ export type AutoState = 'listening' | 'off' | 'unsupported';
 export interface Settings {
   profile: Profile;
   goalKg?: number;
+  /** Weight when the goal was set, where the goal ring starts. Unset until there is a reading. */
+  goalFromKg?: number;
+  goalSetAt?: number;
+  /** Which BMI ranges to use. Default 'asian'. */
+  bmiScale?: BmiScale;
   unit: 'kg' | 'lb';
   autoAdd: boolean;
   scaleId?: string;

@@ -26,3 +26,16 @@ export function isToday(ms: number, now: number) {
 }
 
 export const kg = (n: number) => n.toFixed(1);
+
+/** "Today", "Yesterday" or "Mon 28 Dec". */
+export function dayLabel(ms: number, now = Date.now()) {
+  if (isToday(ms, now)) return 'Today';
+  if (isToday(ms, now - 86_400_000)) return 'Yesterday';
+  return new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+/** A change with a real minus sign: "−1.7", "+0.4", "0.0". */
+export function signed(n: number) {
+  const r = Math.round(n * 10) / 10;
+  return r === 0 ? '0.0' : `${r > 0 ? '+' : '−'}${Math.abs(r).toFixed(1)}`;
+}

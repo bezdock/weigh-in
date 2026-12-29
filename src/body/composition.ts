@@ -65,7 +65,31 @@ export function fatRange(p: Profile, at = new Date()): [number, number] {
   return age < 40 ? [21, 32] : age < 60 ? [23, 33] : [24, 35];
 }
 
-export const BMI_RANGE: [number, number] = [18.5, 24.9];
+/**
+ * BMI ranges. 'asian' is the default: the WHO expert consultation (Lancet 2004;363:157-63) kept the
+ * international cut-offs but named 23 and 27.5 as public health action points for Asian populations,
+ * whose health risk rises at a lower BMI. 'who' is the general international range.
+ */
+export type BmiScale = 'asian' | 'who';
+export function bmiRange(scale: BmiScale = 'asian'): [number, number] {
+  return scale === 'who' ? [18.5, 24.9] : [18.5, 22.9];
+}
+
+/** The weights that give a healthy BMI at this height. */
+export function healthyWeight(heightCm: number, scale: BmiScale = 'asian'): [number, number] {
+  const [lo, hi] = bmiRange(scale);
+  const m2 = (heightCm / 100) ** 2;
+  return [round1(lo * m2), round1(hi * m2)];
+}
+
+/** One plain, neutral sentence about where a BMI sits. Numbers first; no weight labels. */
+export function bmiNote(bmi: number, scale: BmiScale = 'asian'): string {
+  const [lo, hi] = bmiRange(scale);
+  const r = `${lo} to ${hi}`;
+  if (bmi < lo) return bmi >= lo - 1 ? `A little below ${r}` : `Below ${r}`;
+  if (bmi > hi) return bmi <= hi + 2 ? `A little above ${r}` : `Above ${r}`;
+  return `In the healthy range, ${r}`;
+}
 
 export function waterRange(p: Profile): [number, number] {
   return p.sex === 'male' ? [50, 65] : [45, 60];

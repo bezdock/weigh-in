@@ -12,7 +12,7 @@ export function RoundButton({ icon, label, href, onPress }: { icon: IconName; la
   const { t } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress ?? (() => (href ? router.push(href) : router.back()))}>
-      <Soft r={22} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Soft r={24} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} color={t.ink2} />
       </Soft>
     </Pressable>
@@ -21,7 +21,7 @@ export function RoundButton({ icon, label, href, onPress }: { icon: IconName; la
 
 export function TopBar({ title, left, right }: { title?: string; left?: ReactNode; right?: ReactNode }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
       {left ?? <RoundButton icon="back" label="Back" />}
       <Txt v="title" style={{ flex: 1 }}>
         {title ?? ''}
@@ -178,9 +178,9 @@ export function Steps({ n, of = 4 }: { n: number; of?: number }) {
 export function Row({ label, value, valueColor = 'muted', first, onPress, chevron = true }: { label: string; value?: ReactNode; valueColor?: 'muted' | 'ok' | 'actext' | 'flag'; first?: boolean; onPress?: () => void; chevron?: boolean }) {
   const { t } = useTheme();
   return (
-    <Pressable onPress={onPress} style={{ height: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
-      <Txt>{label}</Txt>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+    <Pressable onPress={onPress} style={{ minHeight: 50, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
+      <Txt style={{ flexShrink: 1 }}>{label}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
         {typeof value === 'string' ? (
           <Txt v="label" c={valueColor} style={{ fontSize: 14, fontFamily: font.body }}>
             {value}

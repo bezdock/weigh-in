@@ -1,63 +1,109 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { status } from '../body/composition';
+import { bmiNote, bmiRange, fatRange, healthyWeight, status, waterRange } from '../body/composition';
 import { TopBar } from '../components/parts';
 import { useOrbit } from '../data/store';
-import { time } from '../features/format';
-import { fmt, inUnit, METRICS } from '../features/metrics';
+import { dayLabel, time } from '../features/format';
+import { spanLabel, trendSummary } from '../features/trend';
+import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
-import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
+import { Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 
+/** Your body: every measurement in two groups, each with one plain sentence and, where there is one, its range. */
 export default function AllMetrics() {
   const { t } = useTheme();
   const space = useScreenSpace();
-  const cur = useOrbit((s) => s.readings.at(-1));
+  const rs = useOrbit((s) => s.readings);
   const p = useOrbit((s) => s.settings.profile);
-  const unit = useOrbit((s) => s.settings.unit);
+  const goal = useOrbit((s) => s.settings.goalKg);
+  const scale = useOrbit((s) => s.settings.bmiScale ?? 'asian');
+  const { unit, w } = useUnits();
+  const cur = rs.at(-1);
   if (!cur) return null;
-  const rows = METRICS.map((x) => inUnit(x, unit)).map((m) => ({ m, v: m.get(cur) })).filter((x) => x.v !== undefined) as { m: (typeof METRICS)[number]; v: number }[];
+  const c = cur.comp;
+  const trend = trendSummary(rs);
+  const [hlo, hhi] = healthyWeight(p.heightCm, scale);
+  const muscle = trendSummary(rs, (r) => r.comp.muscleKg);
+
+
+  const [blo, bhi] = bmiRange(scale);
+  const fr = fatRange(p);
+  const wr = waterRange(p);
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 40 }}>
-        <TopBar title="All measurements" right={<Txt v="label" c="muted" style={{ fontFamily: font.body }}>Today, {time(cur.measuredAt)}</Txt>} />
-        <Soft style={{ marginTop: 16, paddingHorizontal: 16 }}>
-          {rows.map(({ m, v }, i) => {
-            const r = m.range?.(p);
-            const st = r ? status(v, r) : null;
-            const sc = m.scale;
-            const pos = sc ? Math.max(2, Math.min(98, ((v - sc[0]) / (sc[1] - sc[0])) * 100)) : null;
-            const zone = sc && r ? [((r[0] - sc[0]) / (sc[1] - sc[0])) * 100, ((r[1] - r[0]) / (sc[1] - sc[0])) * 100] : null;
-            const tone = st === 'in' ? t.ok : t.flag;
-            return (
-              <Pressable key={m.key} onPress={() => router.push(`/metric/${m.key}`)} style={{ paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: t.track }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <View>
-                    <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{m.label}</Txt>
-                    <Txt v="title" style={{ fontSize: 20 }}>
-                      {fmt(m, v)}
-                      <Txt v="label" c="muted">{m.unit ? ` ${m.unit}` : ''}</Txt>
-                    </Txt>
-                  </View>
-                  {st ? (
-                    <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: t.seg }}>
-                      <Txt v="caption" style={{ color: tone, fontFamily: font.bodySemi }}>{st === 'in' ? 'In range' : st === 'above' ? 'Above range' : 'Below range'}</Txt>
-                    </View>
-                  ) : (
-                    <Txt v="caption" c="muted">No range</Txt>
-                  )}
-                </View>
-                {pos !== null && zone && (
-                  <View style={{ height: 6, marginTop: 8, borderRadius: 3, backgroundColor: t.track }}>
-                    <View style={{ position: 'absolute', left: `${zone[0]}%`, width: `${zone[1]}%`, top: 0, bottom: 0, borderRadius: 3, backgroundColor: t.seg }} />
-                    <View style={{ position: 'absolute', left: `${pos}%`, top: -3, width: 12, height: 12, marginLeft: -6, borderRadius: 6, backgroundColor: tone }} />
-                  </View>
-                )}
-              </Pressable>
-            );
-          })}
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.insets.bottom + 40 }}>
+        <TopBar />
+        <Txt v="headline" style={{ marginTop: 8, fontSize: 24, lineHeight: 30 }}>Your body</Txt>
+        <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{dayLabel(cur.measuredAt)}, {time(cur.measuredAt)}</Txt>
+
+        <SectionLabel>Weight and BMI</SectionLabel>
+        <Soft style={{ paddingHorizontal: 16 }}>
+          <Row k="weight" first name="Weight" value={w(cur.weightKg)} u={unit} note={[trend ? `Trend ${w(trend.now)} ${unit}.` : null, goal !== undefined ? `Goal ${w(goal)} ${unit}.` : null].filter(Boolean).join(' ') || 'Your trend shows after a few mornings.'} />
+          <Row
+            k="bmi"
+            name="BMI"
+            value={c.bmi.toFixed(1)}
+            u=""
+            note={`${bmiNote(c.bmi, scale)}. Healthy for your height: ${w(hlo)} to ${w(hhi)} ${unit}.`}
+            bar={[blo, bhi, c.bmi, [15, 35]]}
+          />
         </Soft>
+
+        {c.fatPercent !== undefined && (
+          <>
+            <SectionLabel>Body composition</SectionLabel>
+            <Soft style={{ paddingHorizontal: 16 }}>
+              <Row k="fat" first name="Body fat" value={c.fatPercent.toFixed(1)} u="%" note={`Usual range for your age and sex: ${fr[0]} to ${fr[1]} %.`} bar={[fr[0], fr[1], c.fatPercent, [3, 40]]} />
+              {c.muscleKg !== undefined && (
+                <Row
+                  k="muscle"
+                  name="Muscle"
+                  value={w(c.muscleKg)}
+                  u={unit}
+                  note={!muscle ? 'Skeletal muscle.' : Math.abs(muscle.change) < 0.2 ? `Skeletal muscle. Steady over ${spanLabel(muscle.spanDays)}.` : `Skeletal muscle. ${muscle.change > 0 ? 'Up' : 'Down'} ${w(Math.abs(muscle.change))} ${unit} in ${spanLabel(muscle.spanDays)}.`}
+                />
+              )}
+              {c.waterPercent !== undefined && <Row k="water" name="Body water" value={c.waterPercent.toFixed(1)} u="%" note={`Usual range: ${wr[0]} to ${wr[1]} %.`} bar={[wr[0], wr[1], c.waterPercent, [35, 75]]} />}
+              {c.fatFreeMassKg !== undefined && <Row k="lean" name="Lean mass" value={w(c.fatFreeMassKg)} u={unit} note="Everything that is not fat." />}
+              {c.bmrKcal !== undefined && <Row k="bmr" name="Resting burn" value={Math.round(c.bmrKcal).toLocaleString('en-GB')} u="kcal" note="Calories a day at rest (BMR)." />}
+            </Soft>
+          </>
+        )}
+        <Txt v="caption" c="muted" style={{ marginTop: 12, lineHeight: 17 }}>
+          Body fat, muscle and water are estimates from your scale. Use them for direction, not as exact numbers.
+        </Txt>
       </ScrollView>
     </Ground>
+  );
+}
+
+function Row({ k, name, value, u, note, bar, first }: { k: string; name: string; value: string; u: string; note: string; bar?: [number, number, number, [number, number]]; first?: boolean }) {
+  const { t } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.push(`/metric/${k}`)} style={{ paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}>
+        <Txt style={{ flex: 1 }}>{name}</Txt>
+        <Txt v="title" style={{ fontSize: 17 }}>
+          {value}
+          {u ? <Txt v="caption" c="muted"> {u}</Txt> : null}
+        </Txt>
+      </View>
+      <Txt v="caption" c="ink2" style={{ marginTop: 2, lineHeight: 17 }}>{note}</Txt>
+      {bar && <RangeBar lo={bar[0]} hi={bar[1]} v={bar[2]} scale={bar[3]} />}
+    </Pressable>
+  );
+}
+
+function RangeBar({ lo, hi, v, scale }: { lo: number; hi: number; v: number; scale: [number, number] }) {
+  const { t } = useTheme();
+  const at = (x: number) => Math.max(0, Math.min(100, ((x - scale[0]) / (scale[1] - scale[0])) * 100));
+  const inside = status(v, [lo, hi]) === 'in';
+  return (
+    <View style={{ height: 14, marginTop: 6, justifyContent: 'center' }}>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: t.track }} />
+      <View style={{ position: 'absolute', left: `${at(lo)}%`, width: `${at(hi) - at(lo)}%`, height: 4, borderRadius: 2, backgroundColor: t.ok, opacity: 0.45 }} />
+      <View style={{ position: 'absolute', left: `${at(v)}%`, width: 10, height: 10, marginLeft: -5, borderRadius: 5, backgroundColor: inside ? t.ok : t.ink }} />
+    </View>
   );
 }

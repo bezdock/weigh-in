@@ -10,7 +10,7 @@ import { useDemo } from '../demo/state';
 import { removeAllOwnRecords } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
-import { Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
+import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 /** The demo panel: pretend weigh-ins, sample data and the designed scenario screens. Demo app only. */
 export default function DemoPanel() {
@@ -43,7 +43,7 @@ export default function DemoPanel() {
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 24, paddingBottom: space.insets.bottom + 48 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.insets.bottom + 48 }}>
         <TopBar title="Demo" />
         <Soft style={{ marginTop: 12, padding: 16, backgroundColor: t.acsoft }}>
           <Txt style={{ fontFamily: font.bodySemi }}>This is the demo app</Txt>
@@ -52,10 +52,12 @@ export default function DemoPanel() {
           </Txt>
         </Soft>
 
+        <Button label="Step on scale" style={{ marginTop: 16 }} disabled={!!s.live} onPress={() => { home(); setTimeout(() => stepOn(), 400); }} />
+        <Txt v="caption" c="muted" style={{ marginTop: 6, textAlign: 'center' }}>Weight counts up, settles, reads body composition and saves by itself on Home</Txt>
+
         <SectionLabel>Weigh-ins</SectionLabel>
         <Soft style={{ paddingHorizontal: 16 }}>
-          {row('Step on scale', 'Weight counts up, settles, reads body composition and saves by itself on Home', () => { home(); setTimeout(() => stepOn(), 400); }, true)}
-          {row('Step on with socks on', 'Weight only, no body composition', () => { home(); setTimeout(() => stepOn({ bodyComposition: false }), 400); })}
+          {row('Step on with socks on', 'Weight only, no body composition', () => { home(); setTimeout(() => stepOn({ bodyComposition: false }), 400); }, true)}
           {row('Weigh in manually', 'The Weigh in screen, with the pretend scale answering', () => go('/weigh'))}
           {row('Add readings while Orbit was closed', 'Two readings, last night and this morning', () => { addWhileClosed(); home(); })}
         </Soft>

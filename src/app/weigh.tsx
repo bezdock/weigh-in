@@ -3,7 +3,7 @@ import { Platform, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import { BMI_RANGE, fatRange, status, waterRange } from '../body/composition';
+import { bmiRange, fatRange, status, waterRange } from '../body/composition';
 import { Dial } from '../components/Dial';
 import { MessageScreen } from '../components/MessageScreen';
 import { RangeChip } from '../components/parts';
@@ -111,6 +111,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   const cur = s.readings.at(-1);
   const prev = s.readings.at(-2);
   const p = s.settings.profile;
+  const bmiScale = s.settings.bmiScale ?? 'asian';
 
   if (phase === 'btoff')
     return (
@@ -209,7 +210,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
     ['Body fat', cur.comp.fatPercent, ' %', fatRange(p)],
     ['Muscle', cur.comp.muscleKg === undefined ? undefined : mass(cur.comp.muscleKg), ` ${unit}`, null],
     ['Water', cur.comp.waterPercent, ' %', waterRange(p)],
-    ['BMI', cur.comp.bmi, '', BMI_RANGE],
+    ['BMI', cur.comp.bmi, '', bmiRange(bmiScale)],
   ];
   const change = changeSince(cur, prev, unit);
   return (

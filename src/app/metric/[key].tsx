@@ -19,6 +19,7 @@ export default function MetricDetail() {
   const m = inUnit(METRICS.find((x) => x.key === key) ?? METRICS[2], u);
   const rs = useOrbit((s) => s.readings);
   const p = useOrbit((s) => s.settings.profile);
+  const bmiScale = useOrbit((s) => s.settings.bmiScale ?? 'asian');
   const cur = rs.at(-1);
   const v = cur ? m.get(cur) : undefined;
   if (!cur || v === undefined) return null;
@@ -26,7 +27,7 @@ export default function MetricDetail() {
   const first = month[0];
   const delta = first ? v - first.v : 0;
   const good = m.lowerBetter ? delta <= 0 : delta >= 0;
-  const r = m.range?.(p);
+  const r = m.range?.(p, bmiScale);
   const sc = m.scale;
   const lo = Math.min(...month.map((x) => x.v));
   const hi = Math.max(...month.map((x) => x.v));

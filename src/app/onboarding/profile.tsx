@@ -6,18 +6,23 @@ import { useOrbit } from '../../data/store';
 import { useTheme } from '../../theme/ThemeProvider';
 import { font } from '../../theme/tokens';
 import { Button, Ground, Txt } from '../../ui/kit';
+import { healthyWeight } from '../../body/composition';
+import { LB_PER_KG } from '../../features/units';
 
-function Field({ label, value, onChange, unit, placeholder, autoFocus }: { label: string; value: string; onChange: (s: string) => void; unit?: string; placeholder?: string; autoFocus?: boolean }) {
+function Field({ label, value, onChange, unit, placeholder, autoFocus, decimal, optional, hint }: { label: string; value: string; onChange: (s: string) => void; unit?: string; placeholder?: string; autoFocus?: boolean; decimal?: boolean; optional?: boolean; hint?: string }) {
   const { t } = useTheme();
   const [focus, setFocus] = useState(!!autoFocus);
   return (
     <View style={{ marginTop: 14 }}>
-      <Txt v="label" c="ink2" style={{ marginBottom: 6, fontFamily: font.bodyMedium }}>{label}</Txt>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+        <Txt v="label" c="ink2" style={{ fontFamily: font.bodyMedium }}>{label}</Txt>
+        {optional ? <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Optional</Txt> : null}
+      </View>
       <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: t.field, borderWidth: focus ? 2 : 1, borderColor: focus ? t.accent : t.edge }}>
         <TextInput
           value={value}
-          onChangeText={(s) => onChange(s.replace(/[^0-9]/g, ''))}
-          keyboardType="number-pad"
+          onChangeText={(s) => onChange(decimal ? s.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1') : s.replace(/[^0-9]/g, ''))}
+          keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
           placeholder={placeholder}
           placeholderTextColor={t.muted}
           autoFocus={autoFocus}
@@ -28,6 +33,7 @@ function Field({ label, value, onChange, unit, placeholder, autoFocus }: { label
         />
         {unit ? <Txt c="muted" style={{ fontSize: 14 }}>{unit}</Txt> : null}
       </View>
+      {hint ? <Txt v="caption" c="muted" style={{ marginTop: 6, lineHeight: 17 }}>{hint}</Txt> : null}
     </View>
   );
 }
@@ -42,19 +48,35 @@ export default function Profile() {
   const h = Number(height);
   const y = Number(year);
   const thisYear = new Date().getFullYear();
-  const valid = h >= 100 && h <= 230 && y >= thisYear - 100 && y <= thisYear - 10;
+  const [goal, setGoal] = useState('');
+  const g = Number(goal);
+  const lb = unit === 1;
+  const goalKg = goal ? (lb ? g / LB_PER_KG : g) : undefined;
+  const goalOk = goalKg === undefined || (goalKg >= 30 && goalKg <= 250);
+  const valid = h >= 100 && h <= 230 && y >= thisYear - 100 && y <= thisYear - 10 && goalOk;
+  const healthy = h >= 100 && h <= 230 ? healthyWeight(h, s.settings.bmiScale ?? 'asian').map((x) => (lb ? x * LB_PER_KG : x).toFixed(1)) : null;
 
   return (
     <Ground>
       <TopBar />
       <Steps n={1} />
-      <Headline top={14} title="About you" sub="Body fat and BMR use these. Orbit keeps them on this phone." />
+      <Headline top={14} title="About you" sub="Body fat and muscle need these. They stay on this phone." />
       <Field label="Height" value={height} onChange={setHeight} unit="cm" autoFocus />
       <Field label="Birth year" value={year} onChange={setYear} placeholder="For example 1995" />
       <Txt v="label" c="ink2" style={{ marginTop: 14, marginBottom: 6 }}>Sex, for the body fat formula</Txt>
       <Segmented items={['Male', 'Female']} value={sex} onChange={setSex} h={44} />
       <Txt v="label" c="ink2" style={{ marginTop: 14, marginBottom: 6 }}>Units</Txt>
       <Segmented items={['kg', 'lb']} value={unit} onChange={setUnit} h={44} />
+      <Field
+        label="Goal weight"
+        value={goal}
+        onChange={setGoal}
+        unit={lb ? 'lb' : 'kg'}
+        decimal
+        optional
+        placeholder="Add later if you like"
+        hint={`${healthy ? `Healthy for ${h} cm: ${healthy[0]} to ${healthy[1]} ${lb ? 'lb' : 'kg'}. ` : ''}You can set or change this later from Home.`}
+      />
       <BottomActions>
         <Button
           label="Continue"
@@ -62,6 +84,7 @@ export default function Profile() {
           onPress={() => {
             s.setProfile({ heightCm: h, birthYear: y, sex: sex === 0 ? 'male' : 'female' });
             s.setUnit(unit === 0 ? 'kg' : 'lb');
+            if (goalKg !== undefined) s.setGoal(Math.round(goalKg * 10) / 10);
             router.push('/onboarding/health');
           }}
         />

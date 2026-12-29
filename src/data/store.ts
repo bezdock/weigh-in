@@ -18,6 +18,7 @@ interface State {
   removeReading(id: string): void;
   setProfile(p: Profile): void;
   setGoal(kg?: number): void;
+  setBmiScale(b: Settings['bmiScale']): void;
   setAuto(a: AutoState): void;
   setAutoAdd(on: boolean): void;
   setScale(id?: string): void;
@@ -67,7 +68,12 @@ export const useOrbit = create<State>((set, get) => ({
     set({ settings: { ...get().settings, profile: p } });
   },
   setGoal(kg) {
-    set({ settings: { ...get().settings, goalKg: kg } });
+    const s = get();
+    const from = s.readings.at(-1)?.weightKg;
+    set({ settings: { ...s.settings, goalKg: kg, goalFromKg: kg === undefined ? undefined : from, goalSetAt: kg === undefined ? undefined : Date.now() } });
+  },
+  setBmiScale(b) {
+    set({ settings: { ...get().settings, bmiScale: b } });
   },
   setAuto(a) {
     set({ auto: a });
