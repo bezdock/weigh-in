@@ -50,6 +50,7 @@ def find(label, exact=True, last=False):
 def wait_for(label, timeout=20, exact=True, last=False):
     end = time.time() + timeout
     while time.time() < end:
+        dismiss_system_dialogs()
         p = find(label, exact, last)
         if p:
             return p
@@ -63,6 +64,17 @@ def tap(label, timeout=20, exact=True, last=False):
     x, y = wait_for(label, timeout, exact, last)
     adb('shell', 'input', 'tap', str(x), str(y))
     time.sleep(1.2)
+
+
+def dismiss_system_dialogs():
+    """The emulator itself sometimes shows "Pixel Launcher isn't responding". That's not our app: wait it out."""
+    for n in nodes():
+        if "isn't responding" in (n.get('text') or '') or "isn’t responding" in (n.get('text') or ''):
+            p = find('Wait')
+            if p:
+                adb('shell', 'input', 'tap', str(p[0]), str(p[1]))
+                time.sleep(1)
+            return
 
 
 def scroll_tap(label, exact=True):
