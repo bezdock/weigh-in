@@ -31,13 +31,19 @@ def nodes():
     return []
 
 
+SCREEN_H = int(re.findall(rb'(\d+)x(\d+)', adb('shell', 'wm', 'size', out=True))[-1][1])
+
+
 def find(label, exact=True, last=False):
+    """Centre of the first on-screen node with this text or label. Off-screen list rows are skipped."""
     for n in (reversed(nodes()) if last else nodes()):
         for k in ('text', 'content-desc'):
             v = n.get(k) or ''
             if (v == label) if exact else (label in v):
                 b = list(map(int, re.findall(r'\d+', n.get('bounds'))))
-                return (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+                x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+                if 0 < y < SCREEN_H - 120:
+                    return x, y
     return None
 
 
@@ -143,6 +149,7 @@ shot('weigh-done')
 tap('Done', last=True)  # the button, not the screen title
 tap('Settings')
 scroll_tap('lb')
+shot('settings-lb')
 back()
 time.sleep(1)
 shot('home-in-lb')
