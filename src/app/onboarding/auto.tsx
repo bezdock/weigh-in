@@ -9,6 +9,7 @@ import { font } from '../../theme/tokens';
 import { Icon, type IconName } from '../../ui/icons';
 import { Button, Ground, Soft, Txt } from '../../ui/kit';
 import { enableBackground } from '../../scale/background';
+import { APP } from '../../brand';
 
 export default function OnbAuto() {
   const { t } = useTheme();
@@ -52,13 +53,13 @@ export default function OnbAuto() {
       <View style={{ marginTop: 20 }}>
         <IconTile icon="auto" />
       </View>
-      <Headline top={16} title="Let readings add themselves" sub="Two settings let Orbit hear your scale even when the app is closed." />
+      <Headline top={16} title="Let readings add themselves" sub={`Two settings let ${APP} hear your scale even when the app is closed.`} />
       <Soft style={{ marginTop: 16, paddingHorizontal: 16 }}>
-        {row('bt', 'Nearby devices', 'So Orbit can hear the scale', ok, true)}
+        {row('bt', 'Nearby devices', `So ${APP} can hear the scale`, ok, true)}
         {row(
           'battery',
           'Never sleeping apps',
-          "So battery saving can’t pause Orbit",
+          `So battery saving can’t pause ${APP}`,
           battery ? (
             ok
           ) : (
@@ -69,7 +70,7 @@ export default function OnbAuto() {
         )}
       </Soft>
       <Txt v="label" c="muted" style={{ marginTop: 14, lineHeight: 19, fontFamily: font.body }}>
-        Your first reading checks this works with your scale. If it can’t, Orbit tells you and you open the app before stepping on.
+        Your first reading checks this works with your scale. If it can’t, {APP} tells you and you open the app before stepping on.
       </Txt>
       <BottomActions>
         <Button label="Done" onPress={done} />

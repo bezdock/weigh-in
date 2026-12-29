@@ -10,6 +10,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
+import { APP, INSTALLED } from '../brand';
 
 const APPEARANCE = ['system', 'dark', 'light'] as const;
 
@@ -85,7 +86,7 @@ export default function Settings() {
         <SectionLabel>Units</SectionLabel>
         <Segmented items={['kg', 'lb']} value={s.settings.unit === 'kg' ? 0 : 1} onChange={(i) => s.setUnit(i ? 'lb' : 'kg')} />
         <Txt v="caption" c="muted" style={{ marginTop: 20, textAlign: 'center' }}>
-          {DEMO_APP ? 'Orbit Demo. Pretend readings, kept apart from the real app.' : 'Orbit 1.0. Readings are saved on this phone and shared with Health Connect.'}
+          {DEMO_APP ? `${INSTALLED}. Pretend readings, kept apart from the real app.` : `${APP} 1.0. Readings are saved on this phone and shared with Health Connect.`}
         </Txt>
       </ScrollView>
     </Ground>

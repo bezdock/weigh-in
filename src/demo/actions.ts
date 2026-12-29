@@ -26,7 +26,7 @@ export function seedHistory() {
   syncNow();
 }
 
-/** Two readings as if the scale was used while Orbit was closed: last night and this morning. */
+/** Two readings as if the scale was used while Thulas was closed: last night and this morning. */
 export function addWhileClosed() {
   const st = useOrbit.getState();
   const last = st.readings.at(-1)?.weightKg;

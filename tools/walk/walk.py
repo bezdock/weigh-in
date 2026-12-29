@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Walks the Orbit Demo app on an emulator like a person would, and checks every screen's layout.
+"""Walks the Thulas Demo app on an emulator like a person would, and checks every screen's layout.
 
 For each screen it takes a screenshot at the top, while scrolling, and at the end of the scroll, and checks:
   - text or buttons running off the screen edges (outside horizontal carousels)
@@ -287,7 +287,17 @@ def readings_count():
 
 
 # ---------- the walk ----------
+# The app icon in the launcher's app list, then the splash right after launch.
+adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+time.sleep(1.5)
+adb('shell', 'input', 'swipe', str(SW // 2), str(int(SH * 0.85)), str(SW // 2), str(int(SH * 0.2)), '300')
+time.sleep(2)
+shot('launcher-app-icon', verify=False)
+adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+time.sleep(1)
 adb('shell', 'monkey', '-p', PKG, '-c', 'android.intent.category.LAUNCHER', '1')
+time.sleep(0.4)
+shot('splash', verify=False)
 wait_for('Get started', 40)
 screen('welcome')
 tap('Get started')

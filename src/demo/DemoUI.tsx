@@ -6,7 +6,7 @@ import { font } from '../theme/tokens';
 import { Txt } from '../ui/kit';
 import { DEMO_APP } from './flag';
 
-/** A small "Demo" tag under the status bar on every screen, so the demo is never mistaken for Orbit. Opens the demo panel. */
+/** A small "Demo" tag under the status bar on every screen, so the demo is never mistaken for the real app. Opens the demo panel. */
 export function DemoTag() {
   const { t } = useTheme();
   const insets = useSafeAreaInsets();

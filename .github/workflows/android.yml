@@ -33,7 +33,7 @@ jobs:
           name: screens-${{ github.sha }}
           path: screens/
 
-  # Orbit Demo: the same app with a pretend scale, its own app ID and name. Only on branches that have it.
+  # Thulas Demo: the same app with a pretend scale, its own app ID and name. Only on branches that have it.
   demo-apk:
     needs: checks
     if: needs.checks.outputs.demo == 'true'
@@ -64,7 +64,7 @@ jobs:
         id: verify
         run: |
           set -euo pipefail
-          APK="orbit-demo-${GITHUB_SHA::7}.apk"
+          APK="thulas-demo-${GITHUB_SHA::7}.apk"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           cp android/app/build/outputs/apk/release/app-release.apk "$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -73,7 +73,12 @@ jobs:
           "$BT/zipalign" -c -P 16 4 "$APK"
           "$BT/aapt2" dump badging "$APK" > badging.txt
           echo "::notice title=Demo manifest::$(grep -E "^(package|application-label:|minSdkVersion|targetSdkVersion|native-code)" badging.txt | tr '\n' ' ')"
-          grep -q "package: name='com.akhiakl.orbit.demo'" badging.txt
+          grep -q "package: name='com.akhiakl.thulas.demo'" badging.txt
+          grep -q "application-label:'Thulas Demo'" badging.txt
+          # The logo's notification icon made it into the build; list the launcher icon layers too.
+          "$BT/aapt2" dump resources "$APK" > res.txt
+          grep -q "drawable/ic_stat_reading" res.txt
+          grep -q "mipmap/ic_launcher_monochrome\|ic_launcher_monochrome" res.txt
           if grep -q "testOnly" badging.txt; then echo "::error::APK is marked testOnly"; exit 1; fi
       - name: Upload the demo APK as a plain file
         uses: actions/upload-artifact@v7
@@ -119,7 +124,7 @@ jobs:
             mkdir -p walk
             sh tools/walk/setup.sh ${{ matrix.size }} ${{ matrix.density }} ${{ matrix.font }} ${{ matrix.theme }} ${{ matrix.nav }}
             adb logcat -c
-            python3 tools/walk/walk.py com.akhiakl.orbit.demo walk ${{ matrix.name }} || (adb logcat -d -b crash; adb logcat -d -s AndroidRuntime:E ReactNativeJS:V | tail -100; exit 1)
+            python3 tools/walk/walk.py com.akhiakl.thulas.demo walk ${{ matrix.name }} || (adb logcat -d -b crash; adb logcat -d -s AndroidRuntime:E ReactNativeJS:V | tail -100; exit 1)
       - name: Print the screenshots into the log (small JPEGs) for review
         if: always()
         run: |
@@ -164,13 +169,13 @@ jobs:
       - name: Name the APK
         id: name
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "orbit-test-${GITHUB_SHA::7}.apk"
-          echo "apk=orbit-test-${GITHUB_SHA::7}.apk" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/release/app-release.apk "thulas-test-${GITHUB_SHA::7}.apk"
+          echo "apk=thulas-test-${GITHUB_SHA::7}.apk" >> "$GITHUB_OUTPUT"
       - name: Verify signature, alignment and manifest
         run: |
           set -euo pipefail
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          APK=$(ls orbit-test-*.apk)
+          APK=$(ls thulas-test-*.apk)
           size=$(du -m "$APK" | cut -f1)
           echo "::notice title=APK size::${size} MB"
           "$BT/apksigner" verify --verbose --print-certs "$APK" | tee signer.txt
@@ -213,8 +218,8 @@ jobs:
           script: |
             ls -la
             adb install -r ${{ needs.apk.outputs.apk }}
-            adb shell pm list packages | grep com.akhiakl.orbit
+            adb shell pm list packages | grep com.akhiakl.thulas
             adb logcat -c
-            adb shell monkey -p com.akhiakl.orbit -c android.intent.category.LAUNCHER 1
+            adb shell monkey -p com.akhiakl.thulas -c android.intent.category.LAUNCHER 1
             sleep 15
-            adb shell pidof com.akhiakl.orbit || (adb logcat -d -b crash; adb logcat -d -s AndroidRuntime:E ReactNativeJS:V ReactNative:V Expo:V | tail -150; exit 1)
+            adb shell pidof com.akhiakl.thulas || (adb logcat -d -b crash; adb logcat -d -s AndroidRuntime:E ReactNativeJS:V ReactNative:V Expo:V | tail -150; exit 1)

@@ -11,6 +11,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
+import { APP } from '../brand';
 
 const DAY = 86_400_000;
 const UNDO_MS = 5000;
@@ -139,7 +140,7 @@ function ReadingSheet({ reading, onClose, onDelete }: { reading: StoredReading |
             <Txt v="title" c="muted"> {unit}</Txt>
           </Txt>
           <Txt c="ink2" style={{ marginTop: 6, fontSize: 14 }}>
-            {[r.comp.fatPercent !== undefined && `Body fat ${r.comp.fatPercent.toFixed(1)} %`, r.comp.muscleKg !== undefined && `Muscle ${w(r.comp.muscleKg)} ${unit}`, r.source === 'background' && 'Added while Orbit was closed'].filter(Boolean).join(' · ') || 'Weight only'}
+            {[r.comp.fatPercent !== undefined && `Body fat ${r.comp.fatPercent.toFixed(1)} %`, r.comp.muscleKg !== undefined && `Muscle ${w(r.comp.muscleKg)} ${unit}`, r.source === 'background' && `Added while ${APP} was closed`].filter(Boolean).join(' · ') || 'Weight only'}
           </Txt>
           <View style={{ gap: 8, marginTop: 20 }}>
             <Button kind="danger" label="Delete reading" icon={<Icon name="trash" color={t.dangerink} size={18} stroke={2.2} />} onPress={() => onDelete(r)} />

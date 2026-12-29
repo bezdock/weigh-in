@@ -7,6 +7,7 @@ import { connectHealth } from '../../health/sync';
 import { DEMO_APP } from '../../demo/flag';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Button, Ground, Soft, Txt } from '../../ui/kit';
+import { APP } from '../../brand';
 
 const TYPES = 'Weight, body fat, resting burn (BMR), lean mass, body water and height.';
 
@@ -22,13 +23,13 @@ export default function Health() {
       </View>
       <Headline top={16} title="Share readings with Health Connect" sub="Android's health store. Other health apps you connect to it can see your readings there." />
       <Soft style={{ marginTop: 16, padding: 16 }}>
-        <Txt style={{ fontFamily: font.bodySemi }}>What Orbit shares</Txt>
+        <Txt style={{ fontFamily: font.bodySemi }}>What {APP} shares</Txt>
         <Txt c="ink2" style={{ marginTop: 4, fontSize: 14, lineHeight: 21 }}>{TYPES}</Txt>
         <Txt v="label" c="muted" style={{ marginTop: 8, lineHeight: 19 }}>Health Connect asks next. You can untick any of these there, now or later.</Txt>
       </Soft>
       {DEMO_APP && (
         <Txt v="label" c="actext" style={{ marginTop: 14, lineHeight: 19 }}>
-          Demo: allowing this only shows the Health Connect step. Pretend readings stay in Orbit until you turn on Health Connect in the demo panel.
+          Demo: allowing this only shows the Health Connect step. Pretend readings stay in {APP} until you turn on Health Connect in the demo panel.
         </Txt>
       )}
       <BottomActions>

@@ -1,4 +1,4 @@
-/** Orbit tokens, matching the Colour board on the design canvas (colour update of 29 Dec). */
+/** Tokens of the Orbit visual style, matching the Colour board on the design canvas (colour update of 29 Dec). */
 export const tokens = {
   dark: {
     bg: '#15171D',

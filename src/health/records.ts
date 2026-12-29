@@ -25,12 +25,12 @@ export const RECORD_TYPES = ['Weight', 'BodyFat', 'LeanBodyMass', 'BodyWaterMass
 
 /**
  * One reading becomes up to six records. clientRecordId makes a retry overwrite instead of duplicating,
- * and lets a delete in Orbit remove the same records from Health Connect.
+ * and lets a delete in Thulas remove the same records from Health Connect.
  */
 export function toRecords(r: StoredReading, heightCm?: number): HcRecord[] {
   const time = new Date(r.measuredAt).toISOString();
   const meta = (kind: string): Meta => ({
-    clientRecordId: `orbit-${r.id}-${kind}`,
+    clientRecordId: `thulas-${r.id}-${kind}`,
     clientRecordVersion: 1,
     // 1 = active (taken by a device), 3 = manual entry
     recordingMethod: r.source === 'manual' && r.impedanceOhm === undefined ? 3 : 1,
@@ -47,7 +47,7 @@ export function toRecords(r: StoredReading, heightCm?: number): HcRecord[] {
 }
 
 export function clientIdsFor(id: string) {
-  return { Weight: `orbit-${id}-weight`, BodyFat: `orbit-${id}-fat`, LeanBodyMass: `orbit-${id}-lean`, BodyWaterMass: `orbit-${id}-water`, BasalMetabolicRate: `orbit-${id}-bmr`, Height: `orbit-${id}-height` } as const;
+  return { Weight: `thulas-${id}-weight`, BodyFat: `thulas-${id}-fat`, LeanBodyMass: `thulas-${id}-lean`, BodyWaterMass: `thulas-${id}-water`, BasalMetabolicRate: `thulas-${id}-bmr`, Height: `thulas-${id}-height` } as const;
 }
 
 const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d;

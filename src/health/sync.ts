@@ -42,14 +42,14 @@ export async function connectHealth(): Promise<boolean> {
   return granted.some((g) => g.accessType === 'write' && g.recordType === 'Weight');
 }
 
-/** The record types the person allowed Orbit to write. Health Connect lets them untick any one. */
+/** The record types the person allowed Thulas to write. Health Connect lets them untick any one. */
 async function writable(h: HC) {
   const g = await h.getGrantedPermissions();
   return new Set(g.filter((p) => p.accessType === 'write' && 'recordType' in p).map((p) => (p as { recordType: string }).recordType));
 }
 
 /** Sends every pending reading. Safe to call often: clientRecordId turns repeats into updates. */
-/** Whether readings go to Health Connect. Always in Orbit; in the demo app only after the demo switch. */
+/** Whether readings go to Health Connect. Always in Thulas; in the demo app only after the demo switch. */
 export const healthOn = () => !DEMO_APP || !!useOrbit.getState().settings.demoHealth;
 /** The same as a hook, for screens, so they re-render when the demo switch changes. */
 export function useHealthOn() {
@@ -60,7 +60,7 @@ export function useHealthOn() {
 export async function syncNow(): Promise<number> {
   const s = useOrbit.getState();
   if (!healthOn()) {
-    // Demo with Health Connect off: pretend readings stay in Orbit.
+    // Demo with Health Connect off: pretend readings stay in Thulas.
     if (s.readings.some((r) => r.sync === 'pending')) {
       const readings = s.readings.map((r) => (r.sync === 'pending' ? { ...r, sync: 'off' as const } : r));
       useOrbit.setState({ readings });
@@ -96,7 +96,7 @@ export async function syncNow(): Promise<number> {
 
 /**
  * Demo app only: deletes every record this app wrote to Health Connect. Health Connect limits a time-range
- * delete to the calling app's own records, so nothing from Orbit or any other app is touched.
+ * delete to the calling app's own records, so nothing from Thulas or any other app is touched.
  */
 export async function removeAllOwnRecords(): Promise<boolean> {
   if (!DEMO_APP) return false;

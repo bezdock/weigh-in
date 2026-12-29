@@ -17,6 +17,7 @@ import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
+import { APP } from '../brand';
 
 const DAY = 86_400_000;
 const RING = 248;
@@ -180,7 +181,7 @@ function StatusLine() {
     return (
       <Problem
         lead={<Txt v="title" c="actext" style={{ fontFamily: font.headBold, fontSize: 16 }}>{away}</Txt>}
-        title="Added while Orbit was closed"
+        title={`Added while ${APP} was closed`}
         sub={awayLine(s.readings.filter((r) => s.unseenBackground.includes(r.id)))}
         action="See"
         onPress={() => { s.markBackgroundSeen(); router.push('/history'); }}
@@ -195,7 +196,7 @@ function StatusLine() {
       <Problem
         lead={<Icon name="alert" color={t.flag} size={18} stroke={2.2} />}
         title="Auto-add is off"
-        sub="Readings need Orbit open"
+        sub={`Readings need ${APP} open`}
         action="Fix"
         onPress={() => router.push(s.auto === 'unsupported' ? '/auto-unsupported' : '/auto-setup')}
       />
@@ -275,7 +276,7 @@ function EmptyCard() {
     <Soft style={{ marginTop: 16, padding: 16 }}>
       <Txt style={{ fontFamily: font.bodySemi }}>Readings add themselves</Txt>
       <Txt v="label" c="ink2" style={{ marginTop: 6, lineHeight: 19, fontFamily: font.body }}>
-        Step on barefoot and stand still for a few seconds. Orbit saves it, works out body fat and muscle, and shares it with Health Connect.
+        Step on barefoot and stand still for a few seconds. {APP} saves it, works out body fat and muscle, and shares it with Health Connect.
       </Txt>
       <Txt v="label" c="muted" style={{ marginTop: 6, lineHeight: 19, fontFamily: font.body }}>Same time each morning gives the steadiest trend.</Txt>
     </Soft>

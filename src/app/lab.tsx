@@ -13,6 +13,7 @@ import type { Advertisement, DriverSession } from '../scale/types';
 import { useTheme } from '../theme/ThemeProvider';
 import { Button, Divider, Ground, Pill, SectionLabel, Soft, Txt } from '../ui/kit';
 import { Icon } from '../ui/icons';
+import { APP } from '../brand';
 
 /**
  * Scale test screen. It finds the scale, connects, logs every packet and runs the two
@@ -130,7 +131,7 @@ export default function Lab() {
       .map((a) => `${a.id} | ${a.name ?? ''} | rssi ${a.rssi} | services ${a.serviceUUIDs.join(',')} | mfr ${a.manufacturerHex ?? ''}`)
       .join('\n');
     const text = [
-      `Orbit scale test log, ${new Date().toISOString()}, Android ${Platform.Version}`,
+      `${APP} scale test log, ${new Date().toISOString()}, Android ${Platform.Version}`,
       '',
       '== Devices seen',
       devices,
@@ -144,7 +145,7 @@ export default function Lab() {
       '== Background captures',
       ScaleCapture?.readCaptures() ?? '',
     ].join('\n');
-    const f = new File(Paths.cache, 'orbit-scale-test.txt');
+    const f = new File(Paths.cache, 'scale-test.txt');
     if (f.exists) f.delete();
     f.create();
     f.write(text);
@@ -157,7 +158,7 @@ export default function Lab() {
     <Ground scroll>
       <Txt v="headline">Scale test</Txt>
       <Txt c="ink2" style={{ marginTop: 8 }}>
-        This screen finds your scale, records what it sends and checks whether readings can be caught with Orbit closed.
+        This screen finds your scale, records what it sends and checks whether readings can be caught with {APP} closed.
       </Txt>
 
       <SectionLabel>1. Allow Bluetooth</SectionLabel>
@@ -213,7 +214,7 @@ export default function Lab() {
           <Button kind="soft" label="Battery: Never sleeping apps" onPress={() => ScaleCapture!.openNeverSleepingApps()} />
           <Button kind="soft" label="Battery: no optimisation" onPress={() => ScaleCapture!.requestIgnoreBatteryOptimizations()} />
           <Txt v="caption" c="muted">
-            Then close Orbit, lock the phone and step on the scale. Open Orbit again and tap Show background results.
+            Then close {APP}, lock the phone and step on the scale. Open {APP} again and tap Show background results.
           </Txt>
           <Button kind="soft" label="Show background results" onPress={refreshBg} />
           {bg.captures.map((c) => (

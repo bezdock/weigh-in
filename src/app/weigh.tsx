@@ -18,6 +18,7 @@ import { font } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { BottomActions } from '../components/parts';
 import { Button, Ground, Soft, Txt } from '../ui/kit';
+import { APP } from '../brand';
 
 type Phase = 'btoff' | 'searching' | 'reading' | 'done' | 'error';
 
@@ -119,7 +120,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
         title="Weigh in"
         icon="bt"
         heading="Bluetooth is off"
-        sub="Orbit listens to your scale over Bluetooth. Turn it on to weigh in."
+        sub={`${APP} listens to your scale over Bluetooth. Turn it on to weigh in.`}
         primary={{
           label: 'Turn on Bluetooth',
           onPress: async () => {
@@ -141,7 +142,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
         title="Weigh in"
         icon="alert"
         heading="Couldn’t find your scale"
-        sub="Orbit looked for 30 seconds and heard nothing."
+        sub={`${APP} looked for 30 seconds and heard nothing.`}
         tips={['Step on the scale to wake it, then tap Try again.', "Close the scale maker’s own app, it can hold on to the scale.", "Check the scale’s batteries if its screen stays dark."]}
         primary={{ label: 'Try again', onPress: () => router.replace('/weigh') }}
         secondary={{ label: 'Pair a different scale', onPress: () => router.push('/onboarding/pair') }}

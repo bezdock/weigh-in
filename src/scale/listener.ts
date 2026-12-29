@@ -12,7 +12,7 @@ import { driverFor, drivers } from './registry';
 import type { DriverSession, ScaleDriver } from './types';
 
 /**
- * While Orbit is open: scan for the paired scale, connect when it wakes, show the live weight on Home
+ * While Thulas is open: scan for the paired scale, connect when it wakes, show the live weight on Home
  * and save the reading when it finishes. Also pulls in readings the native worker caught while closed.
  */
 let started = false;

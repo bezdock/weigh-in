@@ -54,7 +54,8 @@ class CaptureWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ct
     }
     val n = NotificationCompat.Builder(applicationContext, CHANNEL)
       .setContentTitle("Reading your scale")
-      .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+      .setSmallIcon(R.drawable.ic_stat_reading)
+      .setColor(0xFFD3420A.toInt())
       .setOngoing(true)
       .build()
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

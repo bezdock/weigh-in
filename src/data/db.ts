@@ -10,7 +10,7 @@ function open(): Promise<DB | null> {
   if (Platform.OS === 'web') return (db = Promise.resolve(null));
   db = (async () => {
     const { openDatabaseAsync } = await import('expo-sqlite');
-    const d = await openDatabaseAsync('orbit.db');
+    const d = await openDatabaseAsync('thulas.db');
     await d.execAsync(`
       PRAGMA journal_mode = WAL;
       CREATE TABLE IF NOT EXISTS readings (

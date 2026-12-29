@@ -11,6 +11,7 @@ import { removeAllOwnRecords } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
 import { font } from '../theme/tokens';
 import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
+import { APP, INSTALLED } from '../brand';
 
 /** The demo panel: pretend weigh-ins, sample data and the designed scenario screens. Demo app only. */
 export default function DemoPanel() {
@@ -48,7 +49,7 @@ export default function DemoPanel() {
         <Soft style={{ marginTop: 12, padding: 16, backgroundColor: t.acsoft }}>
           <Txt style={{ fontFamily: font.bodySemi }}>This is the demo app</Txt>
           <Txt v="label" c="ink2" style={{ marginTop: 4, lineHeight: 19, fontFamily: font.body }}>
-            There’s no real scale here. Weigh-ins come from a pretend scale that sends the same signals your scale does. They stay in Orbit unless you turn on Health Connect below.
+            There’s no real scale here. Weigh-ins come from a pretend scale that sends the same signals your scale does. They stay in {APP} unless you turn on Health Connect below.
           </Txt>
         </Soft>
 
@@ -59,7 +60,7 @@ export default function DemoPanel() {
         <Soft style={{ paddingHorizontal: 16 }}>
           {row('Step on with socks on', 'Weight only, no body composition', () => { home(); setTimeout(() => stepOn({ bodyComposition: false }), 400); }, true)}
           {row('Weigh in manually', 'The Weigh in screen, with the pretend scale answering', () => go('/weigh'))}
-          {row('Add readings while Orbit was closed', 'Two readings, last night and this morning', () => { addWhileClosed(); home(); })}
+          {row(`Add readings while ${APP} was closed`, 'Two readings, last night and this morning', () => { addWhileClosed(); home(); })}
         </Soft>
 
         <SectionLabel>Your data</SectionLabel>
@@ -91,7 +92,7 @@ export default function DemoPanel() {
               setBusy(true);
               const ok = await setDemoHealth(v);
               setBusy(false);
-              setNote(v ? (ok ? 'Demo readings are going to Health Connect.' : 'Health Connect didn’t allow it, so nothing was sent.') : 'New demo readings stay in Orbit.');
+              setNote(v ? (ok ? 'Demo readings are going to Health Connect.' : 'Health Connect didn’t allow it, so nothing was sent.') : `New demo readings stay in ${APP}.`);
             },
             true,
           )}
@@ -114,7 +115,7 @@ export default function DemoPanel() {
           </Txt>
         )}
         <Txt v="caption" c="muted" style={{ marginTop: 20, textAlign: 'center' }}>
-          Orbit Demo. Real Bluetooth and closed-app capture need the scale test app.
+          {INSTALLED}. Real Bluetooth and closed-app capture need the scale test app.
         </Txt>
       </ScrollView>
     </Ground>

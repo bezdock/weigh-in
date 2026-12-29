@@ -2,7 +2,7 @@ import { fullUuid, toHex, u16le, xorSum } from '../hex.ts';
 import type { Advertisement, DriverEvent, DriverSession, Reading, ScaleDriver } from '../types.ts';
 
 /**
- * Driver for the supported scale, written for Orbit from the packet layout below.
+ * Driver for the supported scale, written for Thulas from the packet layout below.
  * Layout, as observed for this scale family (and to be confirmed on the real scale in the test build):
  *  - service 0xFFF0, notifications on 0xFFF4; switching notifications on starts the stream
  *  - 0xCF, 11 bytes: weight u16 LE at [3..4] in 1/100 kg, status at [9]

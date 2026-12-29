@@ -10,7 +10,7 @@ test('weight only when there is no body composition', () => {
   assert.equal(rs.length, 1);
   assert.equal(rs[0].recordType, 'Weight');
   assert.equal(rs[0].time, '2026-12-28T02:12:00.000Z');
-  assert.equal(rs[0].metadata.clientRecordId, 'orbit-a1-weight');
+  assert.equal(rs[0].metadata.clientRecordId, 'thulas-a1-weight');
 });
 
 test('full reading gives five records with stable ids and water as mass', () => {

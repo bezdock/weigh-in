@@ -14,6 +14,7 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { font } from '../../theme/tokens';
 import { Icon } from '../../ui/icons';
 import { Ground, Soft, Txt } from '../../ui/kit';
+import { APP } from '../../brand';
 
 type Found = { id: string; recognised: boolean };
 
@@ -115,7 +116,7 @@ export default function Pair() {
           <Icon name="scale" color={t.acink} size={28} stroke={2} />
         </View>
       </View>
-      <Headline top={0} title="Step on your scale" sub="That wakes it up so Orbit can find it." />
+      <Headline top={0} title="Step on your scale" sub={`That wakes it up so ${APP} can find it.`} />
       <Soft style={{ marginTop: 18, paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
           <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: found?.recognised ? t.acsoft : t.seg, alignItems: 'center', justifyContent: 'center' }}>
@@ -141,7 +142,7 @@ export default function Pair() {
         </View>
       </Soft>
       <Txt v="label" c="muted" style={{ marginTop: 14, lineHeight: 19, fontFamily: font.body }}>
-        Close the scale maker’s own app while pairing, so the scale talks to Orbit.{' '}
+        Close the scale maker’s own app while pairing, so the scale talks to {APP}.{' '}
         <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }} onPress={() => router.push('/onboarding/unsupported')}>
           Not finding it?
         </Txt>
