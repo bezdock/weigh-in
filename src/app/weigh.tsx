@@ -151,7 +151,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
 
   if (phase === 'searching')
     return (
-      <Shell title="Weigh in manually" status="Searching">
+      <Shell title="Weigh in" status="Searching">
         <Dial top={30}>
           <Animated.View style={[{ position: 'absolute', width: 300, height: 300 }, spinStyle]}>
             <Svg width={300} height={300} viewBox="0 0 300 300">
@@ -182,7 +182,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
     const locked = live.progress >= 0.5;
     const pct = Math.round(live.progress * 100);
     return (
-      <Shell title="Weigh in manually" status="Scale connected">
+      <Shell title="Weigh in" status="Scale connected">
         <Dial fraction={live.progress} top={30}>
           <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }} accessibilityLiveRegion="polite">
             <Txt v="display">

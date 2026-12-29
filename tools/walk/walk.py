@@ -111,12 +111,12 @@ def to_top():
     time.sleep(0.8)
 
 
-def scroll_tap(label, exact=True):
+def scroll_tap(label, exact=True, last=False):
     for _ in range(8):
-        if find(label, exact):
-            return tap(label, 5, exact)
+        if find(label, exact, last):
+            return tap(label, 5, exact, last)
         swipe_up(0.3)
-    tap(label, 3, exact)
+    tap(label, 3, exact, last)
 
 
 def fail(msg):
@@ -335,7 +335,8 @@ screen('pair-found')
 tap('Pair')
 wait_for('Done')
 screen('auto-add')
-scroll_tap('Done')
+# The screen title also reads Done; the button is the last match.
+scroll_tap('Done', last=True)
 wait_for('Readings add themselves')
 screen('first-run')
 tap('Demo app. Open the demo panel')
@@ -418,7 +419,8 @@ time.sleep(3.2)
 shot('weigh-reading')
 wait_for('Reading saved', 20)
 screen('weigh-done')
-scroll_tap('Done')
+# The screen title also reads Done; the button is the last match.
+scroll_tap('Done', last=True)
 tap('Home')
 tap('Settings')
 screen('settings')
