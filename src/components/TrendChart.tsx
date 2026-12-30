@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, type } from '../theme/tokens';
 import { Txt } from '../ui/kit';
 import { smooth } from '../features/trend';
 
@@ -43,14 +43,14 @@ export function TrendChart({ points, trend, width, height, goal, goalLabel, axis
         <Circle cx={X(end.t)} cy={Y(tr[tr.length - 1])} r={4.5} fill={t.accent} />
       </Svg>
       {goal !== undefined && goalLabel ? (
-        <Txt v="caption" c="ok" maxScale={1.2} style={{ position: 'absolute', right: 0, top: goalAbove ? gy - 18 : gy + 4, fontFamily: font.bodySemi, fontSize: 11 }}>
+        <Txt v="caption" c="ok" maxScale={1.2} style={{ ...type.micro, position: 'absolute', right: 0, top: goalAbove ? gy - 18 : gy + 4, fontFamily: font.bodySemi }}>
           {goalLabel}
         </Txt>
       ) : null}
       {axis ? (
         <>
-          <Txt v="caption" c="muted" maxScale={1.2} style={{ position: 'absolute', left: 0, top: 0, fontSize: 11 }}>{hi.toFixed(1)}</Txt>
-          <Txt v="caption" c="muted" maxScale={1.2} style={{ position: 'absolute', left: 0, bottom: 0, fontSize: 11 }}>{lo.toFixed(1)}</Txt>
+          <Txt v="caption" c="muted" maxScale={1.2} style={{ ...type.micro, position: 'absolute', left: 0, top: 0 }}>{hi.toFixed(1)}</Txt>
+          <Txt v="caption" c="muted" maxScale={1.2} style={{ ...type.micro, position: 'absolute', left: 0, bottom: 0 }}>{lo.toFixed(1)}</Txt>
         </>
       ) : null}
     </View>

@@ -1,0 +1,34 @@
+{
+  "name": "segmented",
+  "description": "Two to four choices in one pill",
+  "anatomy": [
+    "root",
+    "option"
+  ],
+  "states": [
+    "default",
+    "selected",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "root.bg": "{color.seg}",
+    "root.radius": "{radius.control}",
+    "option.height": "{size.touch}",
+    "option.type": "{type.label}",
+    "option.bg@selected": "{color.accent}",
+    "option.color@selected": "{color.on-accent}"
+  },
+  "a11y": {
+    "role": "tablist",
+    "minTarget": 48,
+    "focusRing": "{color.focus}"
+  },
+  "impl": "src/components/parts.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

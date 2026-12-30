@@ -9,7 +9,7 @@ import { stepOn } from '../demo/simScale';
 import { useDemo } from '../demo/state';
 import { removeAllOwnRecords } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, size, space } from '../theme/tokens';
 import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP, INSTALLED } from '../brand';
 
@@ -20,22 +20,22 @@ export default function DemoPanel() {
   const d = useDemo();
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const space = useScreenSpace();
+  const screen = useScreenSpace();
   if (!DEMO_APP) return <Redirect href="/" />;
 
   const home = () => router.dismissTo('/');
   const go = (href: Href) => router.push(href);
   const row = (title: string, sub: string, onPress: () => void, first = false, tone: 'ink' | 'danger' = 'ink') => (
-    <Pressable key={title} accessibilityRole="button" onPress={onPress} style={{ paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
+    <Pressable key={title} accessibilityRole="button" onPress={onPress} style={{ paddingVertical: space[3], borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
       <Txt c={tone} style={{ fontFamily: font.bodySemi }}>{title}</Txt>
-      <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>{sub}</Txt>
+      <Txt v="label" c="muted" style={{ marginTop: space.half, fontFamily: font.body }}>{sub}</Txt>
     </Pressable>
   );
   const toggle = (title: string, sub: string, on: boolean, onChange: (v: boolean) => void, first = false) => (
-    <Pressable key={title} accessibilityRole="switch" accessibilityState={{ checked: on }} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
+    <Pressable key={title} accessibilityRole="switch" accessibilityState={{ checked: on }} onPress={() => onChange(!on)} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
       <View style={{ flex: 1 }}>
         <Txt style={{ fontFamily: font.bodySemi }}>{title}</Txt>
-        <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>{sub}</Txt>
+        <Txt v="label" c="muted" style={{ marginTop: space.half, fontFamily: font.body }}>{sub}</Txt>
       </View>
       <Toggle on={on} onChange={onChange} />
     </Pressable>
@@ -44,34 +44,34 @@ export default function DemoPanel() {
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.insets.bottom + 48 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: screen.top, paddingHorizontal: space.screen, paddingBottom: screen.insets.bottom + space[12] }}>
         <TopBar title="Demo" />
-        <Soft style={{ marginTop: 12, padding: 16, backgroundColor: t.acsoft }}>
+        <Soft style={{ marginTop: space[3], padding: space[4], backgroundColor: t.accentSoft }}>
           <Txt style={{ fontFamily: font.bodySemi }}>This is the demo app</Txt>
-          <Txt v="label" c="ink2" style={{ marginTop: 4, lineHeight: 19, fontFamily: font.body }}>
+          <Txt v="label" c="ink2" style={{ marginTop: space[1], fontFamily: font.body }}>
             There’s no real scale here. Weigh-ins come from a pretend scale that sends the same signals your scale does. They stay in {APP} unless you turn on Health Connect below.
           </Txt>
         </Soft>
 
-        <Button label="Step on scale" style={{ marginTop: 16 }} disabled={!!s.live} onPress={() => { home(); setTimeout(() => stepOn(), 400); }} />
-        <Txt v="caption" c="muted" style={{ marginTop: 6, textAlign: 'center' }}>Weight counts up, settles, reads body composition and saves by itself on Home</Txt>
+        <Button label="Step on scale" style={{ marginTop: space[4] }} disabled={!!s.live} onPress={() => { home(); setTimeout(() => stepOn(), 400); }} />
+        <Txt v="caption" c="muted" style={{ marginTop: space[2], textAlign: 'center' }}>Weight counts up, settles, reads body composition and saves by itself on Home</Txt>
 
         <SectionLabel>Weigh-ins</SectionLabel>
-        <Soft style={{ paddingHorizontal: 16 }}>
+        <Soft style={{ paddingHorizontal: space[4] }}>
           {row('Step on with socks on', 'Weight only, no body composition', () => { home(); setTimeout(() => stepOn({ bodyComposition: false }), 400); }, true)}
           {row('Weigh in manually', 'The Weigh in screen, with the pretend scale answering', () => go('/weigh'))}
           {row(`Add readings while ${APP} was closed`, 'Two readings, last night and this morning', () => { addWhileClosed(); home(); })}
         </Soft>
 
         <SectionLabel>Your data</SectionLabel>
-        <Soft style={{ paddingHorizontal: 16 }}>
+        <Soft style={{ paddingHorizontal: space[4] }}>
           {row('Fill 30 days of history', 'Sample readings up to yesterday, for Trends and History', () => { seedHistory(); home(); }, true)}
           {row('Clear all readings', `Removes the ${s.readings.length} demo readings`, () => { clearReadings(); home(); })}
           {row('Start over from the welcome screen', 'Clears everything and runs onboarding again', startOver)}
         </Soft>
 
         <SectionLabel>Screens to try</SectionLabel>
-        <Soft style={{ paddingHorizontal: 16 }}>
+        <Soft style={{ paddingHorizontal: space[4] }}>
           {toggle('Bluetooth is off', 'Weigh in shows the Bluetooth off screen', d.bluetoothOff, (v) => d.set({ bluetoothOff: v }), true)}
           {toggle('Scale can’t be found', 'Weigh in gives up after a few seconds; pairing finds a scale it doesn’t know', d.scaleMissing, (v) => d.set({ scaleMissing: v }))}
           {row('Health Connect sync paused', 'Home shows the sync warning', () => { useOrbit.setState({ syncPaused: true }); home(); })}
@@ -83,7 +83,7 @@ export default function DemoPanel() {
         </Soft>
 
         <SectionLabel>Health Connect</SectionLabel>
-        <Soft style={{ paddingHorizontal: 16 }}>
+        <Soft style={{ paddingHorizontal: space[4] }}>
           {toggle(
             'Send demo readings to Health Connect',
             'Off by default. Turning it on asks Health Connect, then sends the demo readings',
@@ -110,11 +110,11 @@ export default function DemoPanel() {
           )}
         </Soft>
         {note && (
-          <Txt v="label" c="actext" style={{ marginTop: 12, textAlign: 'center', fontFamily: font.bodySemi }}>
+          <Txt v="label" c="accentText" style={{ marginTop: space[3], textAlign: 'center', fontFamily: font.bodySemi }}>
             {note}
           </Txt>
         )}
-        <Txt v="caption" c="muted" style={{ marginTop: 20, textAlign: 'center' }}>
+        <Txt v="caption" c="muted" style={{ marginTop: space[5], textAlign: 'center' }}>
           {INSTALLED}. Real Bluetooth and closed-app capture need the scale test app.
         </Txt>
       </ScrollView>

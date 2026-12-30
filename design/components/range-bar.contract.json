@@ -1,0 +1,25 @@
+{
+  "name": "range-bar",
+  "description": "Healthy range bar with a marker for today",
+  "anatomy": [
+    "root",
+    "band",
+    "marker"
+  ],
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "root.bg": "{color.track}",
+    "band.bg": "{color.ok}",
+    "marker.bg": "{color.ink}",
+    "root.radius": "{radius.bar}"
+  },
+  "impl": "src/app/metrics.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

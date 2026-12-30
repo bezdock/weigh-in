@@ -1,0 +1,115 @@
+{
+  "motion": {
+    "duration": {
+      "120": {
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        }
+      },
+      "200": {
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        }
+      },
+      "320": {
+        "$value": {
+          "value": 320,
+          "unit": "ms"
+        }
+      },
+      "600": {
+        "$value": {
+          "value": 600,
+          "unit": "ms"
+        }
+      },
+      "1600": {
+        "$value": {
+          "value": 1600,
+          "unit": "ms"
+        }
+      },
+      "2400": {
+        "$value": {
+          "value": 2400,
+          "unit": "ms"
+        }
+      },
+      "8000": {
+        "$value": {
+          "value": 8000,
+          "unit": "ms"
+        }
+      },
+      "$type": "duration",
+      "micro": {
+        "$value": "{motion.duration.120}",
+        "$description": "Press feedback"
+      },
+      "short": {
+        "$value": "{motion.duration.200}",
+        "$description": "Fades, chip changes"
+      },
+      "medium": {
+        "$value": "{motion.duration.320}",
+        "$description": "Sheets, cards, toasts"
+      },
+      "long": {
+        "$value": "{motion.duration.600}",
+        "$description": "The ring filling"
+      },
+      "loop": {
+        "$value": "{motion.duration.1600}",
+        "$description": "Searching pulse"
+      },
+      "undo-hold": {
+        "$value": "{motion.duration.8000}",
+        "$description": "How long Undo stays after a delete"
+      },
+      "scan": {
+        "$value": "{motion.duration.2400}",
+        "$description": "One turn of the pairing radar"
+      }
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ]
+      },
+      "emphasised": {
+        "$value": [
+          0.3,
+          0,
+          0,
+          1
+        ],
+        "$description": "Sheets and the ring"
+      },
+      "sheet": {
+        "$value": "{motion.ease.emphasised}",
+        "$description": "Sheets opening"
+      },
+      "ring": {
+        "$value": "{motion.ease.emphasised}",
+        "$description": "The ring filling"
+      },
+      "press": {
+        "$value": "{motion.ease.standard}",
+        "$description": "Press feedback and fades"
+      }
+    }
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

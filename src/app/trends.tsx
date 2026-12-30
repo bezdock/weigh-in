@@ -8,7 +8,7 @@ import { shortDate, signed } from '../features/format';
 import { smooth } from '../features/trend';
 import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, radius, size, space, type } from '../theme/tokens';
 import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
 
 const DAY = 86_400_000;
@@ -28,7 +28,7 @@ export default function Trends() {
   const [range, setRange] = useState(0);
   const [measure, setMeasure] = useState(0);
   const { unit, mass, w } = useUnits();
-  const space = useScreenSpace();
+  const screen = useScreenSpace();
   const { width } = useWindowDimensions();
   const m = MEASURES[measure];
   const u = m.mass ? unit : (m.unit ?? '');
@@ -49,46 +49,46 @@ export default function Trends() {
   const startedLate = firstInRange && rs.length && rs[0].measuredAt > since && days !== 0;
 
   const chip = (label: string, on: boolean, onPress: () => void) => (
-    <Pressable key={label} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={onPress} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 20, justifyContent: 'center', backgroundColor: on ? t.acsoft : t.seg }}>
-      <Txt v="label" c={on ? 'actext' : 'ink2'} style={{ fontFamily: font.bodySemi, fontSize: 14 }}>{label}</Txt>
+    <Pressable key={label} accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={onPress} style={{ minHeight: size.tile, paddingHorizontal: space[4], borderRadius: radius.full, justifyContent: 'center', backgroundColor: on ? t.accentSoft : t.seg }}>
+      <Txt v="label" c={on ? 'accentText' : 'ink2'} style={{ ...type.body, fontFamily: font.bodySemi }}>{label}</Txt>
     </Pressable>
   );
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.tabs }} showsVerticalScrollIndicator={false}>
-        <Txt v="headline" style={{ fontSize: 24, lineHeight: 30, marginTop: 8 }}>Trends</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>{MEASURES.map((mm, i) => chip(mm.label, i === measure, () => setMeasure(i)))}</View>
-        <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, backgroundColor: t.seg, marginTop: 12 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: screen.top, paddingHorizontal: space.screen, paddingBottom: screen.tabs }} showsVerticalScrollIndicator={false}>
+        <Txt v="headline" style={{ ...type.metric, marginTop: space[2] }}>Trends</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2], marginTop: space[4] }}>{MEASURES.map((mm, i) => chip(mm.label, i === measure, () => setMeasure(i)))}</View>
+        <View style={{ flexDirection: 'row', gap: space[1], padding: space[1], borderRadius: radius.card, backgroundColor: t.seg, marginTop: space[3] }}>
           {RANGES.map((r, i) => (
-            <Pressable key={r.label} accessibilityRole="radio" accessibilityState={{ selected: i === range }} onPress={() => setRange(i)} style={{ flex: 1, minHeight: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: i === range ? t.surf : 'transparent' }}>
-              <Txt v="label" c={i === range ? 'ink' : 'muted'} style={{ fontFamily: i === range ? font.bodySemi : font.bodyMedium, fontSize: 14 }}>{r.label}</Txt>
+            <Pressable key={r.label} accessibilityRole="radio" accessibilityState={{ selected: i === range }} onPress={() => setRange(i)} style={{ flex: 1, minHeight: size.tile, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: i === range ? t.surf : 'transparent' }}>
+              <Txt v="label" c={i === range ? 'ink' : 'muted'} style={{ ...type.body, fontFamily: i === range ? font.bodySemi : font.bodyMedium }}>{r.label}</Txt>
             </Pressable>
           ))}
         </View>
         {pts.length > 1 ? (
           <>
-            <View style={{ marginTop: 16 }} accessible accessibilityLabel={`${m.label}${change !== undefined ? ` changed by ${signed(change)} ${u}` : ''}`}>
+            <View style={{ marginTop: space[4] }} accessible accessibilityLabel={`${m.label}${change !== undefined ? ` changed by ${signed(change)} ${u}` : ''}`}>
               <TrendChart points={pts} trend={trIn} width={Math.max(240, (width || 390) - 40)} height={200} goal={goal} goalLabel={goal !== undefined ? `Goal ${w(goalKg!)}` : undefined} axis />
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: space[1] }}>
               <Txt v="caption" c="muted">{shortDate(pts[0].t)}</Txt>
               <Txt v="caption" c="muted">{shortDate(pts[pts.length - 1].t)}</Txt>
             </View>
           </>
         ) : (
-          <Soft style={{ marginTop: 16, padding: 16 }}>
-            <Txt c="ink2" style={{ fontSize: 14 }}>Not enough {m.label.toLowerCase()} readings in this range yet.</Txt>
+          <Soft style={{ marginTop: space[4], padding: space[4] }}>
+            <Txt c="ink2" style={{ ...type.body }}>Not enough {m.label.toLowerCase()} readings in this range yet.</Txt>
           </Soft>
         )}
         {now !== undefined && (
-          <Soft style={{ marginTop: 14, paddingHorizontal: 16, paddingVertical: 8 }}>
+          <Soft style={{ marginTop: space[4], paddingHorizontal: space[4], paddingVertical: space[2] }}>
             <Stat label="Trend now" value={fmt(now)} unit={u} />
             {change !== undefined && <Stat label={startedLate ? `Change since ${shortDate(firstInRange.t)}` : `Change over ${RANGES[range].label === 'All' ? 'all readings' : RANGES[range].label === '1M' ? 'the month' : RANGES[range].label === '3M' ? '3 months' : 'the year'}`} value={signed(change)} unit={u} />}
             {goal !== undefined && <Stat label="To your goal" value={fmt(Math.abs(now - goal))} unit={u} />}
           </Soft>
         )}
-        <Txt v="caption" c="muted" style={{ marginTop: 12, lineHeight: 17 }}>
+        <Txt v="caption" c="muted" style={{ marginTop: space[3] }}>
           The orange line smooths out daily ups and downs from water and food, so a heavy Monday does not hide a good month.
         </Txt>
       </ScrollView>
@@ -99,9 +99,9 @@ export default function Trends() {
 
 function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, minHeight: 36, paddingVertical: 6 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space[3], minHeight: size.tile, paddingVertical: space[2] }}>
       <Txt v="label" c="muted" style={{ flex: 1, fontFamily: font.body }}>{label}</Txt>
-      <Txt v="title" style={{ fontSize: 17 }}>
+      <Txt v="title" style={{ ...type.subtitle }}>
         {value}
         {unit ? <Txt v="caption" c="muted"> {unit}</Txt> : null}
       </Txt>

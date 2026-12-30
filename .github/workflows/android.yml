@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Design system (DesignHub design/ is valid, the app's tokens match it, no hand-typed values)
+        run: npm run design:check
       - name: Render every screen (both themes) for review
         run: npm run screens
       - uses: actions/upload-artifact@v4
@@ -110,6 +112,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Pillow, for the walk's check of text crowding drawn shapes
+        run: python3 -m pip install --quiet --user pillow
       - name: Install and walk every screen on an Android 15 emulator (${{ matrix.name }})
         uses: reactivecircus/android-emulator-runner@v2
         with:

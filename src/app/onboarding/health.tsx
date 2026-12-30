@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { BottomActions, Headline, IconTile, Steps, TopBar } from '../../components/parts';
-import { font } from '../../theme/tokens';
+import { font, size, space, type } from '../../theme/tokens';
 import { connectHealth } from '../../health/sync';
 import { DEMO_APP } from '../../demo/flag';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -18,17 +18,17 @@ export default function Health() {
     <Ground>
       <TopBar />
       <Steps n={2} />
-      <View style={{ marginTop: 20 }}>
+      <View style={{ marginTop: space[5] }}>
         <IconTile icon="heart" />
       </View>
       <Headline top={16} title="Share readings with Health Connect" sub="Android's health store. Other health apps you connect to it can see your readings there." />
-      <Soft style={{ marginTop: 16, padding: 16 }}>
+      <Soft style={{ marginTop: space[4], padding: space[4] }}>
         <Txt style={{ fontFamily: font.bodySemi }}>What {APP} shares</Txt>
-        <Txt c="ink2" style={{ marginTop: 4, fontSize: 14, lineHeight: 21 }}>{TYPES}</Txt>
-        <Txt v="label" c="muted" style={{ marginTop: 8, lineHeight: 19 }}>Health Connect asks next. You can untick any of these there, now or later.</Txt>
+        <Txt c="ink2" style={{ ...type.body, marginTop: space[1] }}>{TYPES}</Txt>
+        <Txt v="label" c="muted" style={{ marginTop: space[2] }}>Health Connect asks next. You can untick any of these there, now or later.</Txt>
       </Soft>
       {DEMO_APP && (
-        <Txt v="label" c="actext" style={{ marginTop: 14, lineHeight: 19 }}>
+        <Txt v="label" c="accentText" style={{ marginTop: space[4] }}>
           Demo: allowing this only shows the Health Connect step. Pretend readings stay in {APP} until you turn on Health Connect in the demo panel.
         </Txt>
       )}

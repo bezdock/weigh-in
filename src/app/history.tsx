@@ -8,7 +8,7 @@ import type { StoredReading } from '../data/types';
 import { time } from '../features/format';
 import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP } from '../brand';
@@ -27,7 +27,7 @@ export default function History() {
   const rs = useOrbit((s) => s.readings);
   const remove = useOrbit((s) => s.removeReading);
   const { unit, mass, w } = useUnits();
-  const space = useScreenSpace();
+  const screen = useScreenSpace();
   const [picked, setPicked] = useState<StoredReading | null>(null);
   const [pending, setPending] = useState<StoredReading | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -72,21 +72,21 @@ export default function History() {
 
   return (
     <Ground pad={false}>
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.tabs + (pending ? 64 : 0) }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, marginTop: 8, gap: 12 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: screen.top, paddingHorizontal: space.screen, paddingBottom: screen.tabs + (pending ? size[16] : 0) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch, marginTop: space[2], gap: space[3] }}>
           <View style={{ flex: 1 }}>
-            <Txt v="headline" style={{ fontSize: 24, lineHeight: 30 }}>History</Txt>
+            <Txt v="headline" style={{ ...type.metric }}>History</Txt>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{shown.length} readings</Txt>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Add a reading" onPress={() => router.push('/weigh')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 14, borderRadius: 24, backgroundColor: t.seg, opacity: pressed ? 0.7 : 1 })}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Add a reading" onPress={() => router.push('/weigh')} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: size.touch, paddingHorizontal: space[4], borderRadius: radius.full, backgroundColor: t.seg, opacity: pressed ? 0.7 : 1 })}>
             <Icon name="plus" color={t.ink} size={18} stroke={2.2} />
-            <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Add</Txt>
+            <Txt v="label" style={{ ...type.body, fontFamily: font.bodySemi }}>Add</Txt>
           </Pressable>
         </View>
         {groups.filter(([, g]) => g.length).map(([label, g]) => (
           <View key={label}>
             <SectionLabel>{label}</SectionLabel>
-            <Soft style={{ paddingHorizontal: 16 }}>
+            <Soft style={{ paddingHorizontal: space[4] }}>
               {g.map((r, i) => {
                 return (
                   <Pressable
@@ -95,12 +95,12 @@ export default function History() {
                     accessibilityLabel={`${dayLabel(r.measuredAt)}, ${time(r.measuredAt)}, ${w(r.weightKg)} ${unit}`}
                     accessibilityHint="Opens the reading, where you can delete it"
                     onPress={() => setPicked(r)}
-                    style={({ pressed }) => ({ minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.track, opacity: pressed ? 0.6 : 1 })}
+                    style={({ pressed }) => ({ minHeight: size.row, flexDirection: 'row', alignItems: 'center', gap: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: t.track, opacity: pressed ? 0.6 : 1 })}
                   >
                     <Txt numberOfLines={1} style={{ flex: 1 }}>
                       {dayLabel(r.measuredAt)}, {time(r.measuredAt)}
                     </Txt>
-                    <Txt v="title" style={{ fontSize: 17 }}>
+                    <Txt v="title" style={{ ...type.subtitle }}>
                       {w(r.weightKg)}
                       <Txt v="caption" c="muted"> {unit}</Txt>
                     </Txt>
@@ -110,7 +110,7 @@ export default function History() {
             </Soft>
           </View>
         ))}
-        <Txt v="label" c="muted" style={{ marginTop: 14, fontFamily: font.body }}>
+        <Txt v="label" c="muted" style={{ marginTop: space[4], fontFamily: font.body }}>
           Tap a reading to delete it. Add is for a reading the scale missed.
         </Txt>
       </ScrollView>
@@ -129,22 +129,22 @@ function ReadingSheet({ reading, onClose, onDelete }: { reading: StoredReading |
   const r = reading;
   return (
     <Modal visible={!!r} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} />
+      <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: t.scrim }} />
       {r && (
-        <View style={{ backgroundColor: t.navSolid, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10, paddingBottom: insets.bottom + 20 }}>
-          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: t.track, marginBottom: 16 }} />
+        <View style={{ backgroundColor: t.navSolid, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: space[6], paddingTop: space[3], paddingBottom: insets.bottom + space[5] }}>
+          <View style={{ alignSelf: 'center', width: size.tile, height: 4, borderRadius: radius.full, backgroundColor: t.track, marginBottom: space[4] }} />
           <Txt v="label" c="muted" style={{ fontFamily: font.body }}>
             {new Date(r.measuredAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, {time(r.measuredAt)}
           </Txt>
-          <Txt v="headline" style={{ marginTop: 4 }}>
+          <Txt v="headline" style={{ marginTop: space[1] }}>
             {w(r.weightKg)}
             <Txt v="title" c="muted"> {unit}</Txt>
           </Txt>
-          <Txt c="ink2" style={{ marginTop: 6, fontSize: 14 }}>
+          <Txt c="ink2" style={{ ...type.body, marginTop: space[2] }}>
             {[r.comp.fatPercent !== undefined && `Body fat ${r.comp.fatPercent.toFixed(1)} %`, r.comp.muscleKg !== undefined && `Muscle ${w(r.comp.muscleKg)} ${unit}`, r.source === 'background' && `Added while ${APP} was closed`].filter(Boolean).join(' · ') || 'Weight only'}
           </Txt>
-          <View style={{ gap: 8, marginTop: 20 }}>
-            <Button kind="danger" label="Delete reading" icon={<Icon name="trash" color={t.dangerink} size={18} stroke={2.2} />} onPress={() => onDelete(r)} />
+          <View style={{ gap: space[2], marginTop: space[5] }}>
+            <Button kind="danger" label="Delete reading" icon={<Icon name="trash" color={t.onDanger} size={18} stroke={2.2} />} onPress={() => onDelete(r)} />
             <Button kind="text" label="Cancel" onPress={onClose} />
           </View>
         </View>
@@ -159,10 +159,10 @@ function UndoBar({ text, onUndo }: { text: string; onUndo: () => void }) {
   const insets = useSafeAreaInsets();
   return (
     <View testID="overlay-undo" style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 + 72 + 12 }} accessibilityLiveRegion="polite">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingLeft: 16, paddingRight: 6, borderRadius: 26, backgroundColor: t.tipbg }}>
-        <Txt numberOfLines={1} style={{ flex: 1, color: t.tipink, fontSize: 14 }}>{text}</Txt>
-        <Pressable accessibilityRole="button" onPress={onUndo} style={{ height: 40, paddingHorizontal: 16, borderRadius: 20, justifyContent: 'center' }}>
-          <Txt style={{ color: t.tipink, fontFamily: font.bodySemi }}>Undo</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: size.row, paddingLeft: space[4], paddingRight: space[2], borderRadius: radius.full, backgroundColor: t.tipBg }}>
+        <Txt numberOfLines={1} style={{ ...type.body, flex: 1, color: t.tipInk }}>{text}</Txt>
+        <Pressable accessibilityRole="button" onPress={onUndo} style={{ height: size.tile, paddingHorizontal: space[4], borderRadius: radius.full, justifyContent: 'center' }}>
+          <Txt style={{ color: t.tipInk, fontFamily: font.bodySemi }}>Undo</Txt>
         </Pressable>
       </View>
     </View>

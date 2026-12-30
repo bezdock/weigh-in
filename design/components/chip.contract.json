@@ -1,0 +1,46 @@
+{
+  "name": "chip",
+  "description": "Small pill for status and trend, optionally tappable",
+  "anatomy": [
+    "root",
+    "lead?",
+    "label"
+  ],
+  "props": {
+    "tone": [
+      "neutral",
+      "accent",
+      "ok",
+      "flag"
+    ]
+  },
+  "states": [
+    "default",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "root.height": "{size.chip}",
+    "root.radius": "{radius.control}",
+    "root.padding-x": "{space.stack}",
+    "root.gap": "{space.inline}",
+    "neutral.root.bg": "{color.seg}",
+    "accent.root.bg": "{color.accent-soft}",
+    "accent.label.color": "{color.accent-text}",
+    "label.type": "{type.label}"
+  },
+  "rules": [
+    "One line; the label shortens rather than wrapping"
+  ],
+  "impl": "src/ui/kit.tsx",
+  "a11y": {
+    "focusRing": "{color.focus}"
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

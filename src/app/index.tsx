@@ -14,13 +14,12 @@ import { useUnits } from '../features/units';
 import { DEMO_APP } from '../demo/flag';
 import { useHealthOn } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP } from '../brand';
 
 const DAY = 86_400_000;
-const RING = 248;
 
 /**
  * Home answers two questions: what do I weigh, and am I on track. Everything else is one tap away.
@@ -30,7 +29,7 @@ const RING = 248;
 export default function Home() {
   const s = useOrbit();
   const { unit, w, mass } = useUnits();
-  const space = useScreenSpace();
+  const screen = useScreenSpace();
   const rs = s.readings;
   const cur = rs.at(-1);
 
@@ -61,20 +60,24 @@ export default function Home() {
   if (live) {
     centre = (
       <>
-        <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }}>Reading you now</Txt>
+        <Txt v="label" c="accentText" maxScale={1.15} style={{ fontFamily: font.bodySemi }}>Reading you now</Txt>
         <Weight value={w(live.weightKg)} unit={unit} />
-        <Txt c="ink2" style={{ marginTop: 6, fontSize: 14 }}>Stay barefoot and still</Txt>
       </>
     );
-    under = <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Body composition {Math.round(live.progress * 100)}%</Txt>;
+    under = (
+      <>
+        <Txt c="ink2" style={{ textAlign: 'center' }}>Stay barefoot and still</Txt>
+        <Txt v="label" c="muted" style={{ fontFamily: font.body, textAlign: 'center' }}>Body composition {Math.round(live.progress * 100)}%</Txt>
+      </>
+    );
   } else if (!cur) {
     centre = (
       <>
-        <Txt v="label" c="muted" style={{ fontFamily: font.body }}>No readings yet</Txt>
-        <Txt v="display" c="muted" maxScale={1.2} style={{ fontSize: 48, lineHeight: 56 }}>––</Txt>
-        <Txt c="ink2" style={{ fontSize: 14 }}>Step on your scale</Txt>
+        <Txt v="label" c="muted" maxScale={1.15} style={{ fontFamily: font.body }}>No readings yet</Txt>
+        <Txt v="numeral" c="muted" maxScale={1.15}>––</Txt>
       </>
     );
+    under = <Txt c="ink2" style={{ textAlign: 'center' }}>Step on your scale</Txt>;
   } else {
     const chipText = reached ? 'Goal reached' : trend ? `${signed(mass(trend.change))} ${unit} in ${spanLabel(trend.spanDays)}` : rs.length === 1 ? 'First reading' : null;
     centre = (
@@ -89,14 +92,14 @@ export default function Home() {
       const past = Math.abs(cur.weightKg - goal);
       under = (
         <>
-          <Txt style={{ fontFamily: font.bodySemi, fontSize: 14, textAlign: 'center' }}>{past < 0.05 ? `Right on your ${w(goal)} ${unit} goal` : `${w(past)} ${unit} past your ${w(goal)} ${unit} goal`}</Txt>
+          <Txt style={{ fontFamily: font.bodySemi, textAlign: 'center' }}>{past < 0.05 ? `Right on your ${w(goal)} ${unit} goal` : `${w(past)} ${unit} past your ${w(goal)} ${unit} goal`}</Txt>
           <Txt v="caption" c="muted" style={{ textAlign: 'center' }}>Tap to keep it or set a new one</Txt>
         </>
       );
     } else {
       under = (
         <>
-          <Txt style={{ fontFamily: font.bodySemi, fontSize: 15, textAlign: 'center' }}>{w(Math.abs(cur.weightKg - goal))} {unit} to go</Txt>
+          <Txt style={{ fontFamily: font.bodySemi, textAlign: 'center' }}>{w(Math.abs(cur.weightKg - goal))} {unit} to go</Txt>
           <Txt v="caption" c="muted" style={{ textAlign: 'center' }}>Goal {w(goal)} {unit} · tap to change</Txt>
         </>
       );
@@ -108,11 +111,11 @@ export default function Home() {
   return (
     <Ground pad={false}>
       {s.justAdded && cur && <AddedToast weight={w(cur.weightKg)} />}
-      <ScrollView contentContainerStyle={{ paddingTop: space.top, paddingHorizontal: 20, paddingBottom: space.tabs }} showsVerticalScrollIndicator={false}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: screen.top, paddingHorizontal: space.screen, paddingBottom: screen.tabs }} showsVerticalScrollIndicator={false}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch }}>
           <View style={{ flex: 1 }}>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{longDate(Date.now())}</Txt>
-            <Txt v="title" style={{ marginTop: 2 }}>{cur ? `${dayLabel(cur.measuredAt)}, ${time(cur.measuredAt)}` : 'Welcome'}</Txt>
+            <Txt v="title" style={{ marginTop: space.half }}>{cur ? `${dayLabel(cur.measuredAt)}, ${time(cur.measuredAt)}` : 'Welcome'}</Txt>
           </View>
           <RoundButton icon="settings" label="Settings" href="/settings" />
         </View>
@@ -123,11 +126,10 @@ export default function Home() {
           accessibilityLiveRegion="polite"
           disabled={!ringLabel}
           onPress={() => router.push('/goal')}
-          style={{ alignSelf: 'center', marginTop: 8 }}
+          style={{ alignSelf: 'stretch', marginTop: space.stack }}
         >
-          <Dial fraction={live ? live.progress : fraction} dot={!live && fraction !== undefined} size={RING} top={0}>
-            <View style={{ position: 'absolute', left: 30, right: 30, top: 20, height: RING * 0.72, alignItems: 'center', justifyContent: 'center', gap: 6 }}>{centre}</View>
-            <View style={{ position: 'absolute', left: 0, right: 0, top: RING * 0.8, alignItems: 'center', gap: 2 }}>{under}</View>
+          <Dial fraction={live ? live.progress : fraction} dot={!live && fraction !== undefined} size={size.ring} below={under}>
+            {centre}
           </Dial>
         </Pressable>
 
@@ -144,9 +146,9 @@ export default function Home() {
 
 function Weight({ value, unit }: { value: string; unit: string }) {
   return (
-    <Txt v="display" maxScale={1.15} style={{ fontSize: 52, lineHeight: 58, letterSpacing: -1.4 }}>
+    <Txt v="numeral" maxScale={1.15}>
       {value}
-      <Txt v="title" c="muted" maxScale={1.15} style={{ fontFamily: font.headMedium, letterSpacing: 0, fontSize: 18 }}> {unit}</Txt>
+      <Txt v="subtitle" c="muted" maxScale={1.15} style={{ fontFamily: font.headMedium }}> {unit}</Txt>
     </Txt>
   );
 }
@@ -154,8 +156,8 @@ function Weight({ value, unit }: { value: string; unit: string }) {
 function Chip({ text, muted }: { text: string; muted?: boolean }) {
   const { t } = useTheme();
   return (
-    <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: muted ? t.seg : t.acsoft, maxWidth: '100%' }}>
-      <Txt v="label" c={muted ? 'ink2' : 'actext'} maxScale={1.2} numberOfLines={1} style={{ fontFamily: font.bodySemi, fontSize: 13 }}>{text}</Txt>
+    <View style={{ paddingHorizontal: space[3], paddingVertical: space[1], borderRadius: radius.full, backgroundColor: muted ? t.seg : t.accentSoft, maxWidth: '100%' }}>
+      <Txt v="label" c={muted ? 'ink2' : 'accentText'} maxScale={1.2} numberOfLines={1} style={{ ...type.label, fontFamily: font.bodySemi }}>{text}</Txt>
     </View>
   );
 }
@@ -163,9 +165,9 @@ function Chip({ text, muted }: { text: string; muted?: boolean }) {
 function SetGoal() {
   const { t } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 20, backgroundColor: t.seg }}>
-      <Icon name="target" color={t.actext} size={18} stroke={2} />
-      <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Set a goal</Txt>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: size.tile, paddingHorizontal: space[4], borderRadius: radius.full, backgroundColor: t.seg }}>
+      <Icon name="target" color={t.accentText} size={18} stroke={2} />
+      <Txt v="label" c="accentText" style={{ ...type.body, fontFamily: font.bodySemi }}>Set a goal</Txt>
     </View>
   );
 }
@@ -180,7 +182,7 @@ function StatusLine() {
   if (away > 0) {
     return (
       <Problem
-        lead={<Txt v="title" c="actext" style={{ fontFamily: font.headBold, fontSize: 16 }}>{away}</Txt>}
+        lead={<Txt v="title" c="accentText" style={{ ...type.subtitle, fontFamily: font.headBold }}>{away}</Txt>}
         title={`Added while ${APP} was closed`}
         sub={awayLine(s.readings.filter((r) => s.unseenBackground.includes(r.id)))}
         action="See"
@@ -203,8 +205,8 @@ function StatusLine() {
     );
   }
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push('/auto-setup')} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: 6, minHeight: 32, marginTop: 4 }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.ok }} />
+    <Pressable accessibilityRole="button" onPress={() => router.push('/auto-setup')} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[2], minHeight: size[8], marginTop: space[1] }}>
+      <View style={{ width: 8, height: 8, borderRadius: radius.full, backgroundColor: t.ok }} />
       <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Listening for your scale</Txt>
       <Txt v="label" c="muted" style={{ fontFamily: font.body }}>·</Txt>
       <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{health ? 'Health Connect on' : 'Health Connect off'}</Txt>
@@ -215,14 +217,14 @@ function StatusLine() {
 function Problem({ lead, title, sub, action, onPress }: { lead: ReactNode; title: string; sub: string; action: string; onPress: () => void }) {
   const { t } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={{ marginTop: 8 }}>
-      <Soft r={20} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 8, paddingRight: 14, minHeight: 56 }}>
-        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: t.acsoft, alignItems: 'center', justifyContent: 'center' }}>{lead}</View>
+    <Pressable accessibilityRole="button" onPress={onPress} style={{ marginTop: space[2] }}>
+      <Soft r={20} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[2], paddingLeft: space[2], paddingRight: space[4], minHeight: size.button }}>
+        <View style={{ width: size.tile, height: size.tile, borderRadius: radius.tile, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>{lead}</View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>{title}</Txt>
+          <Txt v="label" style={{ ...type.body, fontFamily: font.bodySemi }}>{title}</Txt>
           <Txt v="label" c="muted" style={{ fontFamily: font.body }} numberOfLines={2}>{sub}</Txt>
         </View>
-        <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>{action}</Txt>
+        <Txt v="label" c="accentText" style={{ ...type.body, fontFamily: font.bodySemi }}>{action}</Txt>
       </Soft>
     </Pressable>
   );
@@ -239,22 +241,22 @@ function TrendCard({ rs, goal }: { rs: StoredReading[]; goal?: number }) {
   const all = smooth(rs.map((r) => mass(r.weightKg)));
   const tr = all.slice(all.length - pts.length);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Last 30 days. Open trends" onPress={() => router.replace('/trends')} style={{ marginTop: 16 }}>
-      <Soft style={{ padding: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Last 30 days. Open trends" onPress={() => router.replace('/trends')} style={{ marginTop: space[4] }}>
+      <Soft style={{ padding: space[4] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Last 30 days</Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 }}>
-              <Txt v="title" style={{ fontSize: 17 }}>Trend {trend ? w(trend.now) : w(rs[rs.length - 1].weightKg)} {unit}</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space[2] }}>
+              <Txt v="title" style={{ ...type.subtitle }}>Trend {trend ? w(trend.now) : w(rs[rs.length - 1].weightKg)} {unit}</Txt>
               {goal !== undefined && <Txt v="label" c="muted" style={{ fontFamily: font.body }}>goal {w(goal)}</Txt>}
             </View>
           </View>
           <Icon name="chev" color={t.muted} size={20} stroke={2} />
         </View>
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: space[3] }}>
           <TrendChart points={pts} trend={tr} width={Math.max(200, (width || 390) - 40 - 34)} height={92} goal={goal !== undefined ? mass(goal) : undefined} goalLabel={goal !== undefined ? `Goal ${w(goal)}` : undefined} />
         </View>
-        <Txt v="caption" c="muted" style={{ marginTop: 10, lineHeight: 17 }}>The line is the smoothed trend. Dots are daily readings, which can move a kilo with water and food.</Txt>
+        <Txt v="caption" c="muted" style={{ marginTop: space[3] }}>The line is the smoothed trend. Dots are daily readings, which can move a kilo with water and food.</Txt>
       </Soft>
     </Pressable>
   );
@@ -262,9 +264,9 @@ function TrendCard({ rs, goal }: { rs: StoredReading[]; goal?: number }) {
 
 function FirstTrendCard({ one }: { one: boolean }) {
   return (
-    <Soft style={{ marginTop: 16, padding: 16 }}>
+    <Soft style={{ marginTop: space[4], padding: space[4] }}>
       <Txt style={{ fontFamily: font.bodySemi }}>Your trend starts here</Txt>
-      <Txt v="label" c="ink2" style={{ marginTop: 6, lineHeight: 19, fontFamily: font.body }}>
+      <Txt v="label" c="ink2" style={{ marginTop: space[2], fontFamily: font.body }}>
         {one ? 'Weigh in on a few more mornings' : 'A few more mornings'} and a smoothed line shows which way you are really heading, without the day-to-day bounce.
       </Txt>
     </Soft>
@@ -273,12 +275,12 @@ function FirstTrendCard({ one }: { one: boolean }) {
 
 function EmptyCard() {
   return (
-    <Soft style={{ marginTop: 16, padding: 16 }}>
+    <Soft style={{ marginTop: space[4], padding: space[4] }}>
       <Txt style={{ fontFamily: font.bodySemi }}>Readings add themselves</Txt>
-      <Txt v="label" c="ink2" style={{ marginTop: 6, lineHeight: 19, fontFamily: font.body }}>
+      <Txt v="label" c="ink2" style={{ marginTop: space[2], fontFamily: font.body }}>
         Step on barefoot and stand still for a few seconds. {APP} saves it, works out body fat and muscle, and shares it with Health Connect.
       </Txt>
-      <Txt v="label" c="muted" style={{ marginTop: 6, lineHeight: 19, fontFamily: font.body }}>Same time each morning gives the steadiest trend.</Txt>
+      <Txt v="label" c="muted" style={{ marginTop: space[2], fontFamily: font.body }}>Same time each morning gives the steadiest trend.</Txt>
     </Soft>
   );
 }
@@ -302,22 +304,22 @@ function BodyCard({ cur, rs }: { cur: StoredReading; rs: StoredReading[] }) {
   }
   rows.push({ name: 'BMI', value: cur.comp.bmi.toFixed(1), unit: '', note: bmiNote(cur.comp.bmi, scale) });
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel="Your body. All measurements" onPress={() => router.push('/metrics')} style={{ marginTop: 12 }}>
-      <Soft style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4 }}>
+    <Pressable accessibilityRole="button" accessibilityLabel="Your body. All measurements" onPress={() => router.push('/metrics')} style={{ marginTop: space[3] }}>
+      <Soft style={{ paddingHorizontal: space[4], paddingTop: space[3], paddingBottom: space[1] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Your body</Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.half }}>
             <Txt v="label" c="ink2" style={{ fontFamily: font.bodySemi }}>All 7</Txt>
             <Icon name="chev" color={t.muted} size={16} stroke={2} />
           </View>
         </View>
         {rows.map((r, i) => (
-          <View key={r.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, borderBottomWidth: i < rows.length - 1 ? 1 : 0, borderBottomColor: t.track }}>
+          <View key={r.name} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: size.button, paddingVertical: space[2], borderBottomWidth: i < rows.length - 1 ? 1 : 0, borderBottomColor: t.track }}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Txt>{r.name}</Txt>
               <Txt v="caption" c={r.ok ? 'ok' : 'ink2'}>{r.note}</Txt>
             </View>
-            <Txt v="title" style={{ fontSize: 17 }}>
+            <Txt v="title" style={{ ...type.subtitle }}>
               {r.value}
               {r.unit ? <Txt v="caption" c="muted"> {r.unit}</Txt> : null}
             </Txt>
@@ -346,16 +348,16 @@ function AddedToast({ weight }: { weight: string }) {
   const insets = useSafeAreaInsets();
   return (
     <View testID="overlay-toast" style={{ position: 'absolute', left: 12, right: 12, top: insets.top + (DEMO_APP ? 22 : 8), zIndex: 2 }} accessibilityRole="alert">
-      <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, paddingLeft: 14, backgroundColor: t.navSolid }}>
-        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" color={t.acink} size={16} stroke={2.6} />
+      <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], paddingLeft: space[4], backgroundColor: t.navSolid }}>
+        <View style={{ width: size[8], height: size[8], borderRadius: radius.full, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" color={t.onAccent} size={16} stroke={2.6} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Txt style={{ fontFamily: font.bodySemi }}>{weight} {unit} added</Txt>
           <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{health ? 'Saved to Health Connect' : 'Saved on this phone'}</Txt>
         </View>
-        <Pressable onPress={() => { if (s.justAdded) s.removeReading(s.justAdded); s.clearJustAdded(); }} style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 24, justifyContent: 'center' }}>
-          <Txt v="label" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>Not me</Txt>
+        <Pressable onPress={() => { if (s.justAdded) s.removeReading(s.justAdded); s.clearJustAdded(); }} style={{ minHeight: size.touch, paddingHorizontal: space[4], borderRadius: radius.full, justifyContent: 'center' }}>
+          <Txt v="label" style={{ ...type.body, fontFamily: font.bodySemi }}>Not me</Txt>
         </Pressable>
       </Soft>
     </View>

@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, radius, space, type } from '../theme/tokens';
 import { Txt } from '../ui/kit';
 import { DEMO_APP } from './flag';
 
@@ -18,9 +18,9 @@ export function DemoTag() {
       onPress={() => router.push('/demo')}
       testID="overlay-demotag"
       hitSlop={14}
-      style={{ position: 'absolute', top: insets.top + 1, right: 20, height: 16, paddingHorizontal: 8, borderRadius: 8, backgroundColor: t.ink, justifyContent: 'center', zIndex: 10 }}
+      style={{ position: 'absolute', top: insets.top + 1, right: 20, height: 16, paddingHorizontal: space[2], borderRadius: radius.full, backgroundColor: t.ink, justifyContent: 'center', zIndex: 10 }}
     >
-      <Txt v="caption" maxScale={1.2} style={{ color: t.bg, fontFamily: font.bodySemi, fontSize: 10, lineHeight: 12, letterSpacing: 0.6 }}>
+      <Txt v="caption" maxScale={1.2} style={{ ...type.micro, color: t.bg, fontFamily: font.bodySemi }}>
         DEMO
       </Txt>
     </Pressable>

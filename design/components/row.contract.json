@@ -1,0 +1,45 @@
+{
+  "name": "row",
+  "description": "A list row inside a card: title, optional sub line, value or chevron",
+  "anatomy": [
+    "root",
+    "icon?",
+    "title",
+    "sub?",
+    "value?",
+    "chevron?",
+    "divider"
+  ],
+  "states": [
+    "default",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "root.min-height": "{size.row}",
+    "root.padding-x": "{space.inset}",
+    "root.padding-y": "{space.stack}",
+    "root.gap": "{space.stack}",
+    "title.type": "{type.body}",
+    "sub.type": "{type.caption}",
+    "sub.gap": "{space.hairline}",
+    "value.type": "{type.body}",
+    "divider.color": "{color.track}"
+  },
+  "a11y": {
+    "minTarget": 48,
+    "focusRing": "{color.focus}"
+  },
+  "rules": [
+    "Rows are divided by a hairline, not by gaps",
+    "Long titles wrap; values never get pushed off"
+  ],
+  "impl": "src/components/parts.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

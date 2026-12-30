@@ -1,0 +1,33 @@
+{
+  "name": "card",
+  "description": "The soft glass-but-not-glass surface for cards and grouped rows",
+  "anatomy": [
+    "root",
+    "title?",
+    "body"
+  ],
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "root.bg": "{color.surf}",
+    "root.border": "{color.edge}",
+    "root.border-top": "{color.hi}",
+    "root.radius": "{radius.card}",
+    "root.padding": "{space.inset}",
+    "title.type": "{type.subtitle}",
+    "title.gap": "{space.text}",
+    "root.shadow-color": "{color.card-shadow}"
+  },
+  "rules": [
+    "Cards in a list are space.stack apart",
+    "Content inside keeps space.inset from every edge"
+  ],
+  "impl": "src/ui/kit.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

@@ -14,7 +14,7 @@ import { DEMO_APP } from '../demo/flag';
 import { stepOn } from '../demo/simScale';
 import { useDemo } from '../demo/state';
 import { useTheme } from '../theme/ThemeProvider';
-import { font } from '../theme/tokens';
+import { font, motion, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { BottomActions } from '../components/parts';
 import { Button, Ground, Soft, Txt } from '../ui/kit';
@@ -25,24 +25,24 @@ type Phase = 'btoff' | 'searching' | 'reading' | 'done' | 'error';
 function StepRow({ state, title, sub, first, progress }: { state: 'done' | 'busy' | 'wait'; title: string; sub: string; first?: boolean; progress?: number }) {
   const { t } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: first ? 0 : 1, borderTopColor: t.track }}>
       {state === 'done' ? (
-        <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" color={t.acink} size={16} stroke={3} />
+        <View style={{ width: size[8], height: size[8], borderRadius: radius.full, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" color={t.onAccent} size={16} stroke={3} />
         </View>
       ) : state === 'busy' ? (
-        <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.accent }} />
+        <View style={{ width: size[8], height: size[8], borderRadius: radius.full, borderWidth: 2, borderColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 10, height: 10, borderRadius: radius.full, backgroundColor: t.accent }} />
         </View>
       ) : (
-        <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: t.track }} />
+        <View style={{ width: size[8], height: size[8], borderRadius: radius.full, borderWidth: 2, borderColor: t.track }} />
       )}
       <View style={{ flex: 1 }}>
         <Txt style={{ fontFamily: font.bodySemi }}>{title}</Txt>
-        <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>{sub}</Txt>
+        <Txt v="label" c="muted" style={{ marginTop: space.half, fontFamily: font.body }}>{sub}</Txt>
         {progress !== undefined && (
-          <View style={{ height: 6, marginTop: 8, borderRadius: 3, backgroundColor: t.track }}>
-            <View style={{ width: `${Math.round(progress * 100)}%`, height: 6, borderRadius: 3, backgroundColor: t.accent }} />
+          <View style={{ height: 6, marginTop: space[2], borderRadius: radius.full, backgroundColor: t.track }}>
+            <View style={{ width: `${Math.round(progress * 100)}%`, height: 6, borderRadius: radius.bar, backgroundColor: t.accent }} />
           </View>
         )}
       </View>
@@ -54,9 +54,9 @@ function Shell({ title, status: st, okStatus, children }: { title: string; statu
   const { t } = useTheme();
   return (
     <Ground>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 12 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: size.touch, gap: space[3] }}>
         <Txt v="title" numberOfLines={1} style={{ flexShrink: 1 }}>{title}</Txt>
-        <Soft r={999} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12 }}>
+        <Soft r={999} style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], paddingVertical: space[2], paddingHorizontal: space[3] }}>
           <Icon name={okStatus ? 'check' : 'bt'} color={okStatus ? t.ok : t.ink2} size={14} stroke={okStatus ? 2.6 : 2} />
           <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{st}</Txt>
         </Soft>
@@ -76,7 +76,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   const [phase, setPhase] = useState<Phase>(q.state ?? 'searching');
   const spin = useSharedValue(0);
   useEffect(() => {
-    spin.value = withRepeat(withTiming(360, { duration: 1400, easing: Easing.linear }), -1);
+    spin.value = withRepeat(withTiming(360, { duration: motion.loop, easing: Easing.linear }), -1);
   }, [spin]);
   const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
 
@@ -152,21 +152,24 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   if (phase === 'searching')
     return (
       <Shell title="Weigh in" status="Searching">
-        <Dial top={30}>
-          <Animated.View style={[{ position: 'absolute', width: 300, height: 300 }, spinStyle]}>
-            <Svg width={300} height={300} viewBox="0 0 300 300">
-              <Path d="M62.32 237.68 A124 124 0 0 1 62.32 62.32" fill="none" stroke={t.accent} strokeWidth={16} strokeLinecap="round" />
-            </Svg>
-          </Animated.View>
-          <View style={{ position: 'absolute', left: 20, right: 20, top: 86, alignItems: 'center' }}>
-            <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: t.acsoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="scale" color={t.actext} size={28} stroke={2} />
-            </View>
-            <Txt v="title" style={{ marginTop: 12, fontSize: 21 }}>Step on your scale</Txt>
-            <Txt c="ink2" style={{ marginTop: 6, fontSize: 14 }}>Bare feet, stand still</Txt>
+        <Dial
+          size={size.ringLarge}
+          top={space.stack}
+          overlay={
+            <Animated.View style={[{ position: 'absolute', width: size.ringLarge, height: size.ringLarge }, spinStyle]}>
+              <Svg width={size.ringLarge} height={size.ringLarge} viewBox="0 0 300 300">
+                <Path d="M62.32 237.68 A124 124 0 0 1 62.32 62.32" fill="none" stroke={t.accent} strokeWidth={size.stroke} strokeLinecap="round" />
+              </Svg>
+            </Animated.View>
+          }
+          below={<Txt c="ink2" style={{ textAlign: 'center' }}>Bare feet, stand still</Txt>}
+        >
+          <View style={{ width: size.button, height: size.button, borderRadius: radius.stat, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="scale" color={t.accentText} size={size[7]} stroke={2} />
           </View>
+          <Txt v="title" maxScale={1.15} style={{ textAlign: 'center' }}>Step on your scale</Txt>
         </Dial>
-        <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
+        <Soft r={28} style={{ marginTop: space[6], paddingHorizontal: space[5], paddingVertical: space[1] }}>
           <StepRow first state="busy" title="Finding your scale" sub="Looking for your smart scale" />
           <StepRow state="wait" title="Weight" sub="Locks in when you stand still" />
           <StepRow state="wait" title="Body composition" sub="Read through your feet" />
@@ -183,17 +186,25 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
     const pct = Math.round(live.progress * 100);
     return (
       <Shell title="Weigh in" status="Scale connected">
-        <Dial fraction={live.progress} top={30}>
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }} accessibilityLiveRegion="polite">
-            <Txt v="display">
+        <Dial
+          fraction={live.progress}
+          size={size.ringLarge}
+          top={space.stack}
+          below={
+            <>
+              <Txt c="ink2" style={{ textAlign: 'center' }}>Stay barefoot and still</Txt>
+              <Txt v="label" c="muted" style={{ fontFamily: font.body, textAlign: 'center' }}>Reading {pct}%</Txt>
+            </>
+          }
+        >
+          <View accessibilityLiveRegion="polite">
+            <Txt v="display" maxScale={1.15}>
               {w(live.weightKg)}
-              <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {unit}</Txt>
+              <Txt v="title" c="muted" maxScale={1.15} style={{ fontFamily: font.headMedium }}> {unit}</Txt>
             </Txt>
-            <Txt c="ink2" style={{ marginTop: 12, fontSize: 14 }}>Stay barefoot and still</Txt>
-            <Txt v="label" c="muted" style={{ marginTop: 2, fontFamily: font.body }}>Reading {pct}%</Txt>
           </View>
         </Dial>
-        <Soft r={28} style={{ marginTop: 22, paddingHorizontal: 18, paddingVertical: 4 }}>
+        <Soft r={28} style={{ marginTop: space[6], paddingHorizontal: space[5], paddingVertical: space[1] }}>
           <StepRow first state={locked ? 'done' : 'busy'} title="Weight" sub={locked ? `${w(live.weightKg)} ${unit}, locked in` : 'Locks in when you stand still'} />
           <StepRow state={locked ? 'busy' : 'wait'} title="Body composition" sub="Reading through your feet" progress={locked ? live.progress : undefined} />
           <StepRow state="wait" title="Save to Health Connect" sub="Right after the reading finishes" />
@@ -216,36 +227,40 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   const change = changeSince(cur, prev, unit);
   return (
     <Shell title="Done" status="Reading saved" okStatus>
-      <Dial fraction={1} top={30}>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: 104, alignItems: 'center' }}>
-          <Txt v="display">
-            {w(cur.weightKg)}
-            <Txt v="title" c="muted" style={{ fontFamily: font.headMedium }}> {unit}</Txt>
-          </Txt>
-          {change && (
-            <View style={{ marginTop: 12, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: t.acsoft }}>
-              <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi, fontSize: 14 }}>{change}</Txt>
+      <Dial
+        fraction={1}
+        size={size.ringLarge}
+        top={space.stack}
+        below={
+          change && (
+            <View style={{ paddingHorizontal: space.stack, paddingVertical: space.text, borderRadius: radius.control, backgroundColor: t.accentSoft }}>
+              <Txt v="label" c="accentText" style={{ fontFamily: font.bodySemi }}>{change}</Txt>
             </View>
-          )}
-        </View>
+          )
+        }
+      >
+        <Txt v="display" maxScale={1.15}>
+          {w(cur.weightKg)}
+          <Txt v="title" c="muted" maxScale={1.15} style={{ fontFamily: font.headMedium }}> {unit}</Txt>
+        </Txt>
       </Dial>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 8 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.stack, marginTop: space.section }}>
         {tiles
           .filter(([, v]) => v !== undefined)
           .map(([l, v, u, r]) => (
-            <Soft key={l} r={20} style={{ flexGrow: 1, flexBasis: '40%', paddingVertical: 12, paddingHorizontal: 14 }}>
+            <Soft key={l} r={20} style={{ flexGrow: 1, flexBasis: '40%', paddingVertical: space[3], paddingHorizontal: space[4] }}>
               <Txt v="caption" c="muted">{l}</Txt>
-              <Txt v="title" style={{ marginTop: 2, fontSize: 22 }}>
+              <Txt v="title" style={{ ...type.metric, marginTop: space.half }}>
                 {kg(v as number)}
                 <Txt v="label" c="muted">{u}</Txt>
               </Txt>
-              <View style={{ marginTop: 6 }}>
+              <View style={{ marginTop: space[2] }}>
                 <RangeChip range={r ? status(v as number, r) : 'none'} />
               </View>
             </Soft>
           ))}
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 14 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space[2], marginTop: space[4] }}>
         <Icon name="check" color={t.ok} size={14} stroke={2.6} />
         <Txt v="label" c="ink2" style={{ fontFamily: font.body }}>{cur.sync === 'synced' || DEMO ? 'Saved to Health Connect' : 'Saved on this phone'}</Txt>
       </View>

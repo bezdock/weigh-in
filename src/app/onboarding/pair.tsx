@@ -11,7 +11,7 @@ import { askBluetoothPermissions } from '../../lab/permissions';
 import { driverFor } from '../../scale/registry';
 import { pauseListener } from '../../scale/listener';
 import { useTheme } from '../../theme/ThemeProvider';
-import { font } from '../../theme/tokens';
+import { font, motion, radius, size, space, type } from '../../theme/tokens';
 import { Icon } from '../../ui/icons';
 import { Ground, Soft, Txt } from '../../ui/kit';
 import { APP } from '../../brand';
@@ -28,7 +28,7 @@ export default function Pair() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    spin.value = withRepeat(withTiming(360, { duration: 2400, easing: Easing.linear }), -1);
+    spin.value = withRepeat(withTiming(360, { duration: motion.scan, easing: Easing.linear }), -1);
   }, [spin]);
   const sweep = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
 
@@ -97,7 +97,8 @@ export default function Pair() {
     <Ground>
       <TopBar />
       {!onboarded && <Steps n={3} />}
-      <View style={{ height: 240, marginTop: 8, alignItems: 'center' }}>
+      {/* designhub-ignore-next-line[hardcoded-size]: the radar drawing is 240 tall, sized to its circles */}
+      <View style={{ height: 240, marginTop: space[2], alignItems: 'center' }}>
         <Svg width={342} height={240} viewBox="-21 0 342 240" style={{ position: 'absolute' }}>
           {[
             [110, 0.15],
@@ -107,24 +108,25 @@ export default function Pair() {
             <Circle key={r} cx={150} cy={120} r={r} fill="none" stroke={t.accent} strokeOpacity={o} strokeWidth={1.5} />
           ))}
         </Svg>
+        {/* designhub-ignore-next-line[hardcoded-size]: the sweep turns inside the 220 radar circle */}
         <Animated.View style={[{ position: 'absolute', top: 10, width: 220, height: 220 }, sweep]} pointerEvents="none">
           <Svg width={220} height={220} viewBox="40 10 220 220">
             <Path d="M150 120 L150 10" stroke={t.accent} strokeWidth={2} strokeLinecap="round" />
           </Svg>
         </Animated.View>
-        <View style={{ position: 'absolute', top: 92, width: 56, height: 56, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="scale" color={t.acink} size={28} stroke={2} />
+        <View style={{ position: 'absolute', top: 92, width: size.button, height: size.button, borderRadius: radius.stat, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="scale" color={t.onAccent} size={28} stroke={2} />
         </View>
       </View>
       <Headline top={0} title="Step on your scale" sub={`That wakes it up so ${APP} can find it.`} />
-      <Soft style={{ marginTop: 18, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
-          <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: found?.recognised ? t.acsoft : t.seg, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="scale" color={found?.recognised ? t.actext : t.muted} stroke={2} />
+      <Soft style={{ marginTop: space[5], paddingHorizontal: space[4] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3] }}>
+          <View style={{ width: size.tile, height: size.tile, borderRadius: radius.tile, backgroundColor: found?.recognised ? t.accentSoft : t.seg, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="scale" color={found?.recognised ? t.accentText : t.muted} stroke={2} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt style={{ fontFamily: font.bodySemi }}>{found ? 'Smart scale' : 'Looking for your scale'}</Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, marginTop: 3 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space[2], marginTop: space[1] }}>
               {found && <Txt v="label" c={found.recognised ? 'ok' : 'flag'} style={{ fontFamily: font.bodySemi }}>{found.recognised ? 'Recognised' : 'Not recognised'}</Txt>}
               <Txt v="label" c="muted" style={{ fontFamily: font.body }}>{found ? 'Found nearby' : 'Step on it now'}</Txt>
             </View>
@@ -134,16 +136,16 @@ export default function Pair() {
               accessibilityRole="button"
               onPress={found.recognised ? pair : () => router.push('/onboarding/unsupported')}
               hitSlop={6}
-              style={{ minHeight: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: found.recognised ? t.accent : t.seg, justifyContent: 'center' }}
+              style={{ minHeight: size.tile, paddingHorizontal: space[4], borderRadius: radius.full, backgroundColor: found.recognised ? t.accent : t.seg, justifyContent: 'center' }}
             >
-              <Txt v="label" c={found.recognised ? 'acink' : 'ink'} style={{ fontFamily: font.headBold, fontSize: 14 }}>{found.recognised ? 'Pair' : 'Why'}</Txt>
+              <Txt v="label" c={found.recognised ? 'onAccent' : 'ink'} style={{ ...type.body, fontFamily: font.headBold }}>{found.recognised ? 'Pair' : 'Why'}</Txt>
             </Pressable>
           )}
         </View>
       </Soft>
-      <Txt v="label" c="muted" style={{ marginTop: 14, lineHeight: 19, fontFamily: font.body }}>
+      <Txt v="label" c="muted" style={{ marginTop: space[4], fontFamily: font.body }}>
         Close the scale maker’s own app while pairing, so the scale talks to {APP}.{' '}
-        <Txt v="label" c="actext" style={{ fontFamily: font.bodySemi }} onPress={() => router.push('/onboarding/unsupported')}>
+        <Txt v="label" c="accentText" style={{ fontFamily: font.bodySemi }} onPress={() => router.push('/onboarding/unsupported')}>
           Not finding it?
         </Txt>
       </Txt>

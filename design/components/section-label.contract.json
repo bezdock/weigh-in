@@ -1,0 +1,23 @@
+{
+  "name": "section-label",
+  "description": "Small heading above a group of cards or rows",
+  "anatomy": [
+    "root"
+  ],
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "root.type": "{type.label}",
+    "root.color": "{color.muted}",
+    "root.gap-above": "{space.section}",
+    "root.gap-below": "{space.gap-sm}"
+  },
+  "impl": "src/ui/kit.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

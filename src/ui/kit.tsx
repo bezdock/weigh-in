@@ -3,26 +3,25 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type St
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import { font, radius } from '../theme/tokens';
+import { font, radius, size, space, type } from '../theme/tokens';
 
 /**
  * Android's SVG renderer drops the alpha inside an rgba() stop colour and draws it solid, which turned the
  * soft glows into strong blobs on phones (browsers were fine). So the alpha goes in stopOpacity instead.
  */
 function splitAlpha(c: string): { color: string; opacity: number } {
-  const m = c.match(/^rgba?\(([^)]+)\)$/);
-  if (!m) return { color: c, opacity: 1 };
-  const [r, g, b, a = '1'] = m[1].split(',').map((x) => x.trim());
-  return { color: `rgb(${r},${g},${b})`, opacity: Number(a) };
+  // Theme colours are #RRGGBB or #RRGGBBAA (design/ builds them that way).
+  if (/^#[0-9a-f]{8}$/i.test(c)) return { color: c.slice(0, 7), opacity: parseInt(c.slice(7), 16) / 255 };
+  return { color: c, opacity: 1 };
 }
 
 /** Space a screen needs above and below its content: status bar plus breathing room, and the tab bar. */
 export function useScreenSpace() {
   const insets = useSafeAreaInsets();
   return {
-    top: insets.top + 18,
+    top: insets.top + space[5],
     /** Bottom padding for scrolling content on a tab screen, so the last item clears the floating tab bar. */
-    tabs: insets.bottom + 24 + 72 + 20,
+    tabs: insets.bottom + space.section + size.tabBar + space[5],
     insets,
   };
 }
@@ -64,12 +63,12 @@ export function TopScrim() {
   // The web renders used for the screen checks have no status bar to fade under.
   if (Platform.OS === 'web') return null;
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 14 }}>
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + space.inset }}>
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={bg.color} stopOpacity={1} />
-            <Stop offset={String(insets.top / (insets.top + 14))} stopColor={bg.color} stopOpacity={0.92} />
+            <Stop offset={String(insets.top / (insets.top + space.inset))} stopColor={bg.color} stopOpacity={0.92} />
             <Stop offset="1" stopColor={bg.color} stopOpacity={0} />
           </LinearGradient>
         </Defs>
@@ -97,7 +96,7 @@ export function Ground({ children, pad = true }: { children: ReactNode; pad?: bo
         <>
           <ScrollView
             style={{ flex: 1 }}
-            contentContainerStyle={{ flexGrow: 1, paddingTop: top, paddingHorizontal: 24, paddingBottom: footer.length ? 16 : insets.bottom + 24 }}
+            contentContainerStyle={{ flexGrow: 1, paddingTop: top, paddingHorizontal: space.screen, paddingBottom: footer.length ? space.inset : insets.bottom + space.section }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
@@ -127,7 +126,7 @@ export function Soft({ children, style, r = radius.card }: { children: ReactNode
           borderRadius: r,
           // A CSS box shadow, drawn only outside the card. Android's elevation shadow assumes an opaque card
           // and showed through these translucent ones as a pale inner rectangle.
-          boxShadow: '0px 10px 14px rgba(0,0,0,0.18)',
+          boxShadow: `0px ${space.stack}px ${space.inset}px ${t.cardShadow}`,
         },
         style,
       ]}
@@ -137,17 +136,9 @@ export function Soft({ children, style, r = radius.card }: { children: ReactNode
   );
 }
 
-type Variant = 'display' | 'headline' | 'metric' | 'title' | 'button' | 'body' | 'label' | 'caption';
-const SIZES: Record<Variant, TextStyle> = {
-  display: { fontFamily: font.head, fontSize: 76, lineHeight: 80, letterSpacing: -2.2 },
-  headline: { fontFamily: font.head, fontSize: 30, lineHeight: 33, letterSpacing: -0.6 },
-  metric: { fontFamily: font.head, fontSize: 28, lineHeight: 32 },
-  title: { fontFamily: font.head, fontSize: 20, lineHeight: 26 },
-  button: { fontFamily: font.headBold, fontSize: 17, lineHeight: 20 },
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 22 },
-  label: { fontFamily: font.bodyMedium, fontSize: 13, lineHeight: 18 },
-  caption: { fontFamily: font.body, fontSize: 12, lineHeight: 16 },
-};
+type Variant = 'display' | 'numeral' | 'headline' | 'metric' | 'title' | 'button' | 'subtitle' | 'body' | 'label' | 'caption' | 'micro';
+/** Text styles from the design system (design/tokens/type.tokens.json). */
+const SIZES: Record<Variant, TextStyle> = type;
 
 export function Txt({
   v = 'body',
@@ -162,7 +153,7 @@ export function Txt({
   /** Caps how far the phone's font size setting enlarges this text, for big numbers that must fit a shape. */
   maxScale?: number;
   v?: Variant;
-  c?: 'ink' | 'ink2' | 'muted' | 'actext' | 'acink' | 'ok' | 'flag' | 'danger' | 'dangerink';
+  c?: 'ink' | 'ink2' | 'muted' | 'accentText' | 'onAccent' | 'ok' | 'flag' | 'danger' | 'onDanger';
   style?: StyleProp<TextStyle>;
   children: ReactNode;
   numberOfLines?: number;
@@ -193,7 +184,7 @@ export function Button({
 }) {
   const { t } = useTheme();
   const bg = disabled ? t.track : kind === 'primary' ? t.accent : kind === 'danger' ? t.danger : kind === 'soft' ? t.surf : 'transparent';
-  const fg = disabled ? t.muted : kind === 'primary' ? t.acink : kind === 'danger' ? t.dangerink : kind === 'soft' ? t.ink : t.ink2;
+  const fg = disabled ? t.muted : kind === 'primary' ? t.onAccent : kind === 'danger' ? t.onDanger : kind === 'soft' ? t.ink : t.ink2;
   return (
     <Pressable
       accessibilityRole="button"
@@ -201,33 +192,33 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         {
-          height: kind === 'primary' ? 56 : 52,
-          borderRadius: 28,
+          height: kind === 'primary' ? size.button : size.buttonSoft,
+          borderRadius: radius.control,
           backgroundColor: bg,
           borderWidth: kind === 'soft' ? 1 : 0,
           borderColor: t.edge,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 8,
-          paddingHorizontal: 20,
+          gap: space.inline,
+          paddingHorizontal: space[5],
           transform: [{ scale: pressed ? 0.97 : 1 }],
         },
         style,
       ]}
     >
       {icon}
-      <Text style={[SIZES.button, { color: fg, fontFamily: kind === 'primary' ? font.headBold : font.bodySemi, fontSize: kind === 'primary' ? 17 : 16 }]}>
+      <Text style={[kind === 'primary' ? SIZES.button : SIZES.subtitle, { color: fg }]}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
-export function Pill({ children, color = 'ink2', bg = 'seg', lead, onPress }: { children: ReactNode; color?: 'ink2' | 'muted' | 'flag' | 'ok' | 'actext'; bg?: 'seg' | 'acsoft'; lead?: ReactNode; onPress?: () => void }) {
+export function Pill({ children, color = 'ink2', bg = 'seg', lead, onPress }: { children: ReactNode; color?: 'ink2' | 'muted' | 'flag' | 'ok' | 'accentText'; bg?: 'seg' | 'accentSoft'; lead?: ReactNode; onPress?: () => void }) {
   const { t } = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 30, flexShrink: 1, paddingHorizontal: 12, borderRadius: 15, backgroundColor: t[bg] }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.inline, minHeight: size.chip, flexShrink: 1, paddingHorizontal: space.stack, borderRadius: radius.control, backgroundColor: t[bg] }}>
       {lead}
       <Txt v="label" c={color} numberOfLines={1} style={{ flexShrink: 1 }}>
         {children}
@@ -245,7 +236,7 @@ export function Pill({ children, color = 'ink2', bg = 'seg', lead, onPress }: { 
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <Txt v="label" c="muted" style={{ marginTop: 18, marginBottom: 8, fontFamily: font.bodySemi }}>
+    <Txt v="label" c="muted" style={{ marginTop: space.section, marginBottom: space.gapSm, fontFamily: font.bodySemi }}>
       {children}
     </Txt>
   );

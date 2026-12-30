@@ -1,0 +1,42 @@
+{
+  "name": "tab-bar",
+  "description": "Floating Home, Trends, History bar",
+  "anatomy": [
+    "root",
+    "tab",
+    "icon",
+    "label"
+  ],
+  "states": [
+    "default",
+    "selected",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "root.bg": "{color.nav}",
+    "root.height": "{size.tab-bar}",
+    "root.radius": "{radius.control}",
+    "tab.height": "{size.tab}",
+    "label.color": "{color.muted}",
+    "icon.size": "{size.icon-lg}",
+    "label.type": "{type.caption}",
+    "tab.bg@selected": "{color.accent-soft}",
+    "label.color@selected": "{color.accent-text}"
+  },
+  "a11y": {
+    "role": "tablist",
+    "minTarget": 48,
+    "focusRing": "{color.focus}"
+  },
+  "rules": [
+    "Scrolling content ends above the bar"
+  ],
+  "impl": "src/components/parts.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

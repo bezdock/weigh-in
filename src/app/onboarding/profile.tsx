@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { BottomActions, Headline, Segmented, Steps, TopBar } from '../../components/parts';
 import { useOrbit } from '../../data/store';
 import { useTheme } from '../../theme/ThemeProvider';
-import { font } from '../../theme/tokens';
+import { font, radius, size, space, type } from '../../theme/tokens';
 import { Button, Ground, Txt } from '../../ui/kit';
 import { healthyWeight } from '../../body/composition';
 import { LB_PER_KG } from '../../features/units';
@@ -13,12 +13,12 @@ function Field({ label, value, onChange, unit, placeholder, autoFocus, decimal, 
   const { t } = useTheme();
   const [focus, setFocus] = useState(!!autoFocus);
   return (
-    <View style={{ marginTop: 14 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+    <View style={{ marginTop: space[4] }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: space[2] }}>
         <Txt v="label" c="ink2" style={{ fontFamily: font.bodyMedium }}>{label}</Txt>
         {optional ? <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Optional</Txt> : null}
       </View>
-      <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: t.field, borderWidth: focus ? 2 : 1, borderColor: focus ? t.accent : t.edge }}>
+      <View style={{ height: size.row, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space[4], borderRadius: radius.input, backgroundColor: t.field, borderWidth: focus ? 2 : 1, borderColor: focus ? t.accent : t.edge }}>
         <TextInput
           value={value}
           onChangeText={(s) => onChange(decimal ? s.replace(',', '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1') : s.replace(/[^0-9]/g, ''))}
@@ -29,11 +29,11 @@ function Field({ label, value, onChange, unit, placeholder, autoFocus, decimal, 
           onFocus={() => setFocus(true)}
           onBlur={() => setFocus(false)}
           accessibilityLabel={label}
-          style={{ flex: 1, color: t.ink, fontFamily: font.head, fontSize: 18, padding: 0 }}
+          style={{ ...type.subtitle, flex: 1, color: t.ink, fontFamily: font.head, padding: 0 }}
         />
-        {unit ? <Txt c="muted" style={{ fontSize: 14 }}>{unit}</Txt> : null}
+        {unit ? <Txt c="muted" style={{ ...type.body }}>{unit}</Txt> : null}
       </View>
-      {hint ? <Txt v="caption" c="muted" style={{ marginTop: 6, lineHeight: 17 }}>{hint}</Txt> : null}
+      {hint ? <Txt v="caption" c="muted" style={{ marginTop: space[2] }}>{hint}</Txt> : null}
     </View>
   );
 }
@@ -63,9 +63,9 @@ export default function Profile() {
       <Headline top={14} title="About you" sub="Body fat and muscle need these. They stay on this phone." />
       <Field label="Height" value={height} onChange={setHeight} unit="cm" autoFocus />
       <Field label="Birth year" value={year} onChange={setYear} placeholder="For example 1995" />
-      <Txt v="label" c="ink2" style={{ marginTop: 14, marginBottom: 6 }}>Sex, for the body fat formula</Txt>
+      <Txt v="label" c="ink2" style={{ marginTop: space[4], marginBottom: space[2] }}>Sex, for the body fat formula</Txt>
       <Segmented items={['Male', 'Female']} value={sex} onChange={setSex} h={44} />
-      <Txt v="label" c="ink2" style={{ marginTop: 14, marginBottom: 6 }}>Units</Txt>
+      <Txt v="label" c="ink2" style={{ marginTop: space[4], marginBottom: space[2] }}>Units</Txt>
       <Segmented items={['kg', 'lb']} value={unit} onChange={setUnit} h={44} />
       <Field
         label="Goal weight"

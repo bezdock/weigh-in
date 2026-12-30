@@ -206,7 +206,49 @@ def visible(b):
     return b[3] > 0 and b[1] < SH and b[2] > b[0] and b[3] > b[1]
 
 
-def check(screen, at_end):
+ACCENT = (0xD3, 0x42, 0x0A)
+
+
+def density():
+    out = adb('shell', 'wm', 'density', out=True).decode()
+    m = re.findall(r'(\d+)', out)
+    return int(m[-1]) / 160 if m else 2.625
+
+
+DP = density()
+
+
+def crowding(png, items):
+    """Text that touches a drawn orange shape (the ring, its end caps, progress bars). The layout dump can't
+    see shapes drawn with SVG, so this looks at the screenshot: a band 4 dp wide around each piece of text
+    should hold no ring orange, unless the text sits on an orange fill (a button), where the whole band is orange."""
+    from PIL import Image
+    im = Image.open(png).convert('RGB')
+    px = im.load()
+    W, H = im.size
+    band = max(2, round(4 * DP))
+    out = []
+    for i in items:
+        if not i['label'].strip() or i['overlay']:
+            continue
+        x0, y0, x1, y1 = i['b']
+        if x1 - x0 < 4 or y1 - y0 < 4:
+            continue
+        hits = total = 0
+        for y in range(max(0, y0 - band), min(H, y1 + band), 2):
+            for x in range(max(0, x0 - band), min(W, x1 + band), 2):
+                if x0 <= x < x1 and y0 <= y < y1:
+                    continue
+                total += 1
+                r, g, b = px[x, y]
+                if abs(r - ACCENT[0]) + abs(g - ACCENT[1]) + abs(b - ACCENT[2]) < 60:
+                    hits += 1
+        if total and 0.01 < hits / total < 0.6 and hits >= 3:
+            out.append(f'"{i["label"][:40]}" is closer than 4 dp to an orange shape')
+    return out
+
+
+def check(screen, at_end, png=None):
     root = dump()
     items = [i for i in tree_info(root) if visible(i['b'])]
     pkg_nodes = [i for i in items if i['n'].get('package') == PKG]
@@ -249,6 +291,8 @@ def check(screen, at_end):
     for i in pkg_nodes:
         if 'Samsung Health' in i['label']:
             problems.append(f'"{i["label"][:40]}" names Samsung Health')
+    if png:
+        problems += crowding(png, pkg_nodes)
     for p in sorted(set(problems)):
         issues.append(f'{screen}: {p}')
 
@@ -260,7 +304,7 @@ def shot(name, verify=True, at_end=False):
     shots.append(path)
     print(f'shot {path}', flush=True)
     if verify:
-        check(name, at_end)
+        check(name, at_end, path)
 
 
 def screen(name, scroll=True):

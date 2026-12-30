@@ -10,6 +10,13 @@ An Android app for a Bluetooth body scale. Readings add themselves and go to Hea
 - `src/theme` tokens of the Orbit visual style, from the design canvas
 - `modules/scale-capture` native Kotlin module that catches readings with the app closed: a filtered background scan, or companion device presence, then a WorkManager job that records the raw packets
 
+## Design system
+
+The design system lives in `design/`, managed with [DesignHub](https://designhub.bezdock.com): colour (both themes, contrast checked), type, spacing, radius, size and motion tokens, plus a contract for each component with its rules, like how far text keeps from the ring. Changes to `design/` are proposals that are approved in DesignHub's review app.
+
+- `npm run design` rebuilds `design/generated/` and `src/theme/system.ts`, the same tokens as plain numbers and colours for React Native.
+- `npm run design:check` validates `design/`, checks that `system.ts` matches it, and fails on any hand-typed spacing, font size, radius, size, duration or colour in `src/`. A raw value that is really needed takes `// designhub-ignore-next-line[rule]: reason`.
+
 ## Checks
 
 ```

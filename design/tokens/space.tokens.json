@@ -1,0 +1,338 @@
+{
+  "space": {
+    "1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "10": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "$type": "dimension",
+    "half": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "hairline": {
+      "$value": "{space.half}",
+      "$description": "Between a value and its unit, or two lines that read as one"
+    },
+    "text": {
+      "$value": "{space.1}",
+      "$description": "Between stacked lines of one item: title and sub, value and note"
+    },
+    "inline": {
+      "$value": "{space.2}",
+      "$description": "Between an icon and its text, or chips in a row"
+    },
+    "stack": {
+      "$value": "{space.3}",
+      "$description": "Between cards and rows in a list"
+    },
+    "inset": {
+      "$value": "{space.4}",
+      "$description": "Inside cards and rows"
+    },
+    "section": {
+      "$value": "{space.6}",
+      "$description": "Between sections of a screen, and above a section label"
+    },
+    "screen": {
+      "$value": "{space.5}",
+      "$description": "Left and right edges of every screen; 20 leaves room at 360 dp"
+    },
+    "ring-label": {
+      "$value": "{space.4}",
+      "$description": "Least room between the ring (stroke and end caps) and any text"
+    },
+    "gap-sm": {
+      "$value": "{space.2}",
+      "$description": "Small gap: under a section label, between chips"
+    }
+  },
+  "radius": {
+    "1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "7": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "$type": "dimension",
+    "full": {
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "Pills: buttons, chips, tab bar"
+    },
+    "bar": {
+      "$value": "{radius.full}",
+      "$description": "Progress and range bars"
+    },
+    "tile": {
+      "$value": "{radius.3}",
+      "$description": "Icon tiles"
+    },
+    "input": {
+      "$value": "{radius.4}",
+      "$description": "Text fields and small panels"
+    },
+    "stat": {
+      "$value": "{radius.5}",
+      "$description": "Stat boxes and toasts"
+    },
+    "card": {
+      "$value": "{radius.6}",
+      "$description": "Cards"
+    },
+    "sheet": {
+      "$value": "{radius.7}",
+      "$description": "Bottom sheets and grouped lists"
+    },
+    "control": {
+      "$value": "{radius.full}",
+      "$description": "Buttons, chips, segmented controls"
+    }
+  },
+  "size": {
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "7": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "10": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "13": {
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "14": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      }
+    },
+    "16": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "18": {
+      "$value": {
+        "value": 72,
+        "unit": "px"
+      }
+    },
+    "25": {
+      "$value": {
+        "value": 100,
+        "unit": "px"
+      }
+    },
+    "62": {
+      "$value": {
+        "value": 248,
+        "unit": "px"
+      }
+    },
+    "75": {
+      "$value": {
+        "value": 300,
+        "unit": "px"
+      }
+    },
+    "$type": "dimension",
+    "icon-sm": {
+      "$value": "{size.4}",
+      "$description": "Icons inside chips and rows"
+    },
+    "icon": {
+      "$value": "{size.5}",
+      "$description": "Default icon"
+    },
+    "icon-lg": {
+      "$value": "{size.6}",
+      "$description": "Tab and top bar icons"
+    },
+    "chip": {
+      "$value": "{size.8}",
+      "$description": "Chip and pill height"
+    },
+    "tile": {
+      "$value": "{size.10}",
+      "$description": "Icon tile"
+    },
+    "touch": {
+      "$value": "{size.12}",
+      "$description": "Smallest tap target"
+    },
+    "row": {
+      "$value": "{size.13}",
+      "$description": "List row"
+    },
+    "button": {
+      "$value": "{size.14}",
+      "$description": "Primary button height"
+    },
+    "button-soft": {
+      "$value": "{size.12}",
+      "$description": "Secondary and text button height"
+    },
+    "tab": {
+      "$value": "{size.14}",
+      "$description": "One tab in the tab bar"
+    },
+    "tab-bar": {
+      "$value": "{size.18}",
+      "$description": "Tab bar height"
+    },
+    "ring": {
+      "$value": "{size.62}",
+      "$description": "The ring on Home and weigh-in"
+    },
+    "stroke": {
+      "$value": "{size.4}",
+      "$description": "Ring stroke width"
+    },
+    "illustration": {
+      "$value": "{size.16}",
+      "$description": "Big icon on message and error screens"
+    },
+    "tab-width": {
+      "$value": "{size.25}",
+      "$description": "Width of one tab in the tab bar"
+    },
+    "ring-large": {
+      "$value": "{size.75}",
+      "$description": "The ring on the weigh-in and welcome screens"
+    }
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}
