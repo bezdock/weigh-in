@@ -57,8 +57,8 @@ export default function Settings() {
 
         <SectionLabel>Auto-add</SectionLabel>
         <Soft style={{ paddingHorizontal: space[4] }}>
-          <View style={{ height: size.row, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Txt>Add readings automatically</Txt>
+          <View style={{ minHeight: size.row, flexDirection: 'row', alignItems: 'center', gap: space.stack, paddingVertical: space.inline }}>
+            <Txt style={{ flex: 1 }}>Add readings automatically</Txt>
             <Toggle on={s.settings.autoAdd} onChange={(on) => { s.setAutoAdd(on); if (on) enableBackground(); else disableBackground(); }} />
           </View>
           <Row label="Background listening" value={s.auto === 'listening' ? 'Ready' : s.auto === 'off' ? 'Needs a fix' : 'Not possible'} valueColor={s.auto === 'listening' ? 'ok' : 'flag'} onPress={() => router.push(s.auto === 'unsupported' ? '/auto-unsupported' : '/auto-setup')} />

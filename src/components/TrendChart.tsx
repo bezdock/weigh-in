@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import { font, type } from '../theme/tokens';
+import { font, size, space, type } from '../theme/tokens';
 import { Txt } from '../ui/kit';
 import { smooth } from '../features/trend';
 
@@ -25,9 +25,10 @@ export function TrendChart({ points, trend, width, height, goal, goalLabel, axis
   hi += pad;
   const t0 = points[0].t;
   const t1 = points[points.length - 1].t;
-  const L = axis ? 30 : 4;
-  const X = (tm: number) => L + ((tm - t0) / (t1 - t0 || 1)) * (width - L - 6);
-  const Y = (v: number) => 6 + ((hi - v) / (hi - lo || 1)) * (height - 12);
+  // with an axis, the plot starts after a gutter wide enough for the labels at their largest (1.2x)
+  const L = axis ? size.tile : space.text;
+  const X = (tm: number) => L + ((tm - t0) / (t1 - t0 || 1)) * (width - L - space.inline);
+  const Y = (v: number) => space.inline + ((hi - v) / (hi - lo || 1)) * (height - 2 * space.inline);
   const line = points.map((p, i) => `${X(p.t).toFixed(1)},${Y(tr[i]).toFixed(1)}`).join(' ');
   const end = points[points.length - 1];
   const gy = goal !== undefined ? Y(goal) : 0;

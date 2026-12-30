@@ -227,12 +227,21 @@ def crowding(png, items):
     px = im.load()
     W, H = im.size
     band = max(2, round(4 * DP))
+    # The tab bar floats over the scrolling content, so text that has scrolled behind it is hidden and
+    # the dump still lists it. Skip anything that reaches into the bar.
+    tabs = [i['b'][1] for i in items if i['label'].strip() in ('Home', 'Trends', 'History') and i['b'][1] > H * 0.7]
+    bar_top = min(tabs) - round(16 * DP) if len(tabs) >= 3 else H
+    orange = lambda c: abs(c[0] - ACCENT[0]) + abs(c[1] - ACCENT[1]) + abs(c[2] - ACCENT[2]) < 60
     out = []
     for i in items:
         if not i['label'].strip() or i['overlay']:
             continue
         x0, y0, x1, y1 = i['b']
-        if x1 - x0 < 4 or y1 - y0 < 4:
+        if x1 - x0 < 4 or y1 - y0 < 4 or y1 > bar_top:
+            continue
+        # text on an orange fill (the selected chip, a button) is meant to touch it
+        inside = [orange(px[x, y]) for y in range(y0, min(H, y1), 3) for x in range(x0, min(W, x1), 3)]
+        if inside and sum(inside) / len(inside) > 0.3:
             continue
         hits = total = 0
         for y in range(max(0, y0 - band), min(H, y1 + band), 2):
@@ -240,8 +249,7 @@ def crowding(png, items):
                 if x0 <= x < x1 and y0 <= y < y1:
                     continue
                 total += 1
-                r, g, b = px[x, y]
-                if abs(r - ACCENT[0]) + abs(g - ACCENT[1]) + abs(b - ACCENT[2]) < 60:
+                if orange(px[x, y]):
                     hits += 1
         if total and 0.01 < hits / total < 0.6 and hits >= 3:
             out.append(f'"{i["label"][:40]}" is closer than 4 dp to an orange shape')
