@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -72,6 +72,8 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
   const q = { state: state ?? params.state };
   const s = useOrbit();
   const { unit, mass, w } = useUnits();
+  // while the scale is talking, the steps card and Cancel have to fit under the ring without scrolling
+  const ring = useWindowDimensions().height < 800 ? size.ring : size.ringLarge;
   const startCount = useRef(s.readings.length);
   const [phase, setPhase] = useState<Phase>(q.state ?? 'searching');
   const spin = useSharedValue(0);
@@ -153,11 +155,11 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
     return (
       <Shell title="Weigh in" status="Searching">
         <Dial
-          size={size.ringLarge}
+          size={ring}
           top={space.stack}
           overlay={
-            <Animated.View style={[{ position: 'absolute', width: size.ringLarge, height: size.ringLarge }, spinStyle]}>
-              <Svg width={size.ringLarge} height={size.ringLarge} viewBox="0 0 300 300">
+            <Animated.View style={[{ position: 'absolute', width: ring, height: ring }, spinStyle]}>
+              <Svg width={ring} height={ring} viewBox="0 0 300 300">
                 <Path d="M62.32 237.68 A124 124 0 0 1 62.32 62.32" fill="none" stroke={t.accent} strokeWidth={size.stroke} strokeLinecap="round" />
               </Svg>
             </Animated.View>
@@ -188,7 +190,7 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
       <Shell title="Weigh in" status="Scale connected">
         <Dial
           fraction={live.progress}
-          size={size.ringLarge}
+          size={ring}
           top={space.stack}
           below={
             <>
@@ -198,9 +200,9 @@ export default function Weigh({ state }: { state?: Phase } = {}) {
           }
         >
           <View accessibilityLiveRegion="polite">
-            <Txt v="display" maxScale={1.15}>
+            <Txt v={ring === size.ringLarge ? 'display' : 'numeral'} maxScale={1.15}>
               {w(live.weightKg)}
-              <Txt v="title" c="muted" maxScale={1.15} style={{ fontFamily: font.headMedium }}> {unit}</Txt>
+              <Txt v={ring === size.ringLarge ? 'title' : 'subtitle'} c="muted" maxScale={1.15} style={{ fontFamily: font.headMedium }}> {unit}</Txt>
             </Txt>
           </View>
         </Dial>

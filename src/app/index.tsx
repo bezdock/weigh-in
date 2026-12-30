@@ -205,7 +205,7 @@ function StatusLine() {
     );
   }
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push('/auto-setup')} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[2], minHeight: size[8], marginTop: space[1] }}>
+    <Pressable accessibilityRole="button" onPress={() => router.push('/auto-setup')} style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space[2], minHeight: size[8], marginTop: space.inline }}>
       <View style={{ width: 8, height: 8, borderRadius: radius.full, backgroundColor: t.ok }} />
       <Txt v="label" c="muted" style={{ fontFamily: font.body }}>Listening for your scale</Txt>
       <Txt v="label" c="muted" style={{ fontFamily: font.body }}>·</Txt>
@@ -256,7 +256,7 @@ function TrendCard({ rs, goal }: { rs: StoredReading[]; goal?: number }) {
         <View style={{ marginTop: space[3] }}>
           <TrendChart points={pts} trend={tr} width={Math.max(200, (width || 390) - 40 - 34)} height={92} goal={goal !== undefined ? mass(goal) : undefined} goalLabel={goal !== undefined ? `Goal ${w(goal)}` : undefined} />
         </View>
-        <Txt v="caption" c="muted" style={{ marginTop: space[3] }}>The line is the smoothed trend. Dots are daily readings, which can move a kilo with water and food.</Txt>
+        <Txt v="caption" c="muted" style={{ marginTop: space[3] }}>The line is the smoothed trend. Dots are daily readings, which water and food can move by {unit === 'lb' ? '2 lb' : 'a kilo'}.</Txt>
       </Soft>
     </Pressable>
   );
