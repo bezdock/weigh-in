@@ -218,6 +218,16 @@ def density():
 DP = density()
 
 
+def keyboard_top():
+    """Top edge of the on-screen keyboard in pixels, or None when it is hidden. Text under it is hidden too."""
+    im = adb('shell', 'dumpsys', 'input_method', out=True)
+    if b'mInputShown=true' not in im:
+        return None
+    win = adb('shell', 'dumpsys', 'window', 'InputMethod', out=True)
+    tops = [int(y0) for x0, y0, x1, y1 in re.findall(rb'[fF]rame=\[(\d+),(\d+)\]\[(\d+),(\d+)\]', win) if int(y1) - int(y0) > 100 and int(y0) > 0]
+    return min(tops) if tops else None
+
+
 def crowding(png, items):
     """Text that touches a drawn orange shape (the ring, its end caps, progress bars). The layout dump can't
     see shapes drawn with SVG, so this looks at the screenshot: a band 4 dp wide around each piece of text
@@ -231,6 +241,9 @@ def crowding(png, items):
     # the dump still lists it. Skip anything that reaches into the bar.
     tabs = [i['b'][1] for i in items if i['label'].strip() in ('Home', 'Trends', 'History') and i['b'][1] > H * 0.7]
     bar_top = min(tabs) - round(16 * DP) if len(tabs) >= 3 else H
+    kb = keyboard_top()
+    if kb is not None:
+        bar_top = min(bar_top, kb)
     orange = lambda c: abs(c[0] - ACCENT[0]) + abs(c[1] - ACCENT[1]) + abs(c[2] - ACCENT[2]) < 60
     out = []
     for i in items:
