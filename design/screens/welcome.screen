@@ -1,0 +1,13 @@
+screen welcome route=/onboarding platform=android,ios entry title="Welcome"
+  status in_review by=agent
+
+#page stack gap=space.section pad=space.screen bg=color.bg h=fill
+  dial state=empty
+    text type.headline color.accent-text "Thulas"
+    text type.label color.muted "for your smart scale"
+  stack gap=space.stack
+    text as=h1 type.headline color.ink "Step on. Thulas does the rest."
+    text type.body color.ink-2 "Readings add themselves and go to Health Connect. Nothing to tap."
+  #start button kind=primary "Get started"
+    on click -> go profile
+  text type.caption color.muted center "Takes about a minute"

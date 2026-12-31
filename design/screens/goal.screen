@@ -1,0 +1,23 @@
+screen goal kind=sheet platform=android,ios title="Goal weight"
+  states default set
+  status in_review by=agent
+
+#sheet stack gap=space.inset pad=space.screen
+  text as=h2 type.title color.ink "Goal weight"
+  #stepper stack dir=x justify=between align=center
+    chip tone=neutral "-"
+    text type.numeral color.ink "66.0 kg"
+    chip tone=neutral "+"
+  text type.label color.muted center "6.2 kg below today"
+  card
+    stack dir=x justify=between
+      text type.label color.ink-2 "Healthy for 170 cm"
+      text type.label color.ink "53.5 to 66.2 kg"
+    range-bar
+    text type.caption color.muted "BMI 18.5 to 22.9, the range WHO suggests for Asian adults. You can switch ranges in Settings."
+  #same chip tone=neutral "Same as today"
+  #save button kind=primary "Save goal"
+    on click -> close
+  @set #remove button kind=text "Remove goal"
+    on click -> close
+on key esc -> close
