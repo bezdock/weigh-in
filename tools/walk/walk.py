@@ -250,8 +250,8 @@ def crowding(png, items):
         if not i['label'].strip() or i['overlay']:
             continue
         x0, y0, x1, y1 = i['b']
-        # text scrolled up under the status bar is hidden there too
-        if x1 - x0 < 4 or y1 - y0 < 4 or y1 > bar_top or y0 < round(40 * DP):
+        # text scrolled up under the status bar, or the soft fade below it (status bar + 16 dp), is hidden there too
+        if x1 - x0 < 4 or y1 - y0 < 4 or y1 > bar_top or y0 < round(64 * DP):
             continue
         # text on an orange fill (the selected chip, a button) is meant to touch it
         inside = [orange(px[x, y]) for y in range(y0, min(H, y1), 3) for x in range(x0, min(W, x1), 3)]
