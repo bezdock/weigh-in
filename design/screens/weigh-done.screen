@@ -1,0 +1,29 @@
+screen weigh-done route=/weigh platform=android,ios title="Weigh in, done"
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  #bar top-bar title="Done"
+    on click -> back
+  #status chip tone=ok "Reading saved"
+  #ring dial state=reached
+    text type.display color.ink "72.1 kg"
+    chip tone=accent slot=below "-0.3 kg since Tue"
+  #tiles grid cols=2 gap=space.stack
+    card
+      text type.caption color.muted "Body fat"
+      text type.metric color.ink "21.1 %"
+      chip tone=flag "Above range"
+    card
+      text type.caption color.muted "Muscle"
+      text type.metric color.ink "30.9 kg"
+    card
+      text type.caption color.muted "Water"
+      text type.metric color.ink "57.4 %"
+      chip tone=ok "In range"
+    card
+      text type.caption color.muted "BMI"
+      text type.metric color.ink "25.0"
+      chip tone=flag "Above range"
+  #saved text type.label color.muted center "Saved on this phone"
+  #done button kind=primary "Done"
+    on click -> go home-added

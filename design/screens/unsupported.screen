@@ -1,11 +1,16 @@
-screen unsupported route=/onboarding/unsupported platform=android,ios title="Pair your scale"
+screen unsupported route=/onboarding/unsupported platform=android,ios title="Pair, unsupported scale"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
   top-bar title="Pair your scale"
     on click -> back
-  text as=h1 type.headline color.ink "This scale isn't supported yet"
-  text type.body color.ink-2 "Step on the scale so it wakes up, then scan again."
-  text type.caption color.muted "Other scale models may be added later."
-  #scan button kind=primary "Scan again"
+  text as=h1 type.headline color.ink "Thulas doesn't recognise this scale"
+  text type.body color.ink-2 "Thulas is built for one scale model for now, and the scale it can hear talks differently."
+  #tips card
+    text type.body color.ink-2 "1. Step on the scale so it wakes up, then scan again."
+    text type.body color.ink-2 "2. Close the scale maker's own app, it can hold on to the scale."
+    text type.body color.ink-2 "3. Other scale models may be added later."
+  #primary button kind=primary "Scan again"
+    on click -> go pair-searching
+  #secondary button kind=text "Back"
     on click -> back

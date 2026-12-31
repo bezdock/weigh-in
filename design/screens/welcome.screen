@@ -1,4 +1,4 @@
-screen welcome route=/onboarding platform=android,ios entry title="Welcome"
+screen welcome route=/onboarding platform=android,ios title="Welcome"
   status in_review by=agent
 
 #page stack gap=space.section pad=space.screen bg=color.bg h=fill

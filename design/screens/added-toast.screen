@@ -1,0 +1,6 @@
+screen added-toast kind=toast platform=android,ios title="Reading added toast"
+  status in_review by=agent
+
+#toast toast "72.4 kg added. Saved to Health Connect."
+  #not-me button kind=text "Not me"
+    on click -> close

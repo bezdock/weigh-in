@@ -1,12 +1,16 @@
-screen auto-unsupported route=/auto-unsupported platform=android,ios title="Auto-add"
+screen auto-unsupported route=/auto-unsupported platform=android,ios title="Auto-add, not possible on this phone"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
   top-bar title="Auto-add"
     on click -> back
-  card
-    text type.subtitle color.ink "Readings need Thulas open"
-    text type.body color.ink-2 "Your scale only talks to an app that's open, so readings can't add themselves in the background on this phone."
-  text type.caption color.muted "Missed one? The scale button on Home weighs you in by hand."
-  #test button kind=soft "Test my scale again"
-    on click -> back
+  text as=h1 type.headline color.ink "Keep Thulas open to weigh in"
+  text type.body color.ink-2 "Your scale only talks to an app that's open, so readings can't add themselves in the background on this phone."
+  #tips card
+    text type.body color.ink-2 "1. Open Thulas, then step on. The reading starts by itself, no tap needed."
+    text type.body color.ink-2 "2. Keep Thulas on your home screen dock so it's one tap away."
+    text type.body color.ink-2 "3. Missed one? The scale button on Home weighs you in by hand."
+  #primary button kind=primary "Got it"
+    on click -> go home
+  #secondary button kind=text "Test my scale again"
+    on click -> go weigh

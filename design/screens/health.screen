@@ -11,6 +11,6 @@ screen health route=/onboarding/health platform=android,ios title="Health Connec
     text type.body color.ink-2 "Weight, body fat, resting burn (BMR), lean mass, body water and height."
     text type.caption color.muted "Health Connect asks next. You can untick any of these there, now or later."
   #allow button kind=primary "Allow in Health Connect"
-    on click -> go pair
+    on click -> go health-opening
   #later button kind=text "Not now"
-    on click -> go pair
+    on click -> go pair-searching
