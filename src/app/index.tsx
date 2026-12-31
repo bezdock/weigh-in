@@ -14,7 +14,7 @@ import { useUnits } from '../features/units';
 import { DEMO_APP } from '../demo/flag';
 import { useHealthOn } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
-import { font, radius, size, space, type } from '../theme/tokens';
+import { font, motion, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP } from '../brand';
@@ -35,7 +35,8 @@ export default function Home() {
 
   useEffect(() => {
     if (!s.justAdded) return;
-    const id = setTimeout(() => s.clearJustAdded(), 4000);
+    // the toast's Not me is an undo, so it stays as long as the design system's toast contract says (undo-hold)
+    const id = setTimeout(() => s.clearJustAdded(), motion.undoHold);
     return () => clearTimeout(id);
   }, [s.justAdded]);
 

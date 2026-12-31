@@ -8,14 +8,14 @@ import type { StoredReading } from '../data/types';
 import { time } from '../features/format';
 import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
-import { font, radius, size, space, type } from '../theme/tokens';
+import { font, motion, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP } from '../brand';
 
 const DAY = 86_400_000;
 // Eight seconds: long enough to notice and reach Undo, including with TalkBack or large text.
-const UNDO_MS = 8000;
+const UNDO_MS = motion.undoHold;
 const dayLabel = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /**
