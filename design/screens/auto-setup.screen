@@ -1,5 +1,4 @@
 screen auto-setup route=/auto-setup platform=android,ios title="Auto-add"
-  states default paused
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
@@ -17,8 +16,3 @@ screen auto-setup route=/auto-setup platform=android,ios title="Auto-add"
   section-label "Until it's fixed"
   card
     text type.body color.ink-2 "Open Thulas, then step on. It starts reading by itself. Add on the History tab weighs you in by hand."
-  @paused #summary-paused card
-    text type.subtitle color.ink "Auto-add is paused"
-    text type.label color.muted "Your phone put Thulas to sleep, so readings only come in while it's open."
-  @paused #fix button kind=primary "Fix battery setting"
-@paused #summary hide

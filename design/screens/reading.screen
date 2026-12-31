@@ -6,7 +6,7 @@ screen reading kind=sheet platform=android,ios title="Reading"
   text as=h2 type.numeral color.ink "72.4 kg"
   text type.body color.ink-2 "Body fat 21.6 %, muscle 30.7 kg"
   #delete button kind=danger "Delete reading"
-    on click -> close
+    on click -> go history-undo
   #cancel button kind=text "Cancel"
     on click -> close
 on key esc -> close

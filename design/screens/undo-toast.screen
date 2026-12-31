@@ -1,0 +1,6 @@
+screen undo-toast kind=toast platform=android,ios title="Reading deleted toast"
+  status in_review by=agent
+
+#toast toast "Deleted Wed, 30 Dec, 07:42"
+  #undo button kind=text "Undo"
+    on click -> close

@@ -1,5 +1,4 @@
 screen goal kind=sheet platform=android,ios title="Goal weight"
-  states default set
   status in_review by=agent
 
 #sheet stack gap=space.inset pad=space.screen
@@ -17,7 +16,5 @@ screen goal kind=sheet platform=android,ios title="Goal weight"
     text type.caption color.muted "BMI 18.5 to 22.9, the range WHO suggests for Asian adults. You can switch ranges in Settings."
   #same chip tone=neutral "Same as today"
   #save button kind=primary "Save goal"
-    on click -> close
-  @set #remove button kind=text "Remove goal"
     on click -> close
 on key esc -> close

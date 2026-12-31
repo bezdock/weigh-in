@@ -1,5 +1,4 @@
 screen history route=/history platform=android,ios title="History"
-  states default empty undo
   data fixtures/history.json
   status in_review by=agent
 
@@ -29,8 +28,3 @@ screen history route=/history platform=android,ios title="History"
     tab "Trends"
       on click -> go trends
     tab selected "History"
-  @empty #none stack gap=space.inline pad=space.section
-    text type.subtitle color.ink "No readings yet"
-    text type.body color.ink-2 "Step on your scale and the first one appears here."
-  @undo #undo toast "Deleted Wed, 30 Dec, 07:42. Undo"
-    on click -> state default

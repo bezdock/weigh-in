@@ -19,6 +19,6 @@ screen auto route=/onboarding/auto platform=android,ios title="Auto-add"
       chip tone=accent "Open"
   text type.caption color.muted "Your first reading checks this works with your scale. If it can't, Thulas tells you and you open the app before stepping on."
   #done button kind=primary "Done"
-    on click -> go home
+    on click -> go home-empty
   #skip button kind=text "Skip for now"
-    on click -> go home
+    on click -> go home-empty

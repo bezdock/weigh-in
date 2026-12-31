@@ -1,0 +1,32 @@
+screen history-undo route=/history platform=android,ios title="History, reading deleted"
+  data fixtures/history.json
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  #header stack dir=x justify=between align=center
+    stack gap=space.half
+      text as=h1 type.headline color.ink "History"
+      text type.label color.muted "30 readings"
+    #add chip tone=neutral "Add"
+      on click -> go weigh
+  section-label "This week"
+  #this-week card
+    list each=thisWeek
+      row title={.when} value={.weight}
+        on click -> open sheet reading
+        on key enter -> open sheet reading
+  section-label "Last week"
+  #last-week card
+    list each=lastWeek
+      row title={.when} value={.weight}
+        on click -> open sheet reading
+        on key enter -> open sheet reading
+  text type.caption color.muted "Tap a reading to delete it. Add is for a reading the scale missed."
+  #undo toast "Deleted Wed, 30 Dec, 07:42. Undo"
+    on click -> go history
+  tab-bar
+    tab "Home"
+      on click -> go home
+    tab "Trends"
+      on click -> go trends
+    tab selected "History"

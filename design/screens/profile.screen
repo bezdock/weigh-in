@@ -1,5 +1,4 @@
 screen profile route=/onboarding/profile platform=android,ios title="About you"
-  states default error
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
@@ -28,6 +27,6 @@ screen profile route=/onboarding/profile platform=android,ios title="About you"
     frame h=size.button bg=color.field radius=radius.input pad=space.inset
       text type.body color.muted "Add later if you like"
     text type.caption color.muted "Healthy for 170 cm: 53.5 to 66.2 kg. You can set or change this later from Home."
-  @error text type.caption color.danger "Check the height and birth year."
   #continue button kind=primary "Continue"
     on click -> go health
+    on error -> go profile-error

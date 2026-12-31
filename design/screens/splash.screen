@@ -1,0 +1,6 @@
+screen splash route=/ platform=android,ios entry title="Launch"
+  status in_review by=agent
+
+#page stack bg=color.bg h=fill justify=center align=center
+  text as=h1 type.headline color.accent-text "Thulas"
+on enter -> go welcome

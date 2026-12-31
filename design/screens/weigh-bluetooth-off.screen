@@ -1,0 +1,12 @@
+screen weigh-bluetooth-off route=/weigh platform=android,ios title="Weigh in, Bluetooth off"
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  top-bar title="Weigh in"
+    on click -> back
+  text as=h1 type.headline color.ink "Bluetooth is off"
+  text type.body color.ink-2 "Thulas listens to your scale over Bluetooth. Turn it on to weigh in."
+  #primary button kind=primary "Turn on Bluetooth"
+    on click -> go weigh
+  #secondary button kind=text "Not now"
+    on click -> go home
