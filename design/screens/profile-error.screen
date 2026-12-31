@@ -21,7 +21,7 @@ screen profile-error route=/onboarding/profile platform=android,ios title="About
     text type.label color.ink "Units"
     segmented "kg" "lb"
   #goal stack gap=space.inline
-    stack dir=x justify=between align=center
+    row justify=between align=center
       text type.label color.ink "Goal weight"
       text type.label color.muted "Optional"
     frame h=size.button bg=color.field radius=radius.input pad=space.inset

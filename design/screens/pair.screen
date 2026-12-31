@@ -7,8 +7,8 @@ screen pair route=/onboarding/pair platform=android,ios title="Pair, scale found
   frame h=size.ring
   text as=h1 type.headline color.ink "Step on your scale"
   text type.body color.ink-2 "That wakes it up so Thulas can find it."
-  #found card
-    stack dir=x justify=between align=center
+  #found stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
       stack gap=space.half
         text type.subtitle color.ink "Smart scale"
         text type.label color.ok "Recognised"

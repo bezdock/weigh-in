@@ -6,7 +6,7 @@ screen auto-unsupported route=/auto-unsupported platform=android,ios title="Auto
     on click -> back
   text as=h1 type.headline color.ink "Keep Thulas open to weigh in"
   text type.body color.ink-2 "Your scale only talks to an app that's open, so readings can't add themselves in the background on this phone."
-  #tips card
+  #tips stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.body color.ink-2 "1. Open Thulas, then step on. The reading starts by itself, no tap needed."
     text type.body color.ink-2 "2. Keep Thulas on your home screen dock so it's one tap away."
     text type.body color.ink-2 "3. Missed one? The scale button on Home weighs you in by hand."

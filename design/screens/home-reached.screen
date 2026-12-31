@@ -2,34 +2,37 @@ screen home-reached route=/ platform=android,ios title="Home, goal reached"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  #header stack dir=x justify=between align=center
+  #header row justify=between align=center
     stack gap=space.half
       text type.label color.muted "Wednesday 30 December"
       text as=h1 type.title color.ink "Today, 07:42"
     #settings chip tone=neutral "Settings"
       on click -> go settings
-  #ring dial state=reached
+  #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.numeral color.ink "69.8 kg"
-    chip tone=ok "Goal reached"
+    chip tone=accent "Goal reached"
     on click -> open sheet goal
+    on key enter -> open sheet goal
   #goal-line stack gap=space.half align=center
     text type.subtitle color.ink "0.2 kg under your 70.0 kg goal"
     text type.caption color.muted "Tap to keep it or set a new one"
   #listening text type.label color.muted center "Listening for your scale, Health Connect on"
-  #trend card
+  #trend stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.label color.muted "Last 30 days"
     text type.subtitle color.ink "Trend 72.2 kg"
     frame h=size.illustration radius=radius.tile bg=color.seg
     text type.caption color.muted "The line is the smoothed trend. Dots are daily readings, which water and food can move by a kilo."
     on click -> go trends
-  #body card
-    stack dir=x justify=between
+    on key enter -> go trends
+  #body stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
       text type.label color.muted "Your body"
       text type.label color.ink "All 7"
-    row title="Body fat" sub="In the usual range for your age" value="17.8 %"
-    row title="Muscle" sub="Steady over 4 weeks" value="30.7 kg"
-    row title="BMI" sub="A little above 18.5 to 22.9" value="22.7"
+    list-row title="Body fat" sub="In the usual range for your age" value="17.8 %"
+    list-row title="Muscle" sub="Steady over 4 weeks" value="30.7 kg"
+    list-row title="BMI" sub="A little above 18.5 to 22.9" value="22.7"
     on click -> go metrics
+    on key enter -> go metrics
   tab-bar
     tab selected "Home"
     tab "Trends"

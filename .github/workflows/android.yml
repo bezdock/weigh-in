@@ -163,6 +163,11 @@ jobs:
       - run: npm ci
       - name: Playwright for DesignHub's screenshots (this job only)
         run: npm i --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: The app's fonts, so the screenshots use Inter and Space Grotesk like the app
+        run: |
+          mkdir -p ~/.local/share/fonts
+          cp node_modules/@expo-google-fonts/inter/*/Inter_*.ttf node_modules/@expo-google-fonts/space-grotesk/*/SpaceGrotesk_*.ttf ~/.local/share/fonts/
+          fc-cache -f > /dev/null && fc-list | grep -c -e Inter -e 'Space Grotesk'
       - name: Render every DesignHub screen in light and dark at the phone's 360 dp width
         run: |
           mkdir -p pictures/dh

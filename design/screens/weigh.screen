@@ -4,10 +4,10 @@ screen weigh route=/weigh platform=android,ios title="Weigh in, looking for the 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
   #bar top-bar title="Weigh in"
     on click -> back
-  #search dial state=empty
+  #search stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.title color.ink "Step on your scale"
-    text type.label color.muted slot=below "Looking for your scale"
     on done -> go weigh-reading
     on error -> go weigh-not-found
+  text type.label color.muted "Looking for your scale"
   #cancel button kind=text "Cancel"
     on click -> back

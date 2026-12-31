@@ -1,7 +1,7 @@
 screen reading kind=sheet platform=android,ios title="Reading"
   status in_review by=agent
 
-#sheet stack gap=space.inset pad=space.screen
+#sheet stack gap=space.inset pad=space.screen bg=color.nav-solid radius=radius.sheet
   text type.label color.muted "Wednesday 30 December, 07:42"
   text as=h2 type.numeral color.ink "72.4 kg"
   text type.body color.ink-2 "Body fat 21.6 %, muscle 30.7 kg"

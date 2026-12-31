@@ -6,7 +6,7 @@ screen health-opening route=/onboarding/health platform=android,ios title="Healt
     on click -> back
   text as=h1 type.headline color.ink "Share readings with Health Connect"
   text type.body color.ink-2 "Android's health store. Other health apps you connect to it can see your readings there."
-  card
+  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.subtitle color.ink "What Thulas shares"
     text type.body color.ink-2 "Weight, body fat, resting burn (BMR), lean mass, body water and height."
     text type.caption color.muted "Health Connect asks next. You can untick any of these there, now or later."

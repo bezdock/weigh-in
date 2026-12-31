@@ -6,31 +6,31 @@ screen metrics-first route=/metrics platform=android,ios title="Your body, first
     on click -> back
   text type.label color.muted "Today, 07:42"
   section-label "Weight and BMI"
-  card
-    row title="Weight" sub="Your trend shows after a few mornings." value="72.4 kg"
+  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Weight" sub="Your trend shows after a few mornings." value="72.4 kg"
       on click -> go metric
       on key enter -> go metric
-    row title="BMI" sub="Above 18.5 to 22.9. Healthy for your height: 53.5 to 66.2 kg." value="25.0"
+    list-row title="BMI" sub="Above 18.5 to 22.9. Healthy for your height: 53.5 to 66.2 kg." value="25.0"
       on click -> go metric
       on key enter -> go metric
     range-bar
   section-label "Body composition"
-  card
-    row title="Body fat" sub="Usual range for your age and sex: 8 to 19 %." value="21.6 %"
+  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Body fat" sub="Usual range for your age and sex: 8 to 19 %." value="21.6 %"
       on click -> go metric
       on key enter -> go metric
     range-bar
-    row title="Muscle" sub="Skeletal muscle." value="30.7 kg"
+    list-row title="Muscle" sub="Skeletal muscle." value="30.7 kg"
       on click -> go metric
       on key enter -> go metric
-    row title="Body water" sub="Usual range: 50 to 65 %." value="56.9 %"
+    list-row title="Body water" sub="Usual range: 50 to 65 %." value="56.9 %"
       on click -> go metric
       on key enter -> go metric
     range-bar
-    row title="Lean mass" sub="Everything that is not fat." value="56.6 kg"
+    list-row title="Lean mass" sub="Everything that is not fat." value="56.6 kg"
       on click -> go metric
       on key enter -> go metric
-    row title="Resting burn" sub="Calories a day at rest (BMR)." value="1,592 kcal"
+    list-row title="Resting burn" sub="Calories a day at rest (BMR)." value="1,592 kcal"
       on click -> go metric
       on key enter -> go metric
   text type.caption color.muted "Body fat, muscle and water are estimates from your scale. Use them for direction, not as exact numbers."

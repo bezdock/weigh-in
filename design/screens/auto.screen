@@ -6,13 +6,13 @@ screen auto route=/onboarding/auto platform=android,ios title="Auto-add"
     on click -> back
   text as=h1 type.headline color.ink "Let readings add themselves"
   text type.body color.ink-2 "Two settings let Thulas hear your scale even when the app is closed."
-  card
-    stack dir=x justify=between align=center
+  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
       stack gap=space.half
         text type.body color.ink "Nearby devices"
         text type.caption color.muted "So Thulas can hear the scale"
       text type.label color.ok "Allowed"
-    stack dir=x justify=between align=center
+    row justify=between align=center
       stack gap=space.half
         text type.body color.ink "Never sleeping apps"
         text type.caption color.muted "So battery saving can't pause Thulas"

@@ -6,7 +6,7 @@ screen unsupported route=/onboarding/unsupported platform=android,ios title="Pai
     on click -> back
   text as=h1 type.headline color.ink "Thulas doesn't recognise this scale"
   text type.body color.ink-2 "Thulas is built for one scale model for now, and the scale it can hear talks differently."
-  #tips card
+  #tips stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.body color.ink-2 "1. Step on the scale so it wakes up, then scan again."
     text type.body color.ink-2 "2. Close the scale maker's own app, it can hold on to the scale."
     text type.body color.ink-2 "3. Other scale models may be added later."

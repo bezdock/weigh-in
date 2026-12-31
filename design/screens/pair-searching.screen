@@ -7,7 +7,7 @@ screen pair-searching route=/onboarding/pair platform=android,ios title="Pair, l
   frame h=size.ring
   text as=h1 type.headline color.ink "Step on your scale"
   text type.body color.ink-2 "That wakes it up so Thulas can find it."
-  #looking card
+  #looking stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.body color.ink "Looking for your scale"
     text type.caption color.muted "Step on it now"
     on done -> go pair

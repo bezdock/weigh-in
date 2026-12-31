@@ -105,10 +105,18 @@ def swipe_up(fraction=0.45):
 
 
 def to_top():
+    """Swipes down until the screen stops changing. Four fixed swipes weren't always enough to climb
+    back up a long list (History's 31 readings on the wide phone), which left later steps lost."""
     x = SW // 2
-    for _ in range(4):
-        adb('shell', 'input', 'swipe', str(x), str(int(SH * 0.3)), str(x), str(int(SH * 0.85)), '200')
-    time.sleep(0.8)
+    seen = None
+    for _ in range(12):
+        for _ in range(2):
+            adb('shell', 'input', 'swipe', str(x), str(int(SH * 0.3)), str(x), str(int(SH * 0.85)), '200')
+        time.sleep(0.8)
+        now = [(n.get('text'), n.get('content-desc'), n.get('bounds')) for n in nodes()]
+        if now == seen:
+            return
+        seen = now
 
 
 def scroll_tap(label, exact=True, last=False):

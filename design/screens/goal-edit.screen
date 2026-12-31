@@ -1,15 +1,15 @@
 screen goal-edit kind=sheet platform=android,ios title="Goal weight, change or remove"
   status in_review by=agent
 
-#sheet stack gap=space.inset pad=space.screen
+#sheet stack gap=space.inset pad=space.screen bg=color.nav-solid radius=radius.sheet
   text as=h2 type.title color.ink "Goal weight"
-  #stepper stack dir=x justify=between align=center
+  #stepper row justify=between align=center
     chip tone=neutral "-"
     text type.numeral color.ink "66.0 kg"
     chip tone=neutral "+"
   text type.label color.muted center "6.2 kg below today"
-  card
-    stack dir=x justify=between
+  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
       text type.label color.ink-2 "Healthy for 170 cm"
       text type.label color.ink "53.5 to 66.2 kg"
     range-bar

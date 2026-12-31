@@ -2,25 +2,27 @@ screen home-added route=/ platform=android,ios title="Home, reading added"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  #header stack dir=x justify=between align=center
+  #header row justify=between align=center
     stack gap=space.half
       text type.label color.muted "Wednesday 30 December"
       text as=h1 type.title color.ink "Today, 07:42"
     #settings chip tone=neutral "Settings"
       on click -> go settings
-  #ring dial state=progress
+  #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.numeral color.ink "72.4 kg"
     chip tone=neutral "First reading"
     on click -> open sheet goal
+    on key enter -> open sheet goal
   #listening text type.label color.muted center "Listening for your scale, Health Connect on"
-  #body card
-    stack dir=x justify=between
+  #body stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
       text type.label color.muted "Your body"
       text type.label color.ink "All 7"
-    row title="Body fat" sub="In the usual range for your age" value="17.8 %"
-    row title="Muscle" sub="Skeletal muscle" value="30.7 kg"
-    row title="BMI" sub="A little above 18.5 to 22.9" value="23.6"
+    list-row title="Body fat" sub="In the usual range for your age" value="17.8 %"
+    list-row title="Muscle" sub="Skeletal muscle" value="30.7 kg"
+    list-row title="BMI" sub="A little above 18.5 to 22.9" value="23.6"
     on click -> go metrics
+    on key enter -> go metrics
   #toast toast "72.4 kg added. Saved to Health Connect. Not me"
     on click -> go home
   tab-bar

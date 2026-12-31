@@ -6,7 +6,7 @@ screen weigh-not-found route=/weigh platform=android,ios title="Weigh in, scale 
     on click -> back
   text as=h1 type.headline color.ink "Couldn't find your scale"
   text type.body color.ink-2 "Thulas looked for 30 seconds and heard nothing."
-  #tips card
+  #tips stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.body color.ink-2 "1. Step on the scale to wake it, then tap Try again."
     text type.body color.ink-2 "2. Close the scale maker's own app, it can hold on to the scale."
     text type.body color.ink-2 "3. Check the scale's batteries if its screen stays dark."

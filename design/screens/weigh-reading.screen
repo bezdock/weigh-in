@@ -5,15 +5,15 @@ screen weigh-reading route=/weigh platform=android,ios title="Weigh in, reading"
   #bar top-bar title="Weigh in"
     on click -> back
   #status chip tone=neutral "Scale connected"
-  #ring dial state=progress
+  #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.numeral color.ink "72.1 kg"
-    text type.body color.ink-2 slot=below "Stay barefoot and still"
-    text type.label color.muted slot=below "Reading 50%"
     on done -> go weigh-done
     on error -> go weigh-not-found
-  #steps card
-    row title="Weight" sub="72.1 kg, locked in"
-    row title="Body composition" sub="Reading through your feet"
-    row title="Save to Health Connect" sub="Right after the reading finishes"
+  text type.body color.ink-2 "Stay barefoot and still"
+  text type.label color.muted "Reading 50%"
+  #steps stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Weight" sub="72.1 kg, locked in"
+    list-row title="Body composition" sub="Reading through your feet"
+    list-row title="Save to Health Connect" sub="Right after the reading finishes"
   #cancel button kind=soft "Cancel"
     on click -> back
