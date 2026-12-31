@@ -244,6 +244,14 @@ def crowding(png, items):
     kb = keyboard_top()
     if kb is not None:
         bar_top = min(bar_top, kb)
+    # Floating bars (the added toast, Undo) cover whatever scrolls under them, so text there is hidden.
+    groups = {}
+    for i in items:
+        if i['overlay'] and i['overlay'] not in ('overlay-demotag', 'overlay-nav'):
+            g = groups.setdefault(i['overlay'], list(i['b']))
+            g[0], g[1], g[2], g[3] = min(g[0], i['b'][0]), min(g[1], i['b'][1]), max(g[2], i['b'][2]), max(g[3], i['b'][3])
+    pad = round(16 * DP)
+    covered = [(g[0] - pad, g[1] - pad, g[2] + pad, g[3] + pad) for g in groups.values()]
     orange = lambda c: abs(c[0] - ACCENT[0]) + abs(c[1] - ACCENT[1]) + abs(c[2] - ACCENT[2]) < 60
     out = []
     for i in items:
@@ -252,6 +260,8 @@ def crowding(png, items):
         x0, y0, x1, y1 = i['b']
         # text scrolled up under the status bar, or the soft fade below it (status bar + 16 dp), is hidden there too
         if x1 - x0 < 4 or y1 - y0 < 4 or y1 > bar_top or y0 < round(64 * DP):
+            continue
+        if any(x0 < c[2] and x1 > c[0] and y0 < c[3] and y1 > c[1] for c in covered):
             continue
         # text on an orange fill (the selected chip, a button) is meant to touch it
         inside = [orange(px[x, y]) for y in range(y0, min(H, y1), 3) for x in range(x0, min(W, x1), 3)]

@@ -158,7 +158,7 @@ function UndoBar({ text, onUndo }: { text: string; onUndo: () => void }) {
   const { t } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View testID="overlay-undo" style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 + 72 + 12 }} accessibilityLiveRegion="polite">
+    <View testID="overlay-undo" style={{ position: 'absolute', left: space.section, right: space.section, bottom: insets.bottom + space.section + size.tabBar + space.stack }} accessibilityLiveRegion="polite">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: size.row, paddingLeft: space[4], paddingRight: space[2], borderRadius: radius.full, backgroundColor: t.tipBg }}>
         <Txt numberOfLines={1} style={{ ...type.body, flex: 1, color: t.tipInk }}>{text}</Txt>
         <Pressable accessibilityRole="button" onPress={onUndo} style={{ height: size.tile, paddingHorizontal: space[4], borderRadius: radius.full, justifyContent: 'center' }}>
