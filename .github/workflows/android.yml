@@ -148,6 +148,47 @@ jobs:
           name: demo-walk-${{ matrix.name }}
           path: walk/*.png
 
+  # DesignHub's screens beside the app's own pictures of the same view, light and dark, for review.
+  # Playwright is installed here only, for designhub render --png; it isn't a project dependency.
+  design-pictures:
+    needs: [checks, demo-walk]
+    if: ${{ !cancelled() && needs.checks.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright for DesignHub's screenshots (this job only)
+        run: npm i --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: Render every DesignHub screen in light and dark at the phone's 360 dp width
+        run: |
+          mkdir -p pictures/dh
+          for s in $(npx designhub screens | awk '{print $2}'); do
+            for th in light dark; do npx designhub render "$s" --platform android --theme "$th" --width 360 --png "pictures/dh/$s-$th.png"; done
+          done
+          ls pictures/dh | wc -l
+      - name: DesignHub's layout and accessibility checks on each screen (report only)
+        continue-on-error: true
+        run: |
+          for s in $(npx designhub screens | awk '{print $2}'); do npx designhub render "$s" --platform android --check || true; done
+      - uses: actions/download-artifact@v4
+        with: { name: demo-walk-phone-dark-gesture, path: pictures/walk-dark }
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: { name: demo-walk-phone-light-3button, path: pictures/walk-light }
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: { name: 'screens-${{ github.sha }}', path: pictures/app }
+      - name: Pair each screen with the app's picture and print the pairs into the log
+        run: python3 -m pip install --quiet --user pillow && python3 tools/design/pictures.py pictures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-pictures-${{ github.sha }}
+          path: pictures/pairs/
+
   apk:
     needs: checks
     runs-on: ubuntu-latest

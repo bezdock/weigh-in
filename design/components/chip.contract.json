@@ -26,12 +26,16 @@
     "root.padding-x": "{space.stack}",
     "root.gap": "{space.inline}",
     "neutral.root.bg": "{color.seg}",
+    "neutral.label.color": "{color.ink-2}",
     "accent.root.bg": "{color.accent-soft}",
     "accent.label.color": "{color.accent-text}",
+    "ok.label.color": "{color.ok}",
+    "flag.label.color": "{color.flag}",
     "label.type": "{type.label}"
   },
   "rules": [
-    "One line; the label shortens rather than wrapping"
+    "One line; the label shortens rather than wrapping",
+    "ok and flag have no fill: the label and icon take the status colour, like the app's range marks"
   ],
   "impl": "src/ui/kit.tsx",
   "a11y": {

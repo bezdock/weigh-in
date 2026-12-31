@@ -36,7 +36,11 @@
     "root.bg@disabled": "{color.track}",
     "label.color@disabled": "{color.muted}",
     "root.press-duration": "{motion.duration.micro}",
-    "root.press-ease": "{motion.ease.press}"
+    "root.press-ease": "{motion.ease.press}",
+    "primary.root.bg@disabled": "{color.track}",
+    "primary.label.color@disabled": "{color.muted}",
+    "danger.root.bg@disabled": "{color.track}",
+    "danger.label.color@disabled": "{color.muted}"
   },
   "a11y": {
     "role": "button",
