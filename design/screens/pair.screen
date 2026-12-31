@@ -1,0 +1,31 @@
+screen pair route=/onboarding/pair platform=android,ios title="Pair your scale"
+  states searching default not-recognised
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  top-bar title="Step 3 of 4"
+    on click -> back
+  frame h=size.ring
+  text as=h1 type.headline color.ink "Step on your scale"
+  text type.body color.ink-2 "That wakes it up so Thulas can find it."
+  #found card
+    stack dir=x justify=between align=center
+      stack gap=space.half
+        text type.subtitle color.ink "Smart scale"
+        text type.label color.ok "Recognised"
+        text type.caption color.muted "Found nearby"
+      #pair-button chip tone=accent "Pair"
+        on click -> go auto
+  @searching #looking card
+    text type.body color.muted "Looking for your scale"
+  @not-recognised #unknown card
+    stack dir=x justify=between align=center
+      stack gap=space.half
+        text type.subtitle color.ink "Smart scale"
+        text type.label color.flag "Not recognised"
+        text type.caption color.muted "Found nearby"
+      chip tone=neutral "Why"
+        on click -> go unsupported
+  text type.caption color.muted "Close the scale maker's own app while pairing, so the scale talks to Thulas."
+@searching #found hide
+@not-recognised #found hide

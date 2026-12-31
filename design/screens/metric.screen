@@ -1,0 +1,22 @@
+screen metric route=/metric/:key platform=android,ios title="Body fat"
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  top-bar title="Body fat"
+    on click -> back
+  text type.label color.muted "Today, 07:42"
+  text as=h1 type.numeral color.ink "21.6 %"
+  card
+    range-bar
+    stack dir=x justify=between
+      text type.caption color.muted "Low"
+      text type.caption color.muted "Healthy, 8 to 19%"
+      text type.caption color.muted "High"
+  card
+    text type.label color.muted "Last 30 days"
+    text type.subtitle color.ink "-0.6 %"
+    frame h=size.illustration radius=radius.tile bg=color.seg
+    text type.caption color.muted "22.2% to 21.6%"
+  card
+    text type.subtitle color.ink "What this means"
+    text type.body color.ink-2 "Body fat reads steadiest first thing in the morning, before food and drink."

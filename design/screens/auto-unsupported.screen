@@ -1,0 +1,12 @@
+screen auto-unsupported route=/auto-unsupported platform=android,ios title="Auto-add"
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  top-bar title="Auto-add"
+    on click -> back
+  card
+    text type.subtitle color.ink "Readings need Thulas open"
+    text type.body color.ink-2 "Your scale only talks to an app that's open, so readings can't add themselves in the background on this phone."
+  text type.caption color.muted "Missed one? The scale button on Home weighs you in by hand."
+  #test button kind=soft "Test my scale again"
+    on click -> back

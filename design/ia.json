@@ -1,0 +1,62 @@
+{
+  "nav": "tabs",
+  "tabs": [
+    {
+      "id": "home",
+      "label": "Home"
+    },
+    {
+      "id": "trends",
+      "label": "Trends"
+    },
+    {
+      "id": "history",
+      "label": "History"
+    }
+  ],
+  "screens": {
+    "welcome": [
+      "profile"
+    ],
+    "profile": [
+      "health"
+    ],
+    "health": [
+      "pair"
+    ],
+    "pair": [
+      "auto",
+      "unsupported"
+    ],
+    "auto": [
+      "home"
+    ],
+    "home": [
+      "weigh",
+      "goal",
+      "metrics",
+      "settings",
+      "auto-setup",
+      "auto-unsupported"
+    ],
+    "metrics": [
+      "metric"
+    ],
+    "trends": [],
+    "history": [
+      "reading",
+      "weigh"
+    ],
+    "settings": [
+      "goal",
+      "pair",
+      "auto-setup"
+    ]
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

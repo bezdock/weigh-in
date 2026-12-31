@@ -1,0 +1,11 @@
+screen unsupported route=/onboarding/unsupported platform=android,ios title="Pair your scale"
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  top-bar title="Pair your scale"
+    on click -> back
+  text as=h1 type.headline color.ink "This scale isn't supported yet"
+  text type.body color.ink-2 "Step on the scale so it wakes up, then scan again."
+  text type.caption color.muted "Other scale models may be added later."
+  #scan button kind=primary "Scan again"
+    on click -> back

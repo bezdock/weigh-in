@@ -14,7 +14,7 @@ import { useUnits } from '../features/units';
 import { DEMO_APP } from '../demo/flag';
 import { useHealthOn } from '../health/sync';
 import { useTheme } from '../theme/ThemeProvider';
-import { font, radius, size, space, type } from '../theme/tokens';
+import { font, motion, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Ground, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP } from '../brand';
@@ -35,7 +35,8 @@ export default function Home() {
 
   useEffect(() => {
     if (!s.justAdded) return;
-    const id = setTimeout(() => s.clearJustAdded(), 4000);
+    // the toast's Not me is an undo, so it stays as long as the design system's toast contract says (undo-hold)
+    const id = setTimeout(() => s.clearJustAdded(), motion.undoHold);
     return () => clearTimeout(id);
   }, [s.justAdded]);
 
@@ -347,7 +348,7 @@ function AddedToast({ weight }: { weight: string }) {
   const health = useHealthOn();
   const insets = useSafeAreaInsets();
   return (
-    <View testID="overlay-toast" style={{ position: 'absolute', left: 12, right: 12, top: insets.top + (DEMO_APP ? 22 : 8), zIndex: 2 }} accessibilityRole="alert">
+    <View testID="overlay-toast" style={{ position: 'absolute', left: space.section, right: space.section, bottom: insets.bottom + space.section + size.tabBar + space.stack, zIndex: 2 }} accessibilityRole="alert">
       <Soft r={22} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[3], paddingLeft: space[4], backgroundColor: t.navSolid }}>
         <View style={{ width: size[8], height: size[8], borderRadius: radius.full, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check" color={t.onAccent} size={16} stroke={2.6} />

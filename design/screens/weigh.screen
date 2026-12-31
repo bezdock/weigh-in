@@ -1,0 +1,84 @@
+screen weigh route=/weigh platform=android,ios title="Weigh in"
+  states searching reading default bluetooth-off not-found
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  #bar top-bar title="Weigh in"
+    on click -> back
+  #search dial state=empty
+    text type.title color.ink "Step on your scale"
+    text type.label color.muted slot=below "Looking for your scale"
+  #cancel button kind=text "Cancel"
+    on click -> back
+  @reading #ring-reading dial state=progress
+    text type.numeral color.ink "72.1 kg"
+    text type.body color.ink-2 slot=below "Stay barefoot and still"
+    text type.label color.muted slot=below "Reading 50%"
+  @reading #steps card
+    row title="Weight" sub="72.1 kg, locked in"
+    row title="Body composition" sub="Reading through your feet"
+    row title="Save to Health Connect" sub="Right after the reading finishes"
+  @bluetooth-off #bt stack gap=space.stack
+    text as=h1 type.headline color.ink "Bluetooth is off"
+    text type.body color.ink-2 "Thulas listens to your scale over Bluetooth. Turn it on to weigh in."
+    button kind=primary "Turn on Bluetooth"
+      on click -> state searching
+    button kind=text "Not now"
+      on click -> back
+  @not-found #nf stack gap=space.stack
+    text as=h1 type.headline color.ink "Couldn't find your scale"
+    text type.body color.ink-2 "Thulas looked for 30 seconds and heard nothing."
+    card
+      text type.body color.ink-2 "1. Step on the scale to wake it, then tap Try again."
+      text type.body color.ink-2 "2. Close the scale maker's own app, it can hold on to the scale."
+      text type.body color.ink-2 "3. Check the scale's batteries if its screen stays dark."
+    button kind=primary "Try again"
+      on click -> state searching
+    button kind=text "Pair a different scale"
+      on click -> go pair
+  #done-ring dial state=reached
+    text type.display color.ink "72.1 kg"
+    chip tone=accent slot=below "-0.3 kg since Tue"
+  #tiles grid cols=2 gap=space.stack
+    card
+      text type.caption color.muted "Body fat"
+      text type.metric color.ink "21.1 %"
+      chip tone=flag "Above range"
+    card
+      text type.caption color.muted "Muscle"
+      text type.metric color.ink "30.9 kg"
+    card
+      text type.caption color.muted "Water"
+      text type.metric color.ink "57.4 %"
+      chip tone=ok "In range"
+    card
+      text type.caption color.muted "BMI"
+      text type.metric color.ink "25.0"
+      chip tone=flag "Above range"
+  #saved text type.label color.muted center "Saved on this phone"
+  #done button kind=primary "Done"
+    on click -> go home
+  on enter -> state searching
+@searching #done-ring hide
+@searching #tiles hide
+@searching #saved hide
+@searching #done hide
+@reading #search hide
+@reading #done-ring hide
+@reading #tiles hide
+@reading #saved hide
+@reading #done hide
+@default #search hide
+@default #cancel hide
+@bluetooth-off #search hide
+@bluetooth-off #cancel hide
+@bluetooth-off #done-ring hide
+@bluetooth-off #tiles hide
+@bluetooth-off #saved hide
+@bluetooth-off #done hide
+@not-found #search hide
+@not-found #cancel hide
+@not-found #done-ring hide
+@not-found #tiles hide
+@not-found #saved hide
+@not-found #done hide

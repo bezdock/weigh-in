@@ -1,0 +1,16 @@
+screen health route=/onboarding/health platform=android,ios title="Health Connect"
+  status in_review by=agent
+
+#page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  top-bar title="Step 2 of 4"
+    on click -> back
+  text as=h1 type.headline color.ink "Share readings with Health Connect"
+  text type.body color.ink-2 "Android's health store. Other health apps you connect to it can see your readings there."
+  card
+    text type.subtitle color.ink "What Thulas shares"
+    text type.body color.ink-2 "Weight, body fat, resting burn (BMR), lean mass, body water and height."
+    text type.caption color.muted "Health Connect asks next. You can untick any of these there, now or later."
+  #allow button kind=primary "Allow in Health Connect"
+    on click -> go pair
+  #later button kind=text "Not now"
+    on click -> go pair

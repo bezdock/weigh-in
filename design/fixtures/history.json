@@ -1,0 +1,15 @@
+{
+  "default": {
+    "thisWeek": [
+      { "id": "r1", "when": "Wed, 30 Dec, 07:42", "weight": "72.4 kg" },
+      { "id": "r2", "when": "Tue, 29 Dec, 07:40", "weight": "72.6 kg" },
+      { "id": "r3", "when": "Mon, 28 Dec, 07:43", "weight": "72.8 kg" }
+    ],
+    "lastWeek": [
+      { "id": "r4", "when": "Sun, 27 Dec, 07:36", "weight": "72.5 kg" },
+      { "id": "r5", "when": "Sat, 26 Dec, 07:52", "weight": "72.4 kg" },
+      { "id": "r6", "when": "Fri, 25 Dec, 07:45", "weight": "72.6 kg" }
+    ]
+  },
+  "empty": { "thisWeek": [], "lastWeek": [] }
+}

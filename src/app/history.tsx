@@ -8,14 +8,14 @@ import type { StoredReading } from '../data/types';
 import { time } from '../features/format';
 import { useUnits } from '../features/units';
 import { useTheme } from '../theme/ThemeProvider';
-import { font, radius, size, space, type } from '../theme/tokens';
+import { font, motion, radius, size, space, type } from '../theme/tokens';
 import { Icon } from '../ui/icons';
 import { Button, Ground, SectionLabel, Soft, Txt, useScreenSpace } from '../ui/kit';
 import { APP } from '../brand';
 
 const DAY = 86_400_000;
 // Eight seconds: long enough to notice and reach Undo, including with TalkBack or large text.
-const UNDO_MS = 8000;
+const UNDO_MS = motion.undoHold;
 const dayLabel = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /**
@@ -158,7 +158,7 @@ function UndoBar({ text, onUndo }: { text: string; onUndo: () => void }) {
   const { t } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View testID="overlay-undo" style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24 + 72 + 12 }} accessibilityLiveRegion="polite">
+    <View testID="overlay-undo" style={{ position: 'absolute', left: space.section, right: space.section, bottom: insets.bottom + space.section + size.tabBar + space.stack }} accessibilityLiveRegion="polite">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: size.row, paddingLeft: space[4], paddingRight: space[2], borderRadius: radius.full, backgroundColor: t.tipBg }}>
         <Txt numberOfLines={1} style={{ ...type.body, flex: 1, color: t.tipInk }}>{text}</Txt>
         <Pressable accessibilityRole="button" onPress={onUndo} style={{ height: size.tile, paddingHorizontal: space[4], borderRadius: radius.full, justifyContent: 'center' }}>
