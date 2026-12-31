@@ -42,6 +42,9 @@ const PATHS: Record<string, (c: string) => React.ReactNode> = {
     </>
   ),
   heart: (c) => <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8 12h2l1.5-2 2 4 1.5-2h1" stroke={c} />,
+  target: (c) => <Path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" stroke={c} />,
+  plus: (c) => <Path d="M12 5v14M5 12h14" stroke={c} />,
+  minus: (c) => <Path d="M5 12h14" stroke={c} />,
   trash: (c) => <Path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" stroke={c} />,
 };
 

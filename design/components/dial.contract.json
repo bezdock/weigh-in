@@ -1,0 +1,57 @@
+{
+  "name": "dial",
+  "description": "The signature ring: track, orange arc, end dot, with text inside and under it",
+  "anatomy": [
+    "root",
+    "track",
+    "arc",
+    "dot?",
+    "centre",
+    "below?"
+  ],
+  "props": {
+    "state": [
+      "empty",
+      "live",
+      "progress",
+      "reached"
+    ]
+  },
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "root.size": "{size.ring}",
+    "track.color": "{color.track}",
+    "track.width": "{size.stroke}",
+    "arc.color": "{color.accent}",
+    "dot.color": "{color.on-accent}",
+    "centre.value": "{type.numeral}",
+    "centre.label": "{type.label}",
+    "below.gap": "{space.ring-label}",
+    "centre.gap": "{space.ring-label}",
+    "arc.fill-duration": "{motion.duration.long}",
+    "arc.fill-ease": "{motion.ease.ring}"
+  },
+  "a11y": {
+    "role": "button",
+    "minTarget": 48,
+    "label": "Today’s weight, then distance to the goal",
+    "focusRing": "{color.focus}"
+  },
+  "rules": [
+    "Text under the ring starts below the end caps plus ring-label, never level with them",
+    "Centre text keeps ring-label from the stroke on every side",
+    "Centre text scales to 1.15x at most so it stays inside",
+    "One number inside the ring; everything else goes under it or on a card"
+  ],
+  "impl": "src/components/Dial.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{color.paper.100}"
+    },
+    "glow-1": {
+      "$value": "{color.orange.a12}"
+    },
+    "glow-2": {
+      "$value": "{color.blue.light-a16}"
+    },
+    "surf": {
+      "$value": "{color.white.a66}"
+    },
+    "edge": {
+      "$value": "{color.white.a95}"
+    },
+    "hi": {
+      "$value": "{color.white.100}"
+    },
+    "shadow": {
+      "$value": "{color.umber.a14}"
+    },
+    "card-shadow": {
+      "$value": "{color.black.a18}"
+    },
+    "scrim": {
+      "$value": "{color.black.a50}"
+    },
+    "ink": {
+      "$value": "{color.grey.950}"
+    },
+    "ink-2": {
+      "$value": "{color.grey.800}"
+    },
+    "muted": {
+      "$value": "{color.grey.600}"
+    },
+    "accent": {
+      "$value": "{color.orange.600}"
+    },
+    "on-accent": {
+      "$value": "{color.white.100}"
+    },
+    "accent-text": {
+      "$value": "{color.orange.700}"
+    },
+    "accent-soft": {
+      "$value": "{color.orange.a10}"
+    },
+    "track": {
+      "$value": "{color.ink.a08}"
+    },
+    "ok": {
+      "$value": "{color.green.700}"
+    },
+    "flag": {
+      "$value": "{color.violet.700}"
+    },
+    "nav": {
+      "$value": "{color.white.a80}"
+    },
+    "nav-solid": {
+      "$value": "{color.paper.50}"
+    },
+    "grid": {
+      "$value": "{color.ink.a10}"
+    },
+    "tip-bg": {
+      "$value": "{color.grey.950}"
+    },
+    "tip-ink": {
+      "$value": "{color.paper.100}"
+    },
+    "seg": {
+      "$value": "{color.ink.a05}"
+    },
+    "danger": {
+      "$value": "{color.red.700}"
+    },
+    "on-danger": {
+      "$value": "{color.white.100}"
+    },
+    "field": {
+      "$value": "{color.white.a85}"
+    },
+    "focus": {
+      "$value": "{color.orange.700}",
+      "$description": "Focus ring"
+    }
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

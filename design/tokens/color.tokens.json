@@ -1,0 +1,565 @@
+{
+  "color": {
+    "$type": "color",
+    "orange": {
+      "200": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7828,
+            0.1415,
+            51.41
+          ]
+        },
+        "$description": "Orange text on dark, lifted from #FF8A4C to pass APCA Lc 60"
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5831,
+            0.1899,
+            37.19
+          ]
+        },
+        "$description": "Signal orange, the brand colour"
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.518,
+            0.1639,
+            38.07
+          ]
+        },
+        "$description": "Orange text on light"
+      },
+      "a20": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5831,
+            0.1899,
+            37.19
+          ],
+          "alpha": 0.2
+        }
+      },
+      "a12": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5831,
+            0.1899,
+            37.19
+          ],
+          "alpha": 0.12
+        }
+      },
+      "a10": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5831,
+            0.1899,
+            37.19
+          ],
+          "alpha": 0.1
+        }
+      },
+      "soft-a16": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7258,
+            0.1782,
+            43.19
+          ],
+          "alpha": 0.16
+        }
+      }
+    },
+    "graphite": {
+      "900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2566,
+            0.0157,
+            269.06
+          ]
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2052,
+            0.0123,
+            270.75
+          ]
+        },
+        "$description": "Dark ground"
+      },
+      "a88": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2571,
+            0.0175,
+            270.65
+          ],
+          "alpha": 0.88
+        }
+      }
+    },
+    "paper": {
+      "50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9947,
+            0.0045,
+            78.3
+          ]
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9591,
+            0.0074,
+            80.72
+          ]
+        },
+        "$description": "Light ground"
+      }
+    },
+    "grey": {
+      "50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.97,
+            0.0029,
+            264.54
+          ]
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.887,
+            0.0093,
+            258.34
+          ]
+        },
+        "$description": "Secondary text on dark, lifted to keep it above muted"
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7804,
+            0.0205,
+            260.17
+          ]
+        },
+        "$description": "Muted text on dark, lifted from #8E96A2 to pass APCA Lc 60"
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5054,
+            0.019,
+            262.69
+          ]
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.3666,
+            0.0132,
+            261.74
+          ]
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2009,
+            0.0081,
+            274.5
+          ]
+        }
+      }
+    },
+    "white": {
+      "100": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "a04": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.04
+        }
+      },
+      "a06": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.06
+        }
+      },
+      "a08": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.08
+        }
+      },
+      "a10": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.1
+        }
+      },
+      "a12": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.12
+        }
+      },
+      "a66": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.66
+        }
+      },
+      "a80": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.8
+        }
+      },
+      "a85": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.85
+        }
+      },
+      "a95": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "alpha": 0.95
+        }
+      }
+    },
+    "ink": {
+      "a05": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2009,
+            0.0081,
+            274.5
+          ],
+          "alpha": 0.05
+        }
+      },
+      "a08": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2009,
+            0.0081,
+            274.5
+          ],
+          "alpha": 0.08
+        }
+      },
+      "a10": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2009,
+            0.0081,
+            274.5
+          ],
+          "alpha": 0.1
+        }
+      }
+    },
+    "black": {
+      "a18": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.18
+        }
+      },
+      "a45": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.45
+        }
+      },
+      "a50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.5
+        }
+      }
+    },
+    "umber": {
+      "950": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.1819,
+            0.0213,
+            45.35
+          ]
+        }
+      },
+      "a14": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.296,
+            0.0438,
+            64.71
+          ],
+          "alpha": 0.14
+        }
+      }
+    },
+    "blue": {
+      "dark-a20": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5423,
+            0.1008,
+            263.23
+          ],
+          "alpha": 0.2
+        }
+      },
+      "light-a16": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6419,
+            0.0969,
+            263.54
+          ],
+          "alpha": 0.16
+        }
+      }
+    },
+    "green": {
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7746,
+            0.148,
+            166.14
+          ]
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5157,
+            0.103,
+            166.11
+          ]
+        }
+      }
+    },
+    "violet": {
+      "200": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7819,
+            0.1269,
+            297.34
+          ]
+        },
+        "$description": "Flag text on dark, lifted from #A78BFA to pass APCA Lc 60"
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.4907,
+            0.2412,
+            292.58
+          ]
+        }
+      }
+    },
+    "red": {
+      "200": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7858,
+            0.1285,
+            8.93
+          ]
+        },
+        "$description": "Delete on dark, lifted from #FF6B81 to pass APCA Lc 60"
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5293,
+            0.1878,
+            18.84
+          ]
+        }
+      }
+    }
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent",
+      "pairs": [
+        [
+          "color.ink",
+          "color.bg"
+        ],
+        [
+          "color.ink-2",
+          "color.bg"
+        ],
+        [
+          "color.muted",
+          "color.bg"
+        ],
+        [
+          "color.accent-text",
+          "color.bg"
+        ],
+        [
+          "color.on-accent",
+          "color.accent"
+        ],
+        [
+          "color.ok",
+          "color.bg"
+        ],
+        [
+          "color.flag",
+          "color.bg"
+        ],
+        [
+          "color.danger",
+          "color.bg"
+        ],
+        [
+          "color.on-danger",
+          "color.danger"
+        ],
+        [
+          "color.tip-ink",
+          "color.tip-bg"
+        ],
+        {
+          "fg": "color.ink",
+          "bg": "color.surf",
+          "over": "color.bg"
+        },
+        {
+          "fg": "color.muted",
+          "bg": "color.surf",
+          "over": "color.bg"
+        },
+        {
+          "fg": "color.accent",
+          "bg": "color.bg",
+          "size": "ui",
+          "exempt": "brand orange ring and button; Lc 29.9 against the 30 minimum in dark"
+        }
+      ]
+    }
+  }
+}

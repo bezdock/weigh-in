@@ -1,0 +1,35 @@
+{
+  "name": "sheet",
+  "description": "Bottom sheet over a dimmed screen, like the goal sheet and delete",
+  "anatomy": [
+    "scrim",
+    "root",
+    "handle",
+    "title",
+    "body",
+    "actions"
+  ],
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "scrim.bg": "{color.scrim}",
+    "root.bg": "{color.nav-solid}",
+    "root.radius": "{radius.sheet}",
+    "root.padding": "{space.screen}",
+    "title.type": "{type.title}",
+    "body.gap": "{space.inset}",
+    "root.enter-duration": "{motion.duration.medium}",
+    "root.enter-ease": "{motion.ease.sheet}"
+  },
+  "rules": [
+    "Tapping the scrim closes it"
+  ],
+  "impl": "src/app/goal.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

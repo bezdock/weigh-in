@@ -1,0 +1,13 @@
+# DesignHub: validates design/ and the UI code each pull request changes. https://designhub.bezdock.com/docs/ci
+name: design
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: bezdock/designhub/check@v1

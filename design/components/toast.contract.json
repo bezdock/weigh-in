@@ -1,0 +1,31 @@
+{
+  "name": "toast",
+  "description": "Added and Undo bars that float above the tab bar",
+  "anatomy": [
+    "root",
+    "icon?",
+    "text",
+    "action?"
+  ],
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "root.bg": "{color.tip-bg}",
+    "text.color": "{color.tip-ink}",
+    "root.radius": "{radius.stat}",
+    "root.padding": "{space.inset}",
+    "text.type": "{type.label}",
+    "root.hold-duration": "{motion.duration.undo-hold}"
+  },
+  "rules": [
+    "Undo stays for motion.duration.undo-hold"
+  ],
+  "impl": "src/app/history.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

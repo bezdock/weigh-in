@@ -1,5 +1,14 @@
 {
   "enabledPlugins": {
-    "expo@claude-plugins-official": true
+    "expo@claude-plugins-official": true,
+    "designhub@designhub": true
+  },
+  "extraKnownMarketplaces": {
+    "designhub": {
+      "source": {
+        "source": "github",
+        "repo": "bezdock/designhub"
+      }
+    }
   }
 }

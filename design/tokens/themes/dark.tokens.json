@@ -1,0 +1,125 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "$value": "{color.graphite.950}",
+      "$description": "Page ground"
+    },
+    "glow-1": {
+      "$value": "{color.orange.a20}",
+      "$description": "Warm glow at the top of the page"
+    },
+    "glow-2": {
+      "$value": "{color.blue.dark-a20}",
+      "$description": "Cool glow lower right"
+    },
+    "surf": {
+      "$value": "{color.white.a06}",
+      "$description": "Soft card fill, glass but not glass"
+    },
+    "edge": {
+      "$value": "{color.white.a10}",
+      "$description": "Card and control edge"
+    },
+    "hi": {
+      "$value": "{color.white.a12}",
+      "$description": "Bright top edge of a card"
+    },
+    "shadow": {
+      "$value": "{color.black.a45}",
+      "$description": "Deep shadow"
+    },
+    "card-shadow": {
+      "$value": "{color.black.a18}",
+      "$description": "Shadow under cards"
+    },
+    "scrim": {
+      "$value": "{color.black.a50}",
+      "$description": "Backdrop behind sheets"
+    },
+    "ink": {
+      "$value": "{color.grey.50}",
+      "$description": "Main text"
+    },
+    "ink-2": {
+      "$value": "{color.grey.100}",
+      "$description": "Secondary text"
+    },
+    "muted": {
+      "$value": "{color.grey.300}",
+      "$description": "Hints and metadata"
+    },
+    "accent": {
+      "$value": "{color.orange.600}",
+      "$description": "Ring, primary button, selected tab"
+    },
+    "on-accent": {
+      "$value": "{color.white.100}",
+      "$description": "Text and icons on accent"
+    },
+    "accent-text": {
+      "$value": "{color.orange.200}",
+      "$description": "Orange text and links"
+    },
+    "accent-soft": {
+      "$value": "{color.orange.soft-a16}",
+      "$description": "Selected chip and tab fill"
+    },
+    "track": {
+      "$value": "{color.white.a08}",
+      "$description": "Ring track, dividers, progress track"
+    },
+    "ok": {
+      "$value": "{color.green.300}",
+      "$description": "In range, connected"
+    },
+    "flag": {
+      "$value": "{color.violet.200}",
+      "$description": "Outside range, needs attention"
+    },
+    "nav": {
+      "$value": "{color.graphite.a88}",
+      "$description": "Floating tab bar"
+    },
+    "nav-solid": {
+      "$value": "{color.graphite.900}",
+      "$description": "Opaque bar for toasts over content"
+    },
+    "grid": {
+      "$value": "{color.white.a10}",
+      "$description": "Chart grid and goal line"
+    },
+    "tip-bg": {
+      "$value": "{color.grey.50}",
+      "$description": "Undo bar and tooltips"
+    },
+    "tip-ink": {
+      "$value": "{color.graphite.950}"
+    },
+    "seg": {
+      "$value": "{color.white.a06}",
+      "$description": "Segmented control and pill fill"
+    },
+    "danger": {
+      "$value": "{color.red.200}",
+      "$description": "Delete"
+    },
+    "on-danger": {
+      "$value": "{color.umber.950}"
+    },
+    "field": {
+      "$value": "{color.white.a04}",
+      "$description": "Text field fill"
+    },
+    "focus": {
+      "$value": "{color.orange.200}",
+      "$description": "Focus ring"
+    }
+  },
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

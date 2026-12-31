@@ -1,25 +1,25 @@
 {
   "expo": {
-    "name": "Orbit",
+    "name": "Thulas",
     "slug": "weigh-in",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "orbit",
+    "scheme": "thulas",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.akhiakl.orbit",
+      "bundleIdentifier": "com.akhiakl.thulas",
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "Orbit reads your weight from your scale over Bluetooth.",
+        "NSBluetoothAlwaysUsageDescription": "Thulas reads your weight from your scale over Bluetooth.",
         "UIBackgroundModes": [
           "bluetooth-central"
         ]
       }
     },
     "android": {
-      "package": "com.akhiakl.orbit",
+      "package": "com.akhiakl.thulas",
       "adaptiveIcon": {
-        "backgroundColor": "#15171D",
+        "backgroundColor": "#D3420A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -40,9 +40,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#15171D",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "backgroundColor": "#F4F1EC",
+          "image": "./assets/images/splash-icon-light.png",
+          "imageWidth": 132,
+          "dark": {
+            "backgroundColor": "#15171D",
+            "image": "./assets/images/splash-icon-dark.png"
+          }
         }
       ],
       [

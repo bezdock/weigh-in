@@ -1,0 +1,32 @@
+{
+  "name": "top-bar",
+  "description": "Back or close button, screen title and an optional action",
+  "anatomy": [
+    "root",
+    "leading",
+    "title",
+    "trailing?"
+  ],
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "root.min-height": "{size.touch}",
+    "root.gap": "{space.stack}",
+    "title.type": "{type.title}",
+    "leading.size": "{size.touch}"
+  },
+  "a11y": {
+    "minTarget": 48
+  },
+  "rules": [
+    "Titles are short enough for one line at 360 dp"
+  ],
+  "impl": "src/components/parts.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

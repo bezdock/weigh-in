@@ -1,0 +1,57 @@
+{
+  "name": "button",
+  "description": "Pill button: primary, soft, text and danger",
+  "anatomy": [
+    "root",
+    "icon?",
+    "label"
+  ],
+  "props": {
+    "kind": [
+      "primary",
+      "soft",
+      "text",
+      "danger"
+    ]
+  },
+  "states": [
+    "default",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "primary.root.bg": "{color.accent}",
+    "primary.label.color": "{color.on-accent}",
+    "soft.root.bg": "{color.surf}",
+    "soft.root.border": "{color.edge}",
+    "danger.root.bg": "{color.danger}",
+    "danger.label.color": "{color.on-danger}",
+    "root.radius": "{radius.control}",
+    "root.height": "{size.button}",
+    "soft.root.height": "{size.button-soft}",
+    "root.padding-x": "{space.inset}",
+    "root.gap": "{space.inline}",
+    "label.type": "{type.subtitle}",
+    "root.bg@disabled": "{color.track}",
+    "label.color@disabled": "{color.muted}",
+    "root.press-duration": "{motion.duration.micro}",
+    "root.press-ease": "{motion.ease.press}"
+  },
+  "a11y": {
+    "role": "button",
+    "minTarget": 48,
+    "focusRing": "{color.focus}"
+  },
+  "rules": [
+    "One primary button per screen",
+    "Bottom buttons sit in the footer, never over content"
+  ],
+  "impl": "src/ui/kit.tsx",
+  "$extensions": {
+    "designhub": {
+      "status": "in_review",
+      "by": "agent"
+    }
+  }
+}

@@ -15,7 +15,8 @@ const Ctx = createContext<ThemeValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [appearance, setAppearance] = useState<Appearance>('system');
+  // EXPO_PUBLIC_THEME pins a theme for the screenshot checks.
+  const [appearance, setAppearance] = useState<Appearance>((process.env.EXPO_PUBLIC_THEME as Appearance) || 'system');
   const mode = appearance === 'system' ? (system === 'light' ? 'light' : 'dark') : appearance;
   const value = useMemo(() => ({ t: tokens[mode], mode, appearance, setAppearance }), [mode, appearance]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
