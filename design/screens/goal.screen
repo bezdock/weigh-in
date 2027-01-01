@@ -5,7 +5,9 @@ screen goal kind=sheet platform=android,ios title="Goal weight"
   text as=h2 type.title color.ink "Goal weight"
   #stepper row justify=between align=center
     chip tone=neutral "-"
-    text type.numeral color.ink "66.0 kg"
+    row align=end gap=space.text
+      text type.numeral color.ink "66.0"
+      text type.subtitle color.ink-2 "kg"
     chip tone=neutral "+"
   text type.label color.muted center "6.2 kg below today"
   stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
@@ -14,7 +16,8 @@ screen goal kind=sheet platform=android,ios title="Goal weight"
       text type.label color.ink "53.5 to 66.2 kg"
     range-bar
     text type.caption color.muted "BMI 18.5 to 22.9, the range WHO suggests for Asian adults. You can switch ranges in Settings."
-  #same chip tone=neutral "Same as today"
+  row justify=center
+    #same chip tone=neutral "Same as today"
   #save button kind=primary "Save goal"
     on click -> close
 on key esc -> close

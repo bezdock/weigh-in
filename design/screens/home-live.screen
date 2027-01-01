@@ -10,7 +10,9 @@ screen home-live route=/ platform=android,ios title="Home, reading you now"
       on click -> go settings
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.label color.accent-text "Reading you now"
-    text type.numeral color.ink "72.4 kg"
+    row align=end gap=space.text
+      text type.numeral color.ink "72.4"
+      text type.subtitle color.ink-2 "kg"
     on done -> go home-first
     on error -> go home-empty
   text type.body color.ink-2 "Stay barefoot and still"

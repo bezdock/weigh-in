@@ -9,12 +9,15 @@ screen home-no-goal route=/ platform=android,ios title="Home, no goal set"
     #settings chip tone=neutral "Settings"
       on click -> go settings
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
-    text type.numeral color.ink "72.4 kg"
+    row align=end gap=space.text
+      text type.numeral color.ink "72.4"
+      text type.subtitle color.ink-2 "kg"
     chip tone=accent "-1.7 kg in 4 weeks"
     on click -> open sheet goal
     on key enter -> open sheet goal
-  #set-goal chip tone=accent "Set a goal"
-    on click -> open sheet goal
+  row justify=center
+    #set-goal chip tone=accent "Set a goal"
+      on click -> open sheet goal
   #listening text type.label color.muted center "Listening for your scale, Health Connect on"
   #trend stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.label color.muted "Last 30 days"

@@ -2,8 +2,15 @@ screen pair route=/onboarding/pair platform=android,ios title="Pair, scale found
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  top-bar title="Step 3 of 4"
-    on click -> back
+  #bar row
+    #back button kind=soft "Back"
+      on click -> back
+  #progress row gap=space.inline
+    frame grow h=space.text radius=radius.bar bg=color.accent
+    frame grow h=space.text radius=radius.bar bg=color.accent
+    frame grow h=space.text radius=radius.bar bg=color.accent
+    frame grow h=space.text radius=radius.bar bg=color.track
+  text type.caption color.muted "Step 3 of 4"
   frame h=size.ring
   text as=h1 type.headline color.ink "Step on your scale"
   text type.body color.ink-2 "That wakes it up so Thulas can find it."

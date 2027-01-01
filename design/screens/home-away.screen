@@ -9,7 +9,9 @@ screen home-away route=/ platform=android,ios title="Home, added while closed"
     #settings chip tone=neutral "Settings"
       on click -> go settings
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
-    text type.numeral color.ink "72.4 kg"
+    row align=end gap=space.text
+      text type.numeral color.ink "72.4"
+      text type.subtitle color.ink-2 "kg"
     chip tone=accent "-1.7 kg in 4 weeks"
     on click -> open sheet goal
     on key enter -> open sheet goal

@@ -9,7 +9,9 @@ screen home-reached route=/ platform=android,ios title="Home, goal reached"
     #settings chip tone=neutral "Settings"
       on click -> go settings
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
-    text type.numeral color.ink "69.8 kg"
+    row align=end gap=space.text
+      text type.numeral color.ink "69.8"
+      text type.subtitle color.ink-2 "kg"
     chip tone=accent "Goal reached"
     on click -> open sheet goal
     on key enter -> open sheet goal

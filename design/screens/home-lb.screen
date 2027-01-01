@@ -9,7 +9,9 @@ screen home-lb route=/ platform=android,ios title="Home, in pounds"
     #settings chip tone=neutral "Settings"
       on click -> go settings
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
-    text type.numeral color.ink "159.6 lb"
+    row align=end gap=space.text
+      text type.numeral color.ink "159.6"
+      text type.subtitle color.ink-2 "lb"
     chip tone=accent "-3.7 lb in 4 weeks"
     on click -> open sheet goal
     on key enter -> open sheet goal

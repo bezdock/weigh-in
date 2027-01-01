@@ -2,11 +2,13 @@ screen weigh-reading route=/weigh platform=android,ios title="Weigh in, reading"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  #bar top-bar title="Weigh in"
-    on click -> back
-  #status chip tone=neutral "Scale connected"
+  #bar row justify=between align=center
+    text as=h1 type.title color.ink "Weigh in"
+    #status chip tone=neutral "Scale connected"
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
-    text type.numeral color.ink "72.1 kg"
+    row align=end gap=space.text
+      text type.numeral color.ink "72.1"
+      text type.subtitle color.ink-2 "kg"
     on done -> go weigh-done
     on error -> go weigh-not-found
   text type.body color.ink-2 "Stay barefoot and still"

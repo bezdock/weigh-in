@@ -2,7 +2,8 @@
   "name": "section-label",
   "description": "Small heading above a group of cards or rows",
   "anatomy": [
-    "root"
+    "root",
+    "label"
   ],
   "states": [
     "default"
