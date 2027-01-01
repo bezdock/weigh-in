@@ -414,8 +414,10 @@ for _ in range(3):
     if p:
         adb('shell', 'input', 'tap', str(p[0]), str(p[1]))
         time.sleep(1.2)
+    # Clear what an earlier try left, so a retry can't append (a run typed 19959 and Continue stayed blocked).
+    adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END', *['KEYCODE_DEL'] * 6)
     adb('shell', 'input', 'text', '1995')
-    time.sleep(0.8)
+    time.sleep(1.5)
 shot('profile-typing')  # keyboard open: Continue must still be reachable
 back()
 screen('profile')
