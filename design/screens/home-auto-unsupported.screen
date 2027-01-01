@@ -7,14 +7,14 @@ screen home-auto-unsupported route=/ platform=android,ios title="Home, no backgr
       text type.label color.muted "Wednesday 30 December"
       text as=h1 type.title color.ink "Today, 07:42"
     #settings chip tone=neutral "Settings"
-      on click -> go settings
+      on click -> go settings-auto-unsupported
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     row align=end gap=space.text
       text type.numeral color.ink "72.4"
       text type.subtitle color.ink-2 "kg"
     chip tone=accent "-1.7 kg in 4 weeks"
-    on click -> open sheet goal
-    on key enter -> open sheet goal
+    on click -> open sheet goal-edit
+    on key enter -> open sheet goal-edit
   #goal-line stack gap=space.half align=center
     text type.subtitle color.ink "2.4 kg to go"
     text type.caption color.muted "Goal 70.0 kg, tap to change"

@@ -13,8 +13,8 @@ screen home-reached route=/ platform=android,ios title="Home, goal reached"
       text type.numeral color.ink "69.8"
       text type.subtitle color.ink-2 "kg"
     chip tone=accent "Goal reached"
-    on click -> open sheet goal
-    on key enter -> open sheet goal
+    on click -> open sheet goal-edit
+    on key enter -> open sheet goal-edit
   #goal-line stack gap=space.half align=center
     text type.subtitle color.ink "0.2 kg under your 70.0 kg goal"
     text type.caption color.muted "Tap to keep it or set a new one"

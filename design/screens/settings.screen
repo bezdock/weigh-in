@@ -30,9 +30,6 @@ screen settings route=/settings platform=android,ios title="Settings"
     list-row title="Background listening" value="Ready"
       on click -> go auto-setup
       on key enter -> go auto-setup
-    list-row title="Background listening, paused" value="Needs a fix"
-      on click -> go auto-setup-paused
-      on key enter -> go auto-setup-paused
   section-label "Health Connect"
   stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     list-row title="Connected" sub="Last sync 30 Dec, 07:42"

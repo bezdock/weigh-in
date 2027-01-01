@@ -13,8 +13,8 @@ screen home-lb route=/ platform=android,ios title="Home, in pounds"
       text type.numeral color.ink "159.6"
       text type.subtitle color.ink-2 "lb"
     chip tone=accent "-3.7 lb in 4 weeks"
-    on click -> open sheet goal
-    on key enter -> open sheet goal
+    on click -> open sheet goal-edit
+    on key enter -> open sheet goal-edit
   #goal-line stack gap=space.half align=center
     text type.subtitle color.ink "5.3 lb to go"
     text type.caption color.muted "Goal 154.3 lb, tap to change"

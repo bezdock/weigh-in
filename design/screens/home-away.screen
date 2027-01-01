@@ -13,8 +13,8 @@ screen home-away route=/ platform=android,ios title="Home, added while closed"
       text type.numeral color.ink "72.4"
       text type.subtitle color.ink-2 "kg"
     chip tone=accent "-1.7 kg in 4 weeks"
-    on click -> open sheet goal
-    on key enter -> open sheet goal
+    on click -> open sheet goal-edit
+    on key enter -> open sheet goal-edit
   #goal-line stack gap=space.half align=center
     text type.subtitle color.ink "2.4 kg to go"
     text type.caption color.muted "Goal 70.0 kg, tap to change"

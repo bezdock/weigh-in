@@ -13,8 +13,8 @@ screen home-added route=/ platform=android,ios title="Home, reading added"
       text type.numeral color.ink "72.4"
       text type.subtitle color.ink-2 "kg"
     chip tone=neutral "First reading"
-    on click -> open sheet goal
-    on key enter -> open sheet goal
+    on click -> open sheet goal-edit
+    on key enter -> open sheet goal-edit
   #listening text type.label color.muted center "Listening for your scale, Health Connect on"
   #body stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     row justify=between

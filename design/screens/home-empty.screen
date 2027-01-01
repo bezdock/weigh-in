@@ -12,7 +12,7 @@ screen home-empty route=/ platform=android,ios title="Home, no readings yet"
     text type.label color.muted "No readings yet"
     text type.numeral color.muted "--"
     on done -> go home-live
-    on error -> go weigh-bluetooth-off
+    on error -> go home-empty
   text type.body color.ink-2 "Step on your scale"
   #listening text type.label color.muted center "Listening for your scale, Health Connect off"
   #tip stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
