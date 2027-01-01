@@ -6,10 +6,10 @@ screen health route=/onboarding/health platform=android,ios title="Health Connec
     #back button kind=soft "Back"
       on click -> back
   #progress row gap=space.inline
-    frame grow h=space.text radius=radius.bar bg=color.accent
-    frame grow h=space.text radius=radius.bar bg=color.accent
-    frame grow h=space.text radius=radius.bar bg=color.track
-    frame grow h=space.text radius=radius.bar bg=color.track
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.track grow
+    frame h=space.text radius=radius.bar bg=color.track grow
   text type.caption color.muted "Step 2 of 4"
   text as=h1 type.headline color.ink "Share readings with Health Connect"
   text type.body color.ink-2 "Android's health store. Other health apps you connect to it can see your readings there."

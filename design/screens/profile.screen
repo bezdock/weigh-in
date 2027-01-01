@@ -6,10 +6,10 @@ screen profile route=/onboarding/profile platform=android,ios title="About you"
     #back button kind=soft "Back"
       on click -> back
   #progress row gap=space.inline
-    frame grow h=space.text radius=radius.bar bg=color.accent
-    frame grow h=space.text radius=radius.bar bg=color.track
-    frame grow h=space.text radius=radius.bar bg=color.track
-    frame grow h=space.text radius=radius.bar bg=color.track
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.track grow
+    frame h=space.text radius=radius.bar bg=color.track grow
+    frame h=space.text radius=radius.bar bg=color.track grow
   text type.caption color.muted "Step 1 of 4"
   text as=h1 type.headline color.ink "About you"
   text type.body color.ink-2 "Body fat and muscle need these. They stay on this phone."

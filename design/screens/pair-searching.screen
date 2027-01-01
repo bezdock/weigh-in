@@ -6,10 +6,10 @@ screen pair-searching route=/onboarding/pair platform=android,ios title="Pair, l
     #back button kind=soft "Back"
       on click -> back
   #progress row gap=space.inline
-    frame grow h=space.text radius=radius.bar bg=color.accent
-    frame grow h=space.text radius=radius.bar bg=color.accent
-    frame grow h=space.text radius=radius.bar bg=color.accent
-    frame grow h=space.text radius=radius.bar bg=color.track
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.track grow
   text type.caption color.muted "Step 3 of 4"
   frame h=size.ring
   text as=h1 type.headline color.ink "Step on your scale"
