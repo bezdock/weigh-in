@@ -1,13 +1,36 @@
-screen weigh route=/weigh platform=android,ios title="Weigh in, looking for the scale"
+screen weigh route=/weigh platform=android,ios title="Weigh in"
+  states default reading
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  #bar top-bar title="Weigh in"
-    on click -> back
-  #search dial state=empty
-    text type.title color.ink "Step on your scale"
-    text type.label color.muted slot=below "Looking for your scale"
-    on done -> go weigh-reading
+  @reading #bar-reading row justify=between align=center
+    text as=h1 type.title color.ink "Weigh in"
+    #status-reading chip tone=neutral "Scale connected"
+  @reading #ring-reading stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    row align=end gap=space.text
+      text type.numeral color.ink "72.1"
+      text type.subtitle color.ink-2 "kg"
+    on done -> go weigh-done
     on error -> go weigh-not-found
+  @reading #text-reading text type.body color.ink-2 "Stay barefoot and still"
+  @reading #text-reading-2 text type.label color.muted "Reading 50%"
+  @reading #steps-reading stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Weight" sub="72.1 kg, locked in"
+    list-row title="Body composition" sub="Reading through your feet"
+    list-row title="Save to Health Connect" sub="Right after the reading finishes"
+  @reading #cancel-reading button kind=soft "Cancel"
+    on click -> back
+  #bar row justify=between align=center
+    text as=h1 type.title color.ink "Weigh in"
+    #status chip tone=neutral "Searching"
+  #search stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    text type.title color.ink "Step on your scale"
+    on done -> state reading
+    on error -> go weigh-not-found
+  #text text type.label color.muted "Looking for your scale"
   #cancel button kind=text "Cancel"
     on click -> back
+  @reading #bar hide
+  @reading #search hide
+  @reading #text hide
+  @reading #cancel hide

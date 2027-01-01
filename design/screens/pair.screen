@@ -1,18 +1,41 @@
-screen pair route=/onboarding/pair platform=android,ios title="Pair, scale found"
+screen pair route=/onboarding/pair platform=android,ios title="Pair your scale"
+  states default found not-recognised
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  top-bar title="Step 3 of 4"
-    on click -> back
-  frame h=size.ring
-  text as=h1 type.headline color.ink "Step on your scale"
-  text type.body color.ink-2 "That wakes it up so Thulas can find it."
-  #found card
-    stack dir=x justify=between align=center
+  #bar row
+    #back button kind=soft "Back"
+      on click -> back
+  #progress row gap=space.inline
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.track grow
+  #text text type.caption color.muted "Step 3 of 4"
+  #frame frame h=size.ring
+  #text-2 text as=h1 type.headline color.ink "Step on your scale"
+  #text-3 text type.body color.ink-2 "That wakes it up so Thulas can find it."
+  @found #found-found stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
       stack gap=space.half
         text type.subtitle color.ink "Smart scale"
         text type.label color.ok "Recognised"
         text type.caption color.muted "Found nearby"
-      #pair-button chip tone=accent "Pair"
+      #pair-button-found chip tone=accent "Pair"
         on click -> go auto
-  text type.caption color.muted "Close the scale maker's own app while pairing, so the scale talks to Thulas."
+  @not-recognised #unknown-not-recognised stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
+      stack gap=space.half
+        text type.subtitle color.ink "Smart scale"
+        text type.label color.flag "Not recognised"
+        text type.caption color.muted "Found nearby"
+      chip tone=neutral "Why"
+        on click -> go unsupported
+  #looking stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    text type.body color.ink "Looking for your scale"
+    text type.caption color.muted "Step on it now"
+    on done -> state found
+    on error -> state not-recognised
+  #text-4 text type.caption color.muted "Close the scale maker's own app while pairing, so the scale talks to Thulas."
+  @found #looking hide
+  @not-recognised #looking hide

@@ -1,5 +1,5 @@
 {
-  "name": "row",
+  "name": "list-row",
   "description": "A list row inside a card: title, optional sub line, value or chevron",
   "anatomy": [
     "root",

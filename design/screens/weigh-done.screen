@@ -2,28 +2,31 @@ screen weigh-done route=/weigh platform=android,ios title="Weigh in, done"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  #bar top-bar title="Done"
-    on click -> back
-  #status chip tone=ok "Reading saved"
-  #ring dial state=reached
-    text type.display color.ink "72.1 kg"
-    chip tone=accent slot=below "-0.3 kg since Tue"
+  #bar row justify=between align=center
+    text as=h1 type.title color.ink "Done"
+    #status chip tone=neutral "Reading saved"
+  #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    row align=end gap=space.text
+      text type.display color.ink "72.1"
+      text type.subtitle color.ink-2 "kg"
+  row justify=center
+    chip tone=accent "-0.3 kg since Tue"
   #tiles grid cols=2 gap=space.stack
-    card
+    stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
       text type.caption color.muted "Body fat"
       text type.metric color.ink "21.1 %"
       chip tone=flag "Above range"
-    card
+    stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
       text type.caption color.muted "Muscle"
       text type.metric color.ink "30.9 kg"
-    card
+    stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
       text type.caption color.muted "Water"
       text type.metric color.ink "57.4 %"
       chip tone=ok "In range"
-    card
+    stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
       text type.caption color.muted "BMI"
       text type.metric color.ink "25.0"
       chip tone=flag "Above range"
   #saved text type.label color.muted center "Saved on this phone"
   #done button kind=primary "Done"
-    on click -> go home-added
+    on click -> go home

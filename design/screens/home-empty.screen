@@ -2,26 +2,26 @@ screen home-empty route=/ platform=android,ios title="Home, no readings yet"
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  #header stack dir=x justify=between align=center
+  #header row justify=between align=center
     stack gap=space.half
       text type.label color.muted "Wednesday 30 December"
       text as=h1 type.title color.ink "Welcome"
     #settings chip tone=neutral "Settings"
       on click -> go settings
-  #ring dial state=empty
+  #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.label color.muted "No readings yet"
     text type.numeral color.muted "--"
-    text type.body color.ink-2 slot=below "Step on your scale"
-    on done -> go home-live
-    on error -> go weigh-bluetooth-off
+    on done -> go home
+    on error -> go home-empty
+  text type.body color.ink-2 "Step on your scale"
   #listening text type.label color.muted center "Listening for your scale, Health Connect off"
-  #tip card
+  #tip stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.subtitle color.ink "Readings add themselves"
     text type.body color.ink-2 "Step on barefoot and stand still for a few seconds. Thulas saves it, works out body fat and muscle, and shares it with Health Connect."
     text type.caption color.muted "Same time each morning gives the steadiest trend."
   tab-bar
     tab selected "Home"
     tab "Trends"
-      on click -> go trends-not-enough
+      on click -> go trends
     tab "History"
       on click -> go history-empty

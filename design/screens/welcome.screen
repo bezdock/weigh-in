@@ -2,7 +2,7 @@ screen welcome route=/onboarding platform=android,ios title="Welcome"
   status in_review by=agent
 
 #page stack gap=space.section pad=space.screen bg=color.bg h=fill
-  dial state=empty
+  stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.headline color.accent-text "Thulas"
     text type.label color.muted "for your smart scale"
   stack gap=space.stack

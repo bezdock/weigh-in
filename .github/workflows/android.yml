@@ -148,6 +148,56 @@ jobs:
           name: demo-walk-${{ matrix.name }}
           path: walk/*.png
 
+  # DesignHub's screens beside the app's own pictures of the same view, light and dark, for review.
+  # Playwright is installed here only, for designhub render --png; it isn't a project dependency.
+  design-pictures:
+    needs: [checks, demo-walk]
+    if: ${{ !cancelled() && needs.checks.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright for DesignHub's screenshots (this job only)
+        run: npm i --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium
+      - name: The app's fonts, so the screenshots use Inter and Space Grotesk like the app
+        run: |
+          mkdir -p ~/.local/share/fonts
+          cp node_modules/@expo-google-fonts/inter/*/Inter_*.ttf node_modules/@expo-google-fonts/space-grotesk/*/SpaceGrotesk_*.ttf ~/.local/share/fonts/
+          fc-cache -f > /dev/null && fc-list | grep -c -e Inter -e 'Space Grotesk'
+      - name: Render every DesignHub screen in light and dark at the phone's 360 dp width
+        run: |
+          mkdir -p pictures/dh
+          # one picture per screen and per case (state) inside it: <id>-<theme>.png, <id>~<state>-<theme>.png
+          npx designhub screens | while read -r _ s _ st _; do
+            for state in $(echo "${st#states=}" | tr ',' ' '); do
+              name=$s; [ "$state" = default ] || name="$s~$state"
+              for th in light dark; do npx designhub render "$s" --state "$state" --platform android --theme "$th" --width 360 --png "pictures/dh/$name-$th.png"; done
+            done
+          done
+          ls pictures/dh | wc -l
+      - name: DesignHub's layout and accessibility checks on each screen (report only)
+        continue-on-error: true
+        run: |
+          for s in $(npx designhub screens | awk '{print $2}'); do npx designhub render "$s" --platform android --check || true; done
+      - uses: actions/download-artifact@v4
+        with: { name: demo-walk-phone-dark-gesture, path: pictures/walk-dark }
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: { name: demo-walk-phone-light-3button, path: pictures/walk-light }
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: { name: 'screens-${{ github.sha }}', path: pictures/app }
+      - name: Pair each screen with the app's picture and print the pairs into the log
+        run: python3 -m pip install --quiet --user pillow && python3 tools/design/pictures.py pictures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-pictures-${{ github.sha }}
+          path: pictures/pairs/
+
   apk:
     needs: checks
     runs-on: ubuntu-latest

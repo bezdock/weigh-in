@@ -1,16 +1,26 @@
-screen health route=/onboarding/health platform=android,ios title="Health Connect"
+screen health route=/onboarding/health platform=android,ios title="Share readings with Health Connect"
+  states default opening
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  top-bar title="Step 2 of 4"
-    on click -> back
-  text as=h1 type.headline color.ink "Share readings with Health Connect"
-  text type.body color.ink-2 "Android's health store. Other health apps you connect to it can see your readings there."
-  card
+  #bar row
+    #back button kind=soft "Back"
+      on click -> back
+  #progress row gap=space.inline
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.accent grow
+    frame h=space.text radius=radius.bar bg=color.track grow
+    frame h=space.text radius=radius.bar bg=color.track grow
+  #text text type.caption color.muted "Step 2 of 4"
+  #text-2 text as=h1 type.headline color.ink "Share readings with Health Connect"
+  #text-3 text type.body color.ink-2 "Android's health store. Other health apps you connect to it can see your readings there."
+  #stack stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.subtitle color.ink "What Thulas shares"
     text type.body color.ink-2 "Weight, body fat, resting burn (BMR), lean mass, body water and height."
     text type.caption color.muted "Health Connect asks next. You can untick any of these there, now or later."
+  @opening #allow-opening button kind=primary disabled "Opening Health Connect"
   #allow button kind=primary "Allow in Health Connect"
-    on click -> go health-opening
+    on click -> state opening
   #later button kind=text "Not now"
-    on click -> go pair-searching
+    on click -> go pair
+  @opening #allow hide

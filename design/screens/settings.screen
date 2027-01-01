@@ -1,44 +1,54 @@
 screen settings route=/settings platform=android,ios title="Settings"
+  states default auto-paused auto-unsupported
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  top-bar title="Settings"
+  #top-bar top-bar title="Settings"
     on click -> back
-  section-label "You"
-  card
-    row title="Height" value="170 cm"
-    row title="Birth year" value="1995"
-    row title="Sex" value="Male"
-    row title="Goal weight" value="66.5 kg"
+  #section-label section-label "You"
+  #stack stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Height" value="170 cm"
+    list-row title="Birth year" value="1995"
+    list-row title="Sex" value="Male"
+    list-row title="Goal weight" value="66.5 kg"
       on click -> open sheet goal
       on key enter -> open sheet goal
     text type.label color.ink "BMI ranges"
     segmented "Asian" "General"
     text type.caption color.muted "Healthy BMI 18.5 to 22.9. WHO suggests this lower range for Asian adults, whose health risk starts at a lower BMI."
-  section-label "Scale"
-  card
-    row title="Smart scale" value="Paired"
-    row title="Change scale"
+  #section-label-2 section-label "Scale"
+  #stack-2 stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Smart scale" value="Paired"
+    list-row title="Change scale"
       on click -> go pair
       on key enter -> go pair
-    row title="Forget this scale"
+    list-row title="Forget this scale"
       on click -> go welcome
       on key enter -> go welcome
-  section-label "Auto-add"
-  card
-    row title="Add readings automatically" value="On"
-    row title="Background listening" value="Ready"
+  #section-label-3 section-label "Auto-add"
+  @auto-paused #stack-auto-paused stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Add readings automatically" value="On"
+    list-row title="Background listening" value="Needs a fix"
       on click -> go auto-setup
       on key enter -> go auto-setup
-    row title="Background listening, paused" value="Needs a fix"
-      on click -> go auto-setup-paused
-      on key enter -> go auto-setup-paused
-  section-label "Health Connect"
-  card
-    row title="Connected" sub="Last sync 30 Dec, 07:42"
-    row title="Data shared" value="6 types"
-    row title="Sync now"
-  section-label "Appearance"
-  segmented "System" "Dark" "Light"
-  section-label "Units"
-  segmented "kg" "lb"
+  @auto-unsupported #stack-auto-unsupported stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Add readings automatically" value="On"
+    list-row title="Background listening" value="Not possible"
+      on click -> go auto-unsupported
+      on key enter -> go auto-unsupported
+  #stack-3 stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Add readings automatically" value="On"
+    list-row title="Background listening" value="Ready"
+      on click -> go auto-setup
+      on key enter -> go auto-setup
+  #section-label-4 section-label "Health Connect"
+  #stack-4 stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Connected" sub="Last sync 30 Dec, 07:42"
+    list-row title="Data shared" value="6 types"
+    list-row title="Sync now"
+  #section-label-5 section-label "Appearance"
+  #segmented segmented "System" "Dark" "Light"
+  #section-label-6 section-label "Units"
+  #segmented-2 segmented "kg" "lb"
+  @auto-paused #stack-3 hide
+  @auto-unsupported #stack-3 hide
