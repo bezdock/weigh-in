@@ -11,6 +11,6 @@ screen unsupported route=/onboarding/unsupported platform=android,ios title="Pai
     text type.body color.ink-2 "2. Close the scale maker's own app, it can hold on to the scale."
     text type.body color.ink-2 "3. Other scale models may be added later."
   #primary button kind=primary "Scan again"
-    on click -> go pair-searching
+    on click -> go pair
   #secondary button kind=text "Back"
     on click -> back

@@ -19,12 +19,10 @@
       "profile"
     ],
     "profile": [
-      "health",
-      "profile-error"
+      "health"
     ],
     "health": [
-      "health-opening",
-      "pair-searching"
+      "pair"
     ],
     "pair": [
       "auto",
@@ -36,73 +34,44 @@
     "home": [
       "weigh",
       "goal",
-      "goal-edit",
       "metrics",
       "settings",
       "trends",
-      "history"
+      "history",
+      "added-toast"
     ],
     "metrics": [
       "metric"
     ],
-    "trends": [
-      "trends-year",
-      "trends-body-fat"
-    ],
+    "trends": [],
     "history": [
       "reading",
-      "reading-weight-only",
-      "reading-while-closed",
-      "weigh"
+      "weigh",
+      "undo-toast"
     ],
     "settings": [
       "goal",
       "pair",
-      "auto-setup",
-      "auto-setup-paused"
+      "auto-setup"
     ],
     "splash": [
       "welcome"
     ],
-    "pair-searching": [
-      "pair",
-      "pair-not-recognised"
-    ],
-    "pair-not-recognised": [
-      "unsupported"
-    ],
     "home-empty": [
-      "home-live",
-      "trends-not-enough",
+      "home",
+      "trends",
       "history-empty"
     ],
-    "home-live": [
-      "home-first"
-    ],
-    "home-first": [
-      "metrics-first",
-      "trends-not-enough",
-      "goal"
-    ],
     "weigh": [
-      "weigh-reading",
       "weigh-not-found",
-      "weigh-bluetooth-off"
-    ],
-    "weigh-reading": [
+      "weigh-bluetooth-off",
       "weigh-done"
     ],
     "weigh-done": [
-      "home-added"
-    ],
-    "home-added": [
-      "added-toast"
+      "home"
     ],
     "reading": [
-      "history-undo"
-    ],
-    "history-undo": [
-      "undo-toast"
+      "history"
     ]
   },
   "$extensions": {

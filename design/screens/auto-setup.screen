@@ -1,18 +1,30 @@
-screen auto-setup route=/auto-setup platform=android,ios title="Auto-add"
+screen auto-setup route=/auto-setup platform=android,ios title="Auto-add setup"
+  states default paused
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  top-bar title="Auto-add"
+  #top-bar top-bar title="Auto-add"
     on click -> back
+  @paused #summary-paused stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    text type.subtitle color.ink "Auto-add is paused"
+    text type.label color.muted "Your phone put Thulas to sleep, so readings only come in while it's open."
   #summary stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.subtitle color.ink "Auto-add is on"
     text type.label color.muted "Step on the scale any time. Readings add themselves."
-  section-label "What Thulas needs"
-  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+  #section-label section-label "What Thulas needs"
+  @paused #stack-paused stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Bluetooth" sub="Turned on" value="On"
+    list-row title="Nearby devices" sub="Lets Thulas hear the scale" value="Allowed"
+    list-row title="Never sleeping apps" sub="Thulas is in Sleeping apps" value="Fix"
+    list-row title="Your scale" sub="Heard with the app closed" value="Tested"
+  #stack stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     list-row title="Bluetooth" sub="Turned on" value="On"
     list-row title="Nearby devices" sub="Lets Thulas hear the scale" value="Allowed"
     list-row title="Never sleeping apps" sub="Thulas can run in the background" value="Done"
     list-row title="Your scale" sub="Heard with the app closed" value="Tested"
-  section-label "Until it's fixed"
-  stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+  #section-label-2 section-label "Until it's fixed"
+  #stack-2 stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.body color.ink-2 "Open Thulas, then step on. It starts reading by itself. Add on the History tab weighs you in by hand."
+  @paused #fix-paused button kind=primary "Fix battery setting"
+  @paused #summary hide
+  @paused #stack hide

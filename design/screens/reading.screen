@@ -1,12 +1,23 @@
 screen reading kind=sheet platform=android,ios title="Reading"
+  states default weight-only while-closed
   status in_review by=agent
 
 #sheet stack gap=space.inset pad=space.screen bg=color.nav-solid radius=radius.sheet
-  text type.label color.muted "Wednesday 30 December, 07:42"
-  text as=h2 type.numeral color.ink "72.4 kg"
-  text type.body color.ink-2 "Body fat 21.6 %, muscle 30.7 kg"
+  #text text type.label color.muted "Wednesday 30 December, 07:42"
+  #text-2 text as=h2 type.numeral color.ink "72.4 kg"
+  @weight-only #text-weight-only text type.body color.ink-2 "Weight only"
+  @weight-only #delete-weight-only button kind=danger "Delete reading"
+    on click -> close
+  @while-closed #text-while-closed text type.body color.ink-2 "Body fat 21.6 %, muscle 30.7 kg, added while Thulas was closed"
+  @while-closed #delete-while-closed button kind=danger "Delete reading"
+    on click -> close
+  #text-3 text type.body color.ink-2 "Body fat 21.6 %, muscle 30.7 kg"
   #delete button kind=danger "Delete reading"
-    on click -> go history-undo
+    on click -> go history
   #cancel button kind=text "Cancel"
     on click -> close
+  @weight-only #text-3 hide
+  @weight-only #delete hide
+  @while-closed #text-3 hide
+  @while-closed #delete hide
 on key esc -> close

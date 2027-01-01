@@ -1,26 +1,50 @@
 screen trends route=/trends platform=android,ios title="Trends"
+  states default year body-fat not-enough
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
-  text as=h1 type.headline color.ink "Trends"
+  #text text as=h1 type.headline color.ink "Trends"
+  @body-fat #metric-body-fat row gap=space.inline wrap
+    chip tone=neutral "Weight"
+      on click -> state default
+    chip tone=accent "Body fat"
+      on click -> state body-fat
+    chip tone=neutral "Muscle"
+    chip tone=neutral "BMI"
   #metric row gap=space.inline wrap
     chip tone=accent "Weight"
-      on click -> go trends
+      on click -> state default
     chip tone=neutral "Body fat"
-      on click -> go trends-body-fat
+      on click -> state body-fat
     chip tone=neutral "Muscle"
     chip tone=neutral "BMI"
   #range segmented "1M" "3M" "1Y" "All"
-    on click -> go trends-year
+    on click -> state year
+  @not-enough #not-enough-not-enough stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    text type.body color.ink-2 "Not enough weight readings in this range yet."
+  @not-enough #numbers-not-enough stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Trend now" value="72.4 kg"
   #chart frame h=size.ring radius=radius.tile bg=color.seg
+  @year #numbers-year stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Trend now" value="72.6 kg"
+    list-row title="Change since 30 Nov" value="-2.0 kg"
+    list-row title="To your goal" value="6.1 kg"
+  @body-fat #numbers-body-fat stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    list-row title="Trend now" value="21.4 %"
+    list-row title="Change over the month" value="-0.6 %"
   #numbers stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     list-row title="Trend now" value="72.6 kg"
     list-row title="Change over the month" value="-2.0 kg"
     list-row title="To your goal" value="6.1 kg"
-  text type.caption color.muted "The orange line smooths out daily ups and downs from water and food, so a heavy Monday does not hide a good month."
-  tab-bar
+  #text-2 text type.caption color.muted "The orange line smooths out daily ups and downs from water and food, so a heavy Monday does not hide a good month."
+  #tab-bar tab-bar
     tab "Home"
       on click -> go home
     tab selected "Trends"
     tab "History"
       on click -> go history
+  @year #numbers hide
+  @body-fat #metric hide
+  @body-fat #numbers hide
+  @not-enough #chart hide
+  @not-enough #numbers hide

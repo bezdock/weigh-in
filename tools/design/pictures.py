@@ -2,7 +2,8 @@
 
 The app's picture comes from the emulator walk (phone-dark-gesture for dark, phone-light-3button for light)
 where the walk visits the view, otherwise from the app's own code rendered with Yoga (npm run screens).
-Inputs (folders): pictures/dh (<id>-<theme>.png from `designhub render --png`), pictures/walk-dark,
+Inputs (folders): pictures/dh (<id>-<theme>.png, or <id>~<state>-<theme>.png for a screen's other cases,
+from `designhub render --png`), pictures/walk-dark,
 pictures/walk-light, pictures/app. Output: pictures/pairs/<id>-<theme>.png, plus small JPEGs printed into
 the log between @@SHOT and @@END lines, and a list of screens with no app picture.
 Usage: python3 tools/design/pictures.py [pictures]
@@ -16,15 +17,15 @@ W = 360  # dp width of the target phone
 # DesignHub screen id -> the walk's shot name (without its number), or app:<Name> for the Yoga render.
 PAIRS = {
     'splash': 'splash', 'welcome': 'welcome', 'profile': 'profile', 'health': 'health',
-    'pair': 'pair-found', 'pair-not-recognised': 'pair-not-recognised', 'unsupported': 'app:PairUnsupported',
+    'pair~found': 'pair-found', 'pair~not-recognised': 'pair-not-recognised', 'unsupported': 'app:PairUnsupported',
     'auto': 'auto-add', 'auto-unsupported': 'app:AutoUnsupported',
-    'home-empty': 'first-run', 'home-live': 'home-live-measuring', 'home-added': 'home-added',
-    'home-first': 'home-one-reading', 'home-no-goal': 'home-with-history', 'home': 'home-goal-saved',
-    'home-lb': 'home-in-lb', 'home-away': 'app:HomeAway', 'home-sync-paused': 'app:HomeSync',
-    'home-auto-off': 'app:HomeAutoOff', 'goal': 'goal-sheet', 'metrics': 'all-measurements',
-    'metric': 'app:MetricDetail', 'trends': 'trends', 'trends-year': 'trends-year', 'history': 'history',
-    'reading': 'history-reading-sheet', 'history-undo': 'history-undo', 'weigh': 'app:WeighSearching',
-    'weigh-reading': 'weigh-reading', 'weigh-done': 'weigh-done', 'weigh-bluetooth-off': 'weigh-bluetooth-off',
+    'home-empty': 'first-run', 'home~live': 'home-live-measuring', 'home~added': 'home-added',
+    'home~first': 'home-one-reading', 'home~no-goal': 'home-with-history', 'home': 'home-goal-saved',
+    'home~lb': 'home-in-lb', 'home~away': 'app:HomeAway', 'home~sync-paused': 'app:HomeSync',
+    'home~auto-off': 'app:HomeAutoOff', 'goal': 'goal-sheet', 'metrics': 'all-measurements',
+    'metric': 'app:MetricDetail', 'trends': 'trends', 'trends~year': 'trends-year', 'history': 'history',
+    'reading': 'history-reading-sheet', 'history~undo': 'history-undo', 'weigh': 'app:WeighSearching',
+    'weigh~reading': 'weigh-reading', 'weigh-done': 'weigh-done', 'weigh-bluetooth-off': 'weigh-bluetooth-off',
     'weigh-not-found': 'weigh-not-found', 'settings': 'settings', 'auto-setup': 'app:AutoSetup',
     'added-toast': 'home-added', 'undo-toast': 'history-undo',
 }
@@ -77,5 +78,5 @@ for sid in ids:
         buf = io.BytesIO(); small.save(buf, 'JPEG', quality=72)
         print('@@SHOT', f'{sid}-{theme}'); print(base64.b64encode(buf.getvalue()).decode()); print('@@END')
         done += 1
-print(f'{done} pairs from {len(ids) - len(missing)} of {len(ids)} screens.')
-print('No app picture for:', ', '.join(missing) or 'none')
+print(f'{done} pairs from {len(ids) - len(missing)} of {len(ids)} screens and cases.')
+print('No app picture for (screen~case):', ', '.join(missing) or 'none')

@@ -11,7 +11,7 @@ screen home-empty route=/ platform=android,ios title="Home, no readings yet"
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     text type.label color.muted "No readings yet"
     text type.numeral color.muted "--"
-    on done -> go home-live
+    on done -> go home
     on error -> go home-empty
   text type.body color.ink-2 "Step on your scale"
   #listening text type.label color.muted center "Listening for your scale, Health Connect off"
@@ -22,6 +22,6 @@ screen home-empty route=/ platform=android,ios title="Home, no readings yet"
   tab-bar
     tab selected "Home"
     tab "Trends"
-      on click -> go trends-not-enough
+      on click -> go trends
     tab "History"
       on click -> go history-empty

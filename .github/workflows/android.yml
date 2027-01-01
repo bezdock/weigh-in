@@ -171,8 +171,12 @@ jobs:
       - name: Render every DesignHub screen in light and dark at the phone's 360 dp width
         run: |
           mkdir -p pictures/dh
-          for s in $(npx designhub screens | awk '{print $2}'); do
-            for th in light dark; do npx designhub render "$s" --platform android --theme "$th" --width 360 --png "pictures/dh/$s-$th.png"; done
+          # one picture per screen and per case (state) inside it: <id>-<theme>.png, <id>~<state>-<theme>.png
+          npx designhub screens | while read -r _ s _ st _; do
+            for state in $(echo "${st#states=}" | tr ',' ' '); do
+              name=$s; [ "$state" = default ] || name="$s~$state"
+              for th in light dark; do npx designhub render "$s" --state "$state" --platform android --theme "$th" --width 360 --png "pictures/dh/$name-$th.png"; done
+            done
           done
           ls pictures/dh | wc -l
       - name: DesignHub's layout and accessibility checks on each screen (report only)

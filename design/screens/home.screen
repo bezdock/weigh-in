@@ -1,24 +1,155 @@
 screen home route=/ platform=android,ios title="Home"
+  states default live first added reached no-goal away sync-paused auto-off auto-unsupported lb
   status in_review by=agent
 
 #page stack gap=space.stack pad=space.screen bg=color.bg h=fill
+  @live #header-live row justify=between align=center
+    stack gap=space.half
+      text type.label color.muted "Wednesday 30 December"
+      text as=h1 type.title color.ink "Welcome"
+    #settings-live chip tone=neutral "Settings"
+      on click -> go settings
+  @live #ring-live stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    text type.label color.accent-text "Reading you now"
+    row align=end gap=space.text
+      text type.numeral color.ink "72.4"
+      text type.subtitle color.ink-2 "kg"
+    on done -> state first
+    on error -> go home-empty
+  @live #text-live text type.body color.ink-2 "Stay barefoot and still"
+  @live #text-live-2 text type.label color.muted "Body composition 80%"
+  @live #tip-live stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    text type.subtitle color.ink "Readings add themselves"
+    text type.body color.ink-2 "Step on barefoot and stand still for a few seconds. Thulas saves it, works out body fat and muscle, and shares it with Health Connect."
   #header row justify=between align=center
     stack gap=space.half
       text type.label color.muted "Wednesday 30 December"
       text as=h1 type.title color.ink "Today, 07:42"
     #settings chip tone=neutral "Settings"
       on click -> go settings
+  @first #ring-first stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    row align=end gap=space.text
+      text type.numeral color.ink "72.4"
+      text type.subtitle color.ink-2 "kg"
+    chip tone=neutral "First reading"
+    on click -> open sheet goal
+    on key enter -> open sheet goal
+  @first #row-first row justify=center
+    #set-goal-first chip tone=accent "Set a goal"
+      on click -> open sheet goal
+  @added #ring-added stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    row align=end gap=space.text
+      text type.numeral color.ink "72.4"
+      text type.subtitle color.ink-2 "kg"
+    chip tone=neutral "First reading"
+    on click -> open sheet goal
+    on key enter -> open sheet goal
+  @reached #ring-reached stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    row align=end gap=space.text
+      text type.numeral color.ink "69.8"
+      text type.subtitle color.ink-2 "kg"
+    chip tone=accent "Goal reached"
+    on click -> open sheet goal
+    on key enter -> open sheet goal
+  @reached #goal-line-reached stack gap=space.half align=center
+    text type.subtitle color.ink "0.2 kg under your 70.0 kg goal"
+    text type.caption color.muted "Tap to keep it or set a new one"
+  @lb #ring-lb stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
+    row align=end gap=space.text
+      text type.numeral color.ink "159.6"
+      text type.subtitle color.ink-2 "lb"
+    chip tone=accent "-3.7 lb in 4 weeks"
+    on click -> open sheet goal
+    on key enter -> open sheet goal
+  @lb #goal-line-lb stack gap=space.half align=center
+    text type.subtitle color.ink "5.3 lb to go"
+    text type.caption color.muted "Goal 154.3 lb, tap to change"
   #ring stack size=size.ring radius=radius.full border=color.track align=center justify=center gap=space.text
     row align=end gap=space.text
       text type.numeral color.ink "72.4"
       text type.subtitle color.ink-2 "kg"
     chip tone=accent "-1.7 kg in 4 weeks"
-    on click -> open sheet goal-edit
-    on key enter -> open sheet goal-edit
+    on click -> open sheet goal
+    on key enter -> open sheet goal
+  @no-goal #row-no-goal row justify=center
+    #set-goal-no-goal chip tone=accent "Set a goal"
+      on click -> open sheet goal
   #goal-line stack gap=space.half align=center
     text type.subtitle color.ink "2.4 kg to go"
     text type.caption color.muted "Goal 70.0 kg, tap to change"
+  @away #away-away stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
+      stack gap=space.half
+        text type.body color.ink "Added while Thulas was closed"
+        text type.caption color.muted "Two readings, last night and this morning, all synced"
+      chip tone=accent "See"
+        on click -> go history
+  @sync-paused #paused-sync-paused stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
+      stack gap=space.half
+        text type.body color.ink "Health Connect sync paused"
+        text type.caption color.muted "New readings wait on this phone"
+      text type.subtitle color.accent-text "Fix"
+    on click -> go settings
+    on key enter -> go settings
+  @auto-off #auto-off-auto-off stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
+      stack gap=space.half
+        text type.body color.ink "Auto-add is off"
+        text type.caption color.muted "Readings need Thulas open"
+      text type.subtitle color.accent-text "Fix"
+    on click -> go auto-setup
+    on key enter -> go auto-setup
+  @auto-unsupported #no-bg-auto-unsupported stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between align=center
+      stack gap=space.half
+        text type.body color.ink "Auto-add is off"
+        text type.caption color.muted "Readings need Thulas open"
+      text type.subtitle color.accent-text "Fix"
+    on click -> go auto-unsupported
+    on key enter -> go auto-unsupported
   #listening text type.label color.muted center "Listening for your scale, Health Connect on"
+  @first #trend-start-first stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    text type.subtitle color.ink "Your trend starts here"
+    text type.body color.ink-2 "Weigh in on a few more mornings and a smoothed line shows which way you are really heading, without the day-to-day bounce."
+    on click -> go trends
+    on key enter -> go trends
+  @first #body-first stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
+      text type.label color.muted "Your body"
+      text type.label color.ink "All 7"
+    list-row title="Body fat" sub="In the usual range for your age" value="17.8 %"
+    list-row title="Muscle" sub="Skeletal muscle" value="30.7 kg"
+    list-row title="BMI" sub="A little above 18.5 to 22.9" value="23.6"
+    on click -> go metrics
+    on key enter -> go metrics
+  @added #body-added stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
+      text type.label color.muted "Your body"
+      text type.label color.ink "All 7"
+    list-row title="Body fat" sub="In the usual range for your age" value="17.8 %"
+    list-row title="Muscle" sub="Skeletal muscle" value="30.7 kg"
+    list-row title="BMI" sub="A little above 18.5 to 22.9" value="23.6"
+    on click -> go metrics
+    on key enter -> go metrics
+  @added #toast-added toast "72.4 kg added. Saved to Health Connect. Not me"
+    on click -> state default
+  @lb #trend-lb stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    text type.label color.muted "Last 30 days"
+    text type.subtitle color.ink "Trend 159.2 lb"
+    frame h=size.illustration radius=radius.tile bg=color.seg
+    text type.caption color.muted "The line is the smoothed trend. Dots are daily readings, which water and food can move by 2 lb."
+    on click -> go trends
+    on key enter -> go trends
+  @lb #body-lb stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
+      text type.label color.muted "Your body"
+      text type.label color.ink "All 7"
+    list-row title="Body fat" sub="In the usual range for your age" value="17.8 %"
+    list-row title="Muscle" sub="Steady over 4 weeks" value="67.7 lb"
+    list-row title="BMI" sub="A little above 18.5 to 22.9" value="23.6"
+    on click -> go metrics
+    on key enter -> go metrics
   #trend stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     text type.label color.muted "Last 30 days"
     text type.subtitle color.ink "Trend 72.2 kg"
@@ -26,6 +157,15 @@ screen home route=/ platform=android,ios title="Home"
     text type.caption color.muted "The line is the smoothed trend. Dots are daily readings, which water and food can move by a kilo."
     on click -> go trends
     on key enter -> go trends
+  @reached #body-reached stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
+    row justify=between
+      text type.label color.muted "Your body"
+      text type.label color.ink "All 7"
+    list-row title="Body fat" sub="In the usual range for your age" value="17.8 %"
+    list-row title="Muscle" sub="Steady over 4 weeks" value="30.7 kg"
+    list-row title="BMI" sub="A little above 18.5 to 22.9" value="22.7"
+    on click -> go metrics
+    on key enter -> go metrics
   #body stack bg=color.surf border=color.edge radius=radius.card pad=space.inset gap=space.stack
     row justify=between
       text type.label color.muted "Your body"
@@ -35,9 +175,35 @@ screen home route=/ platform=android,ios title="Home"
     list-row title="BMI" sub="A little above 18.5 to 22.9" value="23.6"
     on click -> go metrics
     on key enter -> go metrics
-  tab-bar
+  #tab-bar tab-bar
     tab selected "Home"
     tab "Trends"
       on click -> go trends
     tab "History"
       on click -> go history
+  @live #header hide
+  @live #ring hide
+  @live #goal-line hide
+  @live #listening hide
+  @live #trend hide
+  @live #body hide
+  @first #ring hide
+  @first #goal-line hide
+  @first #trend hide
+  @first #body hide
+  @added #ring hide
+  @added #goal-line hide
+  @added #trend hide
+  @added #body hide
+  @reached #ring hide
+  @reached #goal-line hide
+  @reached #body hide
+  @no-goal #goal-line hide
+  @away #listening hide
+  @sync-paused #listening hide
+  @auto-off #listening hide
+  @auto-unsupported #listening hide
+  @lb #ring hide
+  @lb #goal-line hide
+  @lb #trend hide
+  @lb #body hide
